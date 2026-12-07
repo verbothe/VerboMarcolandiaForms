@@ -162,6 +162,19 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(255,255,2
 .top{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(46,36,34,.86)}
 .top::before{content:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .top .ic,.top .btn.sec{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.08)}
+
+/* --- topo mais abaixo, sem sobra ao puxar e indicador de atualizar --- */
+html,body{overscroll-behavior:none}
+.main{overscroll-behavior-y:none}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-bottom:10px}
+@media (display-mode:standalone){@supports (-webkit-touch-callout:none){.top{padding-top:calc(env(safe-area-inset-top,0px) + 14px)}}}
+.puxar{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:50;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;opacity:0;transform:translate(-50%,-56px) scale(.6);pointer-events:none;
+ background:linear-gradient(140deg,rgba(255,255,255,.2),rgba(255,255,255,.05)),rgba(46,36,34,.55);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 24px rgba(12,8,7,.4);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
+.puxar img{width:40px;height:auto}
+.puxar::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2.5px solid transparent;border-top-color:var(--laranja);border-right-color:rgba(207,105,65,.35);transform:rotate(var(--r,0deg))}
+.puxar.pronto::after{border-right-color:var(--laranja)}
+.puxar.girando::after{animation:girar .7s linear infinite}
+@keyframes girar{to{transform:rotate(360deg)}}
 </style><title>Formulários</title><script src="config.js"></script><script src="marca.js"></script><script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("gesturechange",e=>e.preventDefault())</script></head><body>
 <header class="hero"><img class="logo" src="logo.png" alt="" data-ig-alt="ministerio"><p class="igh"><b data-ig="nome"></b><span class="sep" aria-hidden="true"></span><span data-ig="unidade"></span></p></header>
 <main class="wrap"><section class="card" id="app" aria-live="polite"><p class="mu">Carregando…</p></section>
