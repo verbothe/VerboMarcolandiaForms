@@ -307,3 +307,22 @@ begin
 end $$;
 revoke execute on function public.link_agenda() from public, anon;
 grant execute on function public.link_agenda() to authenticated;
+
+-- ============================================================
+--  Aviso diário de aniversários (8h de Fortaleza) pelo app
+-- ============================================================
+create extension if not exists pg_cron;
+-- Troque SEU-PROJETO pelo id do projeto
+create or replace function public.avisar_aniversarios() returns bigint
+language plpgsql security definer set search_path = '' as $$
+declare v_seg text; v_id bigint;
+begin
+  select decrypted_secret into v_seg from vault.decrypted_secrets where name = 'webhook_secret';
+  select net.http_post(url := 'https://SEU-PROJETO.supabase.co/functions/v1/notificar',
+    body := jsonb_build_object('aniversarios', true),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-webhook-secret', v_seg),
+    timeout_milliseconds := 20000) into v_id;
+  return v_id;
+end $$;
+revoke execute on function public.avisar_aniversarios() from public, anon, authenticated;
+select cron.schedule('aniversarios-do-dia', '0 11 * * *', 'select public.avisar_aniversarios()');
