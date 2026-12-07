@@ -150,3 +150,42 @@
 .ep-voltar{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px -4px;padding:6px 8px;background:none;border:0;color:var(--laranja);font:inherit;font-weight:600;cursor:pointer}
 .ep-bar-ed .ep-h1{font-size:clamp(1.4rem,5vw,2rem);min-width:0;overflow-wrap:anywhere}
 .main>.ep-voltar{display:flex;width:max-content}
+
+/* ===== Perfil ===== */
+#sair{display:none}
+.pf-topo-bt{flex:none;width:38px;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(234,220,200,.25);background:none;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.pf-topo-bt:active{transform:scale(.94)}
+.pf-av{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;background:linear-gradient(140deg,#C6601F,#E08A4F);color:#0A0F14;font:700 15px Figtree,system-ui,sans-serif}
+.pf-av img{width:100%;height:100%;object-fit:cover}
+.pf-av.grande{width:92px;height:92px;font-size:38px;box-shadow:0 8px 26px rgba(0,0,0,.35)}
+.pf-cab{display:flex;align-items:center;gap:20px}
+.pf-foto{position:relative;cursor:pointer;flex:none}
+.pf-cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--creme);color:var(--mata);border:3px solid #0F1A20}
+.pf-cam svg{width:15px;height:15px}
+.pf-id{min-width:0}
+.pf-id strong{display:block;font:600 1.35rem Fraunces,Georgia,serif;overflow-wrap:anywhere}
+.pf-id small{display:block;color:var(--mudo);margin:2px 0 10px;overflow-wrap:anywhere}
+.pf-papel{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(127,179,184,.16);color:#7FB3B8}
+.pf-papel.admin{background:rgba(198,96,31,.18);color:#E08A4F}
+.pf-sec{margin-top:14px}
+.pf-h{font:600 13px Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo);margin-bottom:14px}
+.pf-linha{display:flex;gap:8px}
+.pf-linha input{flex:1;min-width:0}
+.pf-ver{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid rgba(234,220,200,.08)}
+.pf-ver span{color:var(--mudo)}
+.pf-ver b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.pf-ver.col{flex-direction:column;align-items:flex-start}
+.pf-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pf-chip{padding:5px 12px;border-radius:999px;border:1px solid var(--linha);font-size:14px}
+.pf-nota{font-size:13px;margin-top:10px}
+.pf-sair{width:100%;margin-top:18px;color:var(--erro)!important;border-color:rgba(255,160,143,.35)!important}
+
+/* ===== Acessos recolhidos ===== */
+.mb.ac{grid-template-columns:1fr auto;padding:12px 14px}
+.mb.ac .mi{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;cursor:pointer;min-width:0}
+.mb.ac .mi .pf-av{grid-row:1/3;width:40px;height:40px}
+.mb.ac .mi strong,.mb.ac .mi small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb.ac:not(.aberto) .ma,.mb.ac:not(.aberto) .mf{display:none}
+.mb.ac.aberto{border-color:rgba(198,96,31,.5)}
+.mb.ac.aberto .ma,.mb.ac.aberto .mf{animation:sobe .3s both}
+.mb.ac .bd{align-self:center}
