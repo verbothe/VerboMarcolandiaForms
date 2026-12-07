@@ -24,15 +24,18 @@
   function abrir(ctx, slug) {
     C = ctx; raiz = C.main; leitura = false;
     var fs = C.forms();
-    if (!slug) { ed = null; limpo(); return lista(); }
+    if (!slug && !restaurado) { restaurado = true; var g = lido(); if (g.slug && !g.leitura && fs.some(function (x) { return x.slug == g.slug; })) { aba = g.aba || "campos"; slug = g.slug; } }
+    if (!slug) { ed = null; limpo(); guarda({}); return lista(); }
     var f = fs.find(function (x) { return x.slug == slug; });
     if (!f) { ed = null; return lista(); }
     ed = JSON.parse(JSON.stringify(f)); ed.config = ed.config || {}; if (ed.ativo == null) ed.ativo = true;
-    abertoI = -1; limpo(); desenha();
+    abertoI = -1; limpo(); desenha(); guarda({ slug: ed.slug, aba: aba });
     raiz.scrollTop = 0;
   }
   var linkDe = function (slug) { return new URL("./?f=" + encodeURIComponent(slug), location.href).href; };
-  var leitura = false;
+  var leitura = false, restaurado = false;
+  var guarda = function (v) { try { sessionStorage.setItem("ep", JSON.stringify(v || {})); } catch (x) {} };
+  var lido = function () { try { return JSON.parse(sessionStorage.getItem("ep") || "{}"); } catch (x) { return {}; } };
   function lista() {
     var fs = C.forms();
     if (!fs.length) return leitura ? (raiz.innerHTML = '<div class="bar"><h1>Formulários</h1></div><div class="vazio"><p>Nenhum formulário liberado para você.</p></div>') : telaVazia();
@@ -51,7 +54,7 @@
     $$("[data-ep-copiar]").forEach(function (b) { b.onclick = async function () { var l = linkDe(b.dataset.epCopiar); try { await navigator.clipboard.writeText(l); b.classList.add("ok"); info("Link copiado!"); setTimeout(function () { b.classList.remove("ok"); }, 1500); } catch (e) { prompt("Copie o link:", l); } }; });
     $$("[data-ep-partilhar]").forEach(function (b) { b.onclick = async function () { var f = C.forms().find(function (x) { return x.slug == b.dataset.epPartilhar; }), l = linkDe(f.slug); if (navigator.share) { try { await navigator.share({ title: f.title, text: f.title, url: l }); } catch (e) {} } else { try { await navigator.clipboard.writeText(l); info("Link copiado!"); } catch (e) { prompt("Copie o link:", l); } } }; });
   }
-  function voltar() { if (C.isDirty() && !confirm("Há alterações não salvas. Voltar sem salvar?")) return; abrir(C); }
+  function voltar() { if (C.isDirty() && !confirm("Há alterações não salvas. Voltar sem salvar?")) return; restaurado = true; abrir(C); }
   function telaVazia() {
     raiz.innerHTML = '<div class="bar"><h1>Formulários</h1><button class="btn" id="ep-novo">+ Novo formulário</button></div><div class="vazio"><img src="marca.png" alt="" width="64"><p>Nenhum formulário ainda.</p></div>';
     $("#ep-novo").onclick = novoForm;
@@ -70,7 +73,7 @@
     corpo();
     raiz.dataset.link = link;
   }
-  function corpo() { ({ campos: campos, config: config, previa: previa })[aba](); }
+  function corpo() { if (ed) guarda({ slug: ed.slug, aba: aba }); ({ campos: campos, config: config, previa: previa })[aba](); }
 
   // ---------- Aba Campos ----------
   function resumo(f) {
@@ -362,16 +365,18 @@
   // ---------- Liderança: só visualização ----------
   function soVer(ctx, slug) {
     C = ctx; raiz = C.main; leitura = true; ed = null;
+    if (!slug && !restaurado) { restaurado = true; var g = lido(); if (g.slug && g.leitura) slug = g.slug; }
     if (slug) return verForm(slug);
-    lista();
+    guarda({}); lista();
   }
   function verForm(slug) {
     var f = C.forms().find(function (x) { return x.slug == slug; }); if (!f) return lista();
     raiz.innerHTML = '<button type="button" class="ep-voltar" id="ep-voltar">‹ Formulários</button><div class="bar"><h1 class="ep-h1">' + esc(f.title) + '</h1></div><p class="mu ep-dica">É assim que o formulário aparece para o público. Nada é enviado daqui.</p><div class="ep-celular"><div class="ep-tela"><section class="card ep-previa"></section></div></div>';
     FX.render(raiz.querySelector(".ep-previa"), f, { previa: true });
-    raiz.querySelector("#ep-voltar").onclick = lista;
+    guarda({ slug: f.slug, leitura: true });
+    raiz.querySelector("#ep-voltar").onclick = function () { guarda({}); lista(); };
     raiz.scrollTop = 0;
   }
 
-  self.EditorPro = { abrir: abrir, soVer: soVer };
+  self.EditorPro = { abrir: abrir, soVer: soVer, sujo: function () { return !!(C && C.isDirty && C.isDirty()); } };
 })();

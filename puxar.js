@@ -64,6 +64,7 @@
     inicioY = null;
     if (!ativo) return;
     ativo = false;
+    if (dist >= LIMITE && self.EditorPro && EditorPro.sujo()) { esconder(); alert("Salve as alterações do formulário antes de atualizar."); return; }
     if (dist >= LIMITE) {
       atualizando = true;
       ind.style.transition = "transform .2s ease";
