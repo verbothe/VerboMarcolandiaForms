@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>html{background:#0A0F14}</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI=' 'sha256-rkkbXz3nZGjTVMhZkhoytu9uJwrQHTNKCMR3myeFUO0='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="marca.png"><meta name="theme-color" content="#0D161B"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content=""><link rel="apple-touch-icon" href="icon-180.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;600&display=swap"><style>[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="color-scheme" content="dark"><style>html{background:#0A0F14}</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="marca.png"><meta name="theme-color" content="#0D161B"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content=""><link rel="apple-touch-icon" href="icon-180.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;600&display=swap"><style>[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
 :root{--mata:#0A0F14;--musgo:#2E6F73;--creme:#EADCC8;--petala:#F3EADB;--laranja:#C6601F;--rosa:#7FB3B8;--linha:rgba(234,220,200,.16);--vidro:rgba(234,220,200,.07);--mudo:rgba(234,220,200,.68);--erro:#FFA08F}
 *{box-sizing:border-box;margin:0}html{color-scheme:dark}
 body{font:16px/1.55 Figtree,system-ui,sans-serif;background:var(--mata);color:var(--creme);min-height:100vh;-webkit-font-smoothing:antialiased}
@@ -241,52 +241,9 @@ body{background:transparent}
 .top{background:#0D161B;border-bottom-color:rgba(234,220,200,.10)}
 @supports (-webkit-touch-callout:none){.top{padding-top:calc(env(safe-area-inset-top,0px) + 26px)}}
 @media (display-mode:standalone){@supports (-webkit-touch-callout:none){.top{padding-top:calc(env(safe-area-inset-top,0px) + 22px)}}}
-</style><title>Formulários</title><script src="config.js"></script><script src="marca.js"></script><script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("gesturechange",e=>e.preventDefault())</script></head><body>
+</style><title>Formulários</title><script src="config.js"></script><script src="marca.js"></script><link rel="stylesheet" href="pro.css"><script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("gesturechange",e=>e.preventDefault())</script></head><body>
 <header class="hero"><img class="logo" src="logo.png" alt="" data-ig-alt="ministerio"><p class="igh"><b data-ig="nome"></b><span class="sep" aria-hidden="true"></span><span data-ig="unidade"></span></p></header>
 <main class="wrap"><section class="card" id="app" aria-live="polite"><div aria-hidden="true"><span class="sk sk-t"></span><span class="sk sk-s"></span><span class="sk sk-l"></span><span class="sk sk-i"></span><span class="sk sk-l"></span><span class="sk sk-i"></span><span class="sk sk-l"></span><div class="sk-c"><span class="sk"></span><span class="sk"></span></div><span class="sk sk-l"></span><span class="sk sk-i"></span><span class="sk sk-b"></span></div><p class="mu" style="position:absolute;left:-9999px">Carregando…</p></section>
 <footer class="rodape">© <span id="ano">2026</span> <span data-ig="assinatura"></span></footer></main>
 
-<script>
-(async()=>{
-document.getElementById("ano").textContent=new Date().getFullYear();
-if(typeof CFG==="undefined"){document.getElementById("app").innerHTML="<h1>Falta um passo</h1><p class='mu'>Arquivo config.js não encontrado.</p>";return}
-const {url,key}=CFG,H={apikey:key,"Content-Type":"application/json",...(key.startsWith("sb_")?{}:{Authorization:"Bearer "+key})},app=document.getElementById("app");
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const slug=new URLSearchParams(location.search).get("f");
-const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
-const api=async(p,o={})=>{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);try{const r=await fetch(url+"/rest/v1/"+p,{headers:H,signal:ac.signal,...o});if(!r.ok)throw new Error(r.status);const t=await r.text();return t?JSON.parse(t):null}finally{clearTimeout(tm)}};
-if(/SEU-PROJETO/.test(url)){app.innerHTML="<h1>Falta um passo</h1><p class='mu'>Preencha o arquivo config.js com os dados do Supabase.</p>";return}
-const TYPES={text:"text",number:"number",date:"date",time:"time",tel:"tel"};
-function campo(f){const id="f_"+f.id,rq=f.required?" required":"",o=f.options||[],grp=["yesno","radio","multi"].includes(f.type);let c;
- if(f.type=="textarea")c='<textarea id="'+id+'" name="'+f.id+'" rows="3"'+rq+'></textarea>';
- else if(f.type=="select")c='<select id="'+id+'" name="'+f.id+'"'+rq+'><option value="">Selecione</option>'+o.map(x=>"<option>"+esc(x)+"</option>").join("")+"</select>";
- else if(grp){const op=f.type=="yesno"?["Sim","Não"]:o,t=f.type=="multi"?"checkbox":"radio";
-  c='<div class="op">'+op.map(x=>'<label><input type="'+t+'" name="'+f.id+'" value="'+esc(x)+'"'+(f.required&&t=="radio"?" required":"")+"><span>"+esc(x)+"</span></label>").join("")+"</div>"}
- else c='<input id="'+id+'" name="'+f.id+'" type="'+(TYPES[f.type]||"text")+'"'+(f.type=="number"?' min="0" max="1000000" step="1" inputmode="numeric"':' maxlength="200"')+(f.type=="date"?' value="'+hoje()+'"':"")+(f.type=="tel"?' inputmode="tel" autocomplete="tel"':"")+rq+">";
- const lb=esc(f.label)+(f.required?' <b aria-hidden="true">*</b>':"");
- return '<div class="f">'+(grp?'<div class="q" role="group">'+lb+"</div>":'<label class="q" for="'+id+'">'+lb+"</label>")+c+"</div>"}
-try{
- if(!slug){const l=await api("forms?select=slug,title,subtitle&order=title");
-  app.innerHTML="<h1>Escolha o formulário</h1><p class='mu'>Toque no formulário que você quer preencher.</p><div class='lista'>"+l.map(f=>'<a class="item" href="?f='+encodeURIComponent(f.slug)+'"><strong>'+esc(f.title)+"</strong><span>"+esc(f.subtitle)+"</span></a>").join("")+"</div>";return}
- const [f]=await api("forms?slug=eq."+encodeURIComponent(slug)+"&select=*");
- if(!f){app.innerHTML="<h1>Formulário não encontrado</h1><p class='mu'>Confira o link ou peça um novo à liderança.</p>";return}
- document.title=f.title+((self.IGREJA||{}).ministerio?" – "+IGREJA.ministerio:"");f.fields=(f.fields||[]).filter(q=>/^[A-Za-z0-9_]{1,40}$/.test(q.id));
- app.innerHTML="<h1>"+esc(f.title)+"</h1><p class='mu' style='margin-bottom:26px'>"+esc(f.subtitle)+'</p><form id="fm" novalidate>'+f.fields.map(campo).join("")+'<input class="hp" name="campo_extra" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn" id="bt">Enviar</button><p class="msg" id="er" role="alert"></p></form>';
- const fm=document.getElementById("fm"),er=document.getElementById("er"),bt=document.getElementById("bt");
- const ok=()=>{app.innerHTML='<div class="ok"><img src="marca.png" alt=""><h1>Recebido!</h1><p>'+esc(f.success)+'</p><button class="btn" id="again">Enviar outro</button></div>';document.getElementById("again").onclick=()=>location.reload()};
- fm.onsubmit=async e=>{e.preventDefault();er.textContent="";if(fm.campo_extra.value){ok();return}
-  if(!fm.checkValidity()){fm.reportValidity();return}
-  const data={},labels={};
-  for(const q of f.fields){const els=[...fm.querySelectorAll('[name="'+q.id+'"]')];let v;
-   if(q.type=="multi"){v=els.filter(x=>x.checked).map(x=>x.value);if(q.required&&!v.length){er.textContent="Escolha ao menos uma opção em “"+q.label+"”.";return}}
-   else if(q.type=="yesno"||q.type=="radio")v=(els.find(x=>x.checked)||{}).value||"";
-   else{v=els[0].value.trim();if(q.type=="tel"&&v&&!/^\d{10,13}$/.test(v.replace(/\D/g,""))){er.textContent="Confira o telefone: digite o DDD e o número.";els[0].focus();return}if(q.type=="number"&&v!=="")v=Number(v)}
-   if(q.required&&v===""){er.textContent="Preencha “"+q.label+"”.";if(els[0])els[0].focus();return}
-   data[q.id]=v;labels[q.id]=q.label}
-  bt.disabled=true;bt.textContent="Enviando…";
-  try{await api("responses",{method:"POST",headers:{...H,Prefer:"return=minimal"},body:JSON.stringify({form_slug:f.slug,data,labels})});
-   ok()}
-  catch{er.textContent="Não foi possível enviar agora. Confira a internet e tente de novo.";bt.disabled=false;bt.textContent="Enviar"}}
-}catch{app.innerHTML="<h1>Não conseguimos abrir agora</h1><p class='mu'>Confira sua internet e atualize a página.</p>"}
-})();
-</script></body></html>
+<script src="form.js"></script></body></html>

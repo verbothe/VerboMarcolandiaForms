@@ -254,3 +254,36 @@ drop trigger if exists avisar_resposta on public.responses;
 create trigger avisar_resposta after insert on public.responses for each row execute function public.avisar_resposta();
 
 revoke execute on function public.novo_membro(), public.proteger_membro(), public.nova_resposta(), public.avisar_resposta() from authenticated;
+
+-- ============================================================
+--  Editor de formulários: aberto/fechado, configurações, fotos e arquivos
+-- ============================================================
+alter table public.forms add column if not exists ativo boolean not null default true;
+alter table public.forms add column if not exists config jsonb not null default '{}'::jsonb;
+grant insert (slug, title, subtitle, success, fields, ativo, config) on public.forms to authenticated;
+grant update (title, subtitle, success, fields, ativo, config, updated_at) on public.forms to authenticated;
+grant delete on public.forms to authenticated;
+drop policy if exists forms_criar on public.forms;
+create policy forms_criar on public.forms for insert to authenticated with check ((select public.e_admin()));
+drop policy if exists forms_excluir on public.forms;
+create policy forms_excluir on public.forms for delete to authenticated using ((select public.e_admin()));
+drop policy if exists resp_enviar on public.responses;
+create policy resp_enviar on public.responses for insert to anon, authenticated
+  with check (exists (select 1 from public.forms f where f.slug = form_slug and f.ativo));
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('midia', 'midia', true, 8388608, array['image/jpeg','image/png','image/webp','image/gif']),
+       ('anexos', 'anexos', false, 10485760, array['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif','application/pdf'])
+on conflict (id) do nothing;
+drop policy if exists midia_admin_enviar on storage.objects;
+create policy midia_admin_enviar on storage.objects for insert to authenticated with check (bucket_id = 'midia' and (select public.e_admin()));
+drop policy if exists midia_admin_apagar on storage.objects;
+create policy midia_admin_apagar on storage.objects for delete to authenticated using (bucket_id = 'midia' and (select public.e_admin()));
+drop policy if exists anexos_enviar on storage.objects;
+create policy anexos_enviar on storage.objects for insert to anon, authenticated
+  with check (bucket_id = 'anexos' and array_length(storage.foldername(name), 1) = 1
+    and exists (select 1 from public.forms f where f.slug = (storage.foldername(name))[1] and f.ativo));
+drop policy if exists anexos_ver on storage.objects;
+create policy anexos_ver on storage.objects for select to authenticated using (bucket_id = 'anexos' and public.pode_ver((storage.foldername(name))[1]));
+drop policy if exists anexos_apagar on storage.objects;
+create policy anexos_apagar on storage.objects for delete to authenticated using (bucket_id = 'anexos' and (select public.e_admin()));
