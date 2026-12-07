@@ -22,4 +22,4 @@ Tudo o que é da igreja agora fica em poucos lugares:
 3. Publique a Edge Function `notificar.ts` com as variáveis `VAPID_*` e `WEBHOOK_SECRET`.
 4. Preencha o `config.js` e troque as imagens.
 
-Páginas: `index.html` (formulário público), `lideranca.html`, `admin.html`.
+Páginas: `index.html` (formulário público) e `admin.html` (aplicativo único: o que cada pessoa vê depende do acesso dela). `lideranca.html` só redireciona para o app.
