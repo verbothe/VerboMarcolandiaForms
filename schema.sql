@@ -1,0 +1,256 @@
+-- ============================================================
+--  Banco de dados dos formulários (Supabase)
+--  Tabelas: forms, responses, contatos, members, push_subs
+--  Papéis: pendente → lideranca / admin / removido
+--  O PRIMEIRO usuário que se cadastrar vira administrador automaticamente.
+-- ============================================================
+
+-- ---------- Tabelas ----------
+create table if not exists public.forms (
+  slug        text primary key check (slug ~ '^[a-z0-9-]{2,40}$'),
+  title       text not null,
+  subtitle    text not null default '',
+  success     text not null default 'Recebemos suas informações. Obrigado!',
+  fields      jsonb not null default '[]'::jsonb check (jsonb_typeof(fields) = 'array'),
+  created_at  timestamptz not null default now(),
+  updated_at  timestamptz not null default now()
+);
+
+create table if not exists public.responses (
+  id          bigint generated always as identity primary key,
+  form_slug   text not null references public.forms(slug) on update cascade on delete cascade,
+  data        jsonb not null check (jsonb_typeof(data) = 'object' and octet_length(data::text) < 20000),
+  labels      jsonb not null default '{}'::jsonb check (jsonb_typeof(labels) = 'object' and octet_length(labels::text) < 20000),
+  status      text not null default 'novo' check (status in ('novo', 'feito')),
+  created_at  timestamptz not null default now()
+);
+create index if not exists responses_form_idx on public.responses (form_slug, created_at desc);
+
+create table if not exists public.members (
+  user_id     uuid primary key references auth.users(id) on delete cascade,
+  email       text,
+  nome        text not null default '',
+  cargo       text not null default '',
+  role        text not null default 'pendente' check (role in ('pendente', 'lideranca', 'admin', 'removido')),
+  formularios text[] not null default '{}',
+  created_at  timestamptz not null default now()
+);
+
+create table if not exists public.contatos (
+  id          bigint generated always as identity primary key,
+  response_id bigint not null references public.responses(id) on delete cascade,
+  canal       text not null check (canal in ('whatsapp', 'ligacao', 'visita', 'sms', 'outro', 'situacao')),
+  obs         text not null default '' check (length(obs) <= 1000),
+  por         text not null default '',
+  user_id     uuid references auth.users(id) on delete set null,
+  created_at  timestamptz not null default now()
+);
+create index if not exists contatos_resp_idx on public.contatos (response_id);
+
+create table if not exists public.push_subs (
+  endpoint    text primary key,
+  p256dh      text not null,
+  auth        text not null,
+  pagina      text not null default 'admin.html',
+  user_id     uuid not null references auth.users(id) on delete cascade,
+  created_at  timestamptz not null default now()
+);
+
+-- ---------- Funções de acesso ----------
+create or replace function public.meu_acesso() returns text
+language sql stable security definer set search_path = '' as $$
+  select coalesce((select role from public.members where user_id = auth.uid()), 'sem_acesso')
+$$;
+
+create or replace function public.e_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.members where user_id = auth.uid() and role = 'admin')
+$$;
+
+create or replace function public.meus_formularios() returns text[]
+language sql stable security definer set search_path = '' as $$
+  select case
+    when m.role = 'admin' then (select coalesce(array_agg(slug), '{}') from public.forms)
+    when m.role = 'lideranca' then m.formularios
+    else '{}'::text[] end
+  from public.members m where m.user_id = auth.uid()
+$$;
+
+create or replace function public.pode_ver(p_slug text) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.members m
+    where m.user_id = auth.uid()
+      and (m.role = 'admin' or (m.role = 'lideranca' and p_slug = any (m.formularios)))
+  )
+$$;
+
+-- Registrar contato (liderança e admin, só nos formulários que podem ver)
+create or replace function public.registrar_contato(p_resp bigint, p_canal text, p_obs text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_slug text; v_nome text;
+begin
+  select form_slug into v_slug from public.responses where id = p_resp;
+  if v_slug is null or not public.pode_ver(v_slug) then raise exception 'sem permissão'; end if;
+  if p_canal not in ('whatsapp', 'ligacao', 'visita', 'sms', 'outro') then raise exception 'canal inválido'; end if;
+  select coalesce(nullif(nome, ''), email) into v_nome from public.members where user_id = auth.uid();
+  insert into public.contatos (response_id, canal, obs, por, user_id)
+  values (p_resp, p_canal, left(coalesce(p_obs, ''), 1000), coalesce(v_nome, ''), auth.uid());
+  update public.responses set status = 'feito' where id = p_resp;
+end $$;
+
+-- Voltar/alterar a situação de uma resposta (fica registrado no histórico)
+create or replace function public.alterar_situacao(p_resp bigint, p_status text, p_obs text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare v_slug text; v_nome text;
+begin
+  select form_slug into v_slug from public.responses where id = p_resp;
+  if v_slug is null or not public.pode_ver(v_slug) then raise exception 'sem permissão'; end if;
+  if p_status not in ('novo', 'feito') then raise exception 'situação inválida'; end if;
+  select coalesce(nullif(nome, ''), email) into v_nome from public.members where user_id = auth.uid();
+  update public.responses set status = p_status where id = p_resp;
+  insert into public.contatos (response_id, canal, obs, por, user_id)
+  values (p_resp, 'situacao', left(coalesce(p_obs, ''), 1000), coalesce(v_nome, ''), auth.uid());
+end $$;
+
+-- Avisos no celular
+create or replace function public.salvar_push(p_endpoint text, p_p256dh text, p_auth text, p_pagina text)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if public.meu_acesso() not in ('admin', 'lideranca') then raise exception 'sem permissão'; end if;
+  if p_endpoint !~ '^https://' or length(p_endpoint) > 1000 then raise exception 'endpoint inválido'; end if;
+  insert into public.push_subs (endpoint, p256dh, auth, pagina, user_id)
+  values (p_endpoint, p_p256dh, p_auth, case when p_pagina = 'lideranca.html' then 'lideranca.html' else 'admin.html' end, auth.uid())
+  on conflict (endpoint) do update
+    set p256dh = excluded.p256dh, auth = excluded.auth, pagina = excluded.pagina, user_id = excluded.user_id;
+end $$;
+
+create or replace function public.remover_push(p_endpoint text)
+returns void language sql security definer set search_path = '' as $$
+  delete from public.push_subs where endpoint = p_endpoint and user_id = auth.uid()
+$$;
+
+-- Novo cadastro vira "pendente"; o primeiro de todos vira admin
+create or replace function public.novo_membro() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.members (user_id, email, nome, role)
+  values (new.id, new.email, left(coalesce(new.raw_user_meta_data ->> 'nome', ''), 80),
+          case when exists (select 1 from public.members where role = 'admin') then 'pendente' else 'admin' end)
+  on conflict (user_id) do nothing;
+  return new;
+end $$;
+drop trigger if exists ao_criar_usuario on auth.users;
+create trigger ao_criar_usuario after insert on auth.users for each row execute function public.novo_membro();
+
+-- Proteções: admin não rebaixa a si mesmo; só admin muda papéis
+create or replace function public.proteger_membro() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE' and old.user_id = auth.uid() and new.role <> old.role then
+    raise exception 'Você não pode mudar o seu próprio acesso.';
+  end if;
+  if tg_op = 'DELETE' and old.user_id = auth.uid() then
+    raise exception 'Você não pode excluir o seu próprio acesso.';
+  end if;
+  if tg_op = 'UPDATE' then new.user_id := old.user_id; new.email := old.email; return new; end if;
+  return old;
+end $$;
+drop trigger if exists proteger_membro on public.members;
+create trigger proteger_membro before update or delete on public.members for each row execute function public.proteger_membro();
+
+-- Respostas públicas: sempre entram como "novo" e com a data do servidor
+create or replace function public.nova_resposta() returns trigger
+language plpgsql set search_path = '' as $$
+begin new.status := 'novo'; new.created_at := now(); return new; end $$;
+drop trigger if exists nova_resposta on public.responses;
+create trigger nova_resposta before insert on public.responses for each row execute function public.nova_resposta();
+
+-- ---------- Segurança (RLS) ----------
+alter table public.forms     enable row level security;
+alter table public.responses enable row level security;
+alter table public.members   enable row level security;
+alter table public.contatos  enable row level security;
+alter table public.push_subs enable row level security;
+
+revoke all on public.forms, public.responses, public.members, public.contatos, public.push_subs from anon, authenticated;
+grant select on public.forms to anon, authenticated;
+grant update (title, subtitle, success, fields, updated_at) on public.forms to authenticated;
+grant insert (form_slug, data, labels) on public.responses to anon, authenticated;
+grant select, delete on public.responses to authenticated;
+grant update (status) on public.responses to authenticated;
+grant select, delete on public.members to authenticated;
+grant update (nome, cargo, role, formularios) on public.members to authenticated;
+grant select on public.contatos to authenticated;
+
+drop policy if exists forms_ler on public.forms;
+create policy forms_ler on public.forms for select to anon, authenticated using (true);
+drop policy if exists forms_editar on public.forms;
+create policy forms_editar on public.forms for update to authenticated using ((select public.e_admin())) with check ((select public.e_admin()));
+
+drop policy if exists resp_enviar on public.responses;
+create policy resp_enviar on public.responses for insert to anon, authenticated with check (true);
+drop policy if exists resp_ler on public.responses;
+create policy resp_ler on public.responses for select to authenticated using (public.pode_ver(form_slug));
+drop policy if exists resp_situacao on public.responses;
+create policy resp_situacao on public.responses for update to authenticated using ((select public.e_admin())) with check ((select public.e_admin()));
+drop policy if exists resp_excluir on public.responses;
+create policy resp_excluir on public.responses for delete to authenticated using ((select public.e_admin()));
+
+drop policy if exists memb_ler on public.members;
+create policy memb_ler on public.members for select to authenticated using (user_id = (select auth.uid()) or (select public.e_admin()));
+drop policy if exists memb_editar on public.members;
+create policy memb_editar on public.members for update to authenticated using ((select public.e_admin())) with check ((select public.e_admin()));
+drop policy if exists memb_excluir on public.members;
+create policy memb_excluir on public.members for delete to authenticated using ((select public.e_admin()));
+
+drop policy if exists cont_ler on public.contatos;
+create policy cont_ler on public.contatos for select to authenticated
+  using (exists (select 1 from public.responses r where r.id = response_id and public.pode_ver(r.form_slug)));
+
+revoke execute on all functions in schema public from public, anon;
+grant execute on function public.meu_acesso(), public.meus_formularios(), public.registrar_contato(bigint, text, text),
+  public.alterar_situacao(bigint, text, text), public.salvar_push(text, text, text, text), public.remover_push(text)
+  to authenticated;
+grant execute on function public.e_admin(), public.pode_ver(text) to authenticated;
+
+-- ============================================================
+--  Avisos no celular (push)
+--  Antes, guarde as chaves no Vault (troque pelos seus valores):
+--    select vault.create_secret('<chave privada VAPID>', 'vapid_private');
+--    select vault.create_secret('<chave pública VAPID>', 'vapid_public');
+--    select vault.create_secret('mailto:<seu e-mail>', 'vapid_subject');
+--    select vault.create_secret('<texto aleatório longo>', 'webhook_secret');
+--  e publique a Edge Function "notificar" (notificar.ts) sem verificação de JWT.
+-- ============================================================
+create extension if not exists pg_net with schema extensions;
+
+create or replace function public.config_push() returns json
+language sql stable security definer set search_path = '' as $$
+  select json_object_agg(name, decrypted_secret)
+  from vault.decrypted_secrets
+  where name in ('vapid_private', 'vapid_public', 'vapid_subject', 'webhook_secret')
+$$;
+revoke execute on function public.config_push() from public, anon, authenticated;
+grant execute on function public.config_push() to service_role;
+
+-- Troque SEU-PROJETO pelo id do projeto
+create or replace function public.avisar_resposta() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare v_seg text;
+begin
+  select decrypted_secret into v_seg from vault.decrypted_secrets where name = 'webhook_secret';
+  perform net.http_post(
+    url := 'https://SEU-PROJETO.supabase.co/functions/v1/notificar',
+    body := jsonb_build_object('id', new.id),
+    headers := jsonb_build_object('Content-Type', 'application/json', 'x-webhook-secret', v_seg),
+    timeout_milliseconds := 5000
+  );
+  return new;
+exception when others then
+  return new;
+end $$;
+drop trigger if exists avisar_resposta on public.responses;
+create trigger avisar_resposta after insert on public.responses for each row execute function public.avisar_resposta();
+
+revoke execute on function public.novo_membro(), public.proteger_membro(), public.nova_resposta(), public.avisar_resposta() from authenticated;

@@ -17,7 +17,7 @@ self.IGREJA = {
 // A chave publicável pode ficar pública: quem protege as respostas é o login
 // e as regras do banco.
 self.CFG = {
-  url: "https://SEU-PROJETO.supabase.co",
-  key: "sb_publishable_SUA-CHAVE",
-  vapid: "SUA-CHAVE-VAPID-PUBLICA"   // para as notificações no celular
+  url: "https://cictsiupnpdqigtwmrng.supabase.co",
+  key: "sb_publishable_HGy4i89Z9D0hcG0OyJ44vg_pOeTS9xx",
+  vapid: "BEajXuusLuoFtXbp1XHGXVVF-veZJEXxkn_UjeyDQf6F-X36i5DLkrJg37Wk5Iii5BOQAlrzQl6mRcszutNAraU"   // para as notificações no celular
 };

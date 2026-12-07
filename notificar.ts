@@ -1,13 +1,24 @@
 // @ts-nocheck
 // Edge Function "notificar": envia o aviso para quem pode ver o formulário preenchido.
+// As chaves (VAPID e segredo do webhook) ficam no Vault do banco e são lidas por config_push().
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 const sb = createClient(Deno.env.get("SUPABASE_URL"), Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"));
-webpush.setVapidDetails(Deno.env.get("VAPID_SUBJECT"), Deno.env.get("VAPID_PUBLIC_KEY"), Deno.env.get("VAPID_PRIVATE_KEY"));
+let cfg = null;
+async function config() {
+  if (!cfg) {
+    const { data, error } = await sb.rpc("config_push");
+    if (error || !data) throw new Error("config_push indisponível");
+    cfg = data;
+    webpush.setVapidDetails(cfg.vapid_subject, cfg.vapid_public, cfg.vapid_private);
+  }
+  return cfg;
+}
 
 Deno.serve(async (req) => {
-  if (req.headers.get("x-webhook-secret") !== Deno.env.get("WEBHOOK_SECRET")) return new Response("proibido", { status: 403 });
+  const c = await config();
+  if (req.headers.get("x-webhook-secret") !== c.webhook_secret) return new Response("proibido", { status: 403 });
   const { id } = await req.json();
   const { data: r } = await sb.from("responses").select("id, form_slug, created_at").eq("id", id).maybeSingle();
   if (!r || Date.now() - new Date(r.created_at).getTime() > 5 * 60 * 1000) return new Response("ignorado");

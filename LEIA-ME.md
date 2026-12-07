@@ -18,8 +18,7 @@ Tudo o que é da igreja agora fica em poucos lugares:
 ## Antes de publicar
 
 1. Crie um projeto novo no Supabase para esta igreja (não use o da Santa Maria).
-2. Crie as tabelas `forms`, `responses`, `members` e `push_subs` com as regras de acesso.
-   O repositório original cita um `schema.sql`, mas esse arquivo não está nele: peça ao autor ou recrie a partir do código.
+2. Rode o `schema.sql` no SQL Editor do Supabase (tabelas, regras de acesso e avisos).
 3. Publique a Edge Function `notificar.ts` com as variáveis `VAPID_*` e `WEBHOOK_SECRET`.
 4. Preencha o `config.js` e troque as imagens.
 
