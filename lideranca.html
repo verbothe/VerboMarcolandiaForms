@@ -140,6 +140,22 @@ html,body{overflow-x:hidden}
 @media (display-mode:standalone){@supports (-webkit-touch-callout:none){.top{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}.dh{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}}}
 .lnk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .lnk a{flex:1 1 220px;min-width:0}
+
+/* --- fundo da identidade em todo o aplicativo --- */
+body{background:var(--mata)}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:url(fundo.jpg) center 30%/cover no-repeat}
+body::after{background:linear-gradient(180deg,rgba(46,36,34,.30) 0%,rgba(46,36,34,.66) 42%,rgba(46,36,34,.84) 100%)}
+body.in::after{background:linear-gradient(180deg,rgba(46,36,34,.62) 0%,rgba(46,36,34,.80) 40%,rgba(46,36,34,.88) 100%)}
+.hero{background:none}
+.splash{background:linear-gradient(rgba(46,36,34,.55),rgba(46,36,34,.75)),url(fundo.jpg) center 30%/cover}
+.top{background:rgba(46,36,34,.55)}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+.card{background:rgba(46,36,34,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.kpi,.rc,.mb,.fr,.tw{background:rgba(46,36,34,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dr{background:rgba(58,46,43,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.pwa{background:rgba(64,50,47,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media(max-width:760px){.top nav{background:rgba(46,36,34,.72);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}}
 </style><title>Liderança</title><script src="config.js"></script><script src="marca.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/dist/umd/supabase.min.js"></script><script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("gesturechange",e=>e.preventDefault())</script></head><body>
 <div class="splash" id="sp" role="status" aria-label="Carregando"><img src="marca.png" alt=""></div>

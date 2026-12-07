@@ -117,6 +117,22 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .igh{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px;text-shadow:0 1px 14px rgba(46,36,34,.85)}
 .igh b,.igh span:last-child{font:600 clamp(1rem,4.2vw,1.2rem) Fraunces,Georgia,serif;color:var(--creme)}.igh .sep{height:18px}
 .rodape{margin:34px 4px 0;padding-top:18px;border-top:1px solid var(--linha);text-align:center;color:var(--mudo);font-size:13px}
+
+/* --- fundo da identidade em todo o aplicativo --- */
+body{background:var(--mata)}
+body::before,body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body::before{background:url(fundo.jpg) center 30%/cover no-repeat}
+body::after{background:linear-gradient(180deg,rgba(46,36,34,.30) 0%,rgba(46,36,34,.66) 42%,rgba(46,36,34,.84) 100%)}
+body.in::after{background:linear-gradient(180deg,rgba(46,36,34,.62) 0%,rgba(46,36,34,.80) 40%,rgba(46,36,34,.88) 100%)}
+.hero{background:none}
+.splash{background:linear-gradient(rgba(46,36,34,.55),rgba(46,36,34,.75)),url(fundo.jpg) center 30%/cover}
+.top{background:rgba(46,36,34,.55)}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
+.card{background:rgba(46,36,34,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.kpi,.rc,.mb,.fr,.tw{background:rgba(46,36,34,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dr{background:rgba(58,46,43,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.pwa{background:rgba(64,50,47,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media(max-width:760px){.top nav{background:rgba(46,36,34,.72);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}}
 </style><title>Formulários</title><script src="config.js"></script><script src="marca.js"></script><script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("gesturechange",e=>e.preventDefault())</script></head><body>
 <header class="hero"><img class="logo" src="logo.png" alt="" data-ig-alt="ministerio"><p class="igh"><b data-ig="nome"></b><span class="sep" aria-hidden="true"></span><span data-ig="unidade"></span></p></header>
 <main class="wrap"><section class="card" id="app" aria-live="polite"><p class="mu">Carregando…</p></section>
