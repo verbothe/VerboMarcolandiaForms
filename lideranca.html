@@ -156,6 +156,30 @@ body.in::after{background:linear-gradient(180deg,rgba(46,36,34,.62) 0%,rgba(46,3
 .dr{background:rgba(58,46,43,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .pwa{background:rgba(64,50,47,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 @media(max-width:760px){.top nav{background:rgba(46,36,34,.72);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}}
+
+/* --- efeito vidro estilo iPhone (Liquid Glass) --- */
+:root{--g-bg:linear-gradient(140deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 42%,rgba(255,255,255,.03) 60%,rgba(255,255,255,.09) 100%);--g-borda:rgba(255,255,255,.20);--g-luz:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.08);--g-sombra:0 10px 34px rgba(12,8,7,.32);--g-blur:blur(26px) saturate(1.8)}
+body.in::after{background:linear-gradient(180deg,rgba(46,36,34,.45) 0%,rgba(46,36,34,.62) 40%,rgba(46,36,34,.76) 100%)}
+.card,.kpi,.rc,.mb,.fr,.tw,.dr,.pwa{background:var(--g-bg),rgba(46,36,34,.28);border:1px solid var(--g-borda);box-shadow:var(--g-luz),var(--g-sombra);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.card{border-radius:26px}
+.kpi,.rc,.mb,.fr,.tw{border-radius:22px}
+.rc:hover,.mb[data-id]:hover{border-color:rgba(255,255,255,.34)}
+.dr{border-radius:28px 0 0 28px;background:var(--g-bg),rgba(46,36,34,.62)}
+input,select,textarea{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(255,255,255,.42);background-color:rgba(255,255,255,.11)}
+.btn.sec,.op span,.ic{background:linear-gradient(140deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6)}
+.btn:not(.sec):not(.wa){box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 6px 18px rgba(12,8,7,.25)}
+.top{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(46,36,34,.38);border-bottom-color:rgba(255,255,255,.14)}
+.top::before{-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.top nav .on{background:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+@media(max-width:760px){
+ .top nav{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);padding:6px;border-radius:28px;border:1px solid var(--g-borda);background:var(--g-bg),rgba(46,36,34,.40);box-shadow:var(--g-luz),0 12px 36px rgba(12,8,7,.45);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+ .top nav button{border-radius:22px;min-width:0;padding:6px 2px}
+ .top nav{padding:6px 4px}
+ .main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
+ body.in .pwa{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.kpi,.rc,.mb,.fr,.tw,.dr,.pwa,.top nav{background:rgba(46,36,34,.9)}}
 </style><title>Liderança</title><script src="config.js"></script><script src="marca.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/dist/umd/supabase.min.js"></script><script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("gesturechange",e=>e.preventDefault())</script></head><body>
 <div class="splash" id="sp" role="status" aria-label="Carregando"><img src="marca.png" alt=""></div>
