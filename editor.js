@@ -22,7 +22,7 @@
   var info = function (t, ruim) { var e = $("#ep-info"); if (!e) return; e.textContent = t; e.className = "msg" + (ruim ? "" : " ok"); if (!ruim) setTimeout(function () { if (e.textContent == t) e.textContent = ""; }, 4000); };
 
   function abrir(ctx, slug) {
-    C = ctx; raiz = C.main;
+    C = ctx; raiz = C.main; leitura = false;
     var fs = C.forms();
     if (!slug) { ed = null; limpo(); return lista(); }
     var f = fs.find(function (x) { return x.slug == slug; });
@@ -32,10 +32,11 @@
     raiz.scrollTop = 0;
   }
   var linkDe = function (slug) { return new URL("./?f=" + encodeURIComponent(slug), location.href).href; };
+  var leitura = false;
   function lista() {
     var fs = C.forms();
-    if (!fs.length) return telaVazia();
-    raiz.innerHTML = '<div class="bar"><h1>Formulários</h1><button class="btn sm" id="ep-novo">+ Novo</button></div>' +
+    if (!fs.length) return leitura ? (raiz.innerHTML = '<div class="bar"><h1>Formulários</h1></div><div class="vazio"><p>Nenhum formulário liberado para você.</p></div>') : telaVazia();
+    raiz.innerHTML = '<div class="bar"><h1>Formulários</h1>' + (leitura ? '' : '<button class="btn sm" id="ep-novo">+ Novo</button>') + '</div>' +
       '<div class="ep-forms-lista">' + fs.map(function (f) {
         var n = C.respostas(f.slug), q = FX.campos(f.fields).length, aberto = f.ativo !== false;
         return '<article class="ep-fc" data-slug="' + esc(f.slug) + '">' +
@@ -45,8 +46,8 @@
           '<button type="button" class="ep-mini ep-fc-b" data-ep-partilhar="' + esc(f.slug) + '" aria-label="Compartilhar" title="Compartilhar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>' +
           '<a class="ep-mini ep-fc-b" href="' + esc(linkDe(f.slug)) + '" target="_blank" rel="noopener" aria-label="Abrir formulário" title="Abrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg></a></div></article>';
       }).join("") + '</div><p class="msg" id="ep-info" role="status"></p>';
-    $("#ep-novo").onclick = novoForm;
-    $$("[data-ep-editar]").forEach(function (b) { b.onclick = function () { aba = "campos"; abrir(C, b.dataset.epEditar); }; });
+    if (!leitura) $("#ep-novo").onclick = novoForm;
+    $$("[data-ep-editar]").forEach(function (b) { b.onclick = function () { if (leitura) return verForm(b.dataset.epEditar); aba = "campos"; abrir(C, b.dataset.epEditar); }; });
     $$("[data-ep-copiar]").forEach(function (b) { b.onclick = async function () { var l = linkDe(b.dataset.epCopiar); try { await navigator.clipboard.writeText(l); b.classList.add("ok"); info("Link copiado!"); setTimeout(function () { b.classList.remove("ok"); }, 1500); } catch (e) { prompt("Copie o link:", l); } }; });
     $$("[data-ep-partilhar]").forEach(function (b) { b.onclick = async function () { var f = C.forms().find(function (x) { return x.slug == b.dataset.epPartilhar; }), l = linkDe(f.slug); if (navigator.share) { try { await navigator.share({ title: f.title, text: f.title, url: l }); } catch (e) {} } else { try { await navigator.clipboard.writeText(l); info("Link copiado!"); } catch (e) { prompt("Copie o link:", l); } } }; });
   }
@@ -360,12 +361,16 @@
 
   // ---------- Liderança: só visualização ----------
   function soVer(ctx, slug) {
-    C = ctx; raiz = C.main;
-    var fs = C.forms(), f = fs.find(function (x) { return x.slug == slug; }) || fs[0];
-    if (!f) { raiz.innerHTML = '<div class="vazio"><p>Nenhum formulário liberado.</p></div>'; return; }
-    raiz.innerHTML = '<div class="bar"><h1>Formulários</h1></div><p class="mu">Como cada formulário aparece para o público. Esta tela é só para leitura.</p><div class="pills">' + fs.map(function (x) { return '<button class="pill' + (x.slug == f.slug ? " on" : "") + '" data-ep-form="' + esc(x.slug) + '">' + esc(x.title) + "</button>"; }).join("") + '</div><div class="ep-celular"><div class="ep-tela"><section class="card ep-previa"></section></div></div>';
+    C = ctx; raiz = C.main; leitura = true; ed = null;
+    if (slug) return verForm(slug);
+    lista();
+  }
+  function verForm(slug) {
+    var f = C.forms().find(function (x) { return x.slug == slug; }); if (!f) return lista();
+    raiz.innerHTML = '<button type="button" class="ep-voltar" id="ep-voltar">‹ Formulários</button><div class="bar"><h1 class="ep-h1">' + esc(f.title) + '</h1></div><p class="mu ep-dica">É assim que o formulário aparece para o público. Nada é enviado daqui.</p><div class="ep-celular"><div class="ep-tela"><section class="card ep-previa"></section></div></div>';
     FX.render(raiz.querySelector(".ep-previa"), f, { previa: true });
-    raiz.querySelectorAll("[data-ep-form]").forEach(function (b) { b.onclick = function () { soVer(ctx, b.dataset.epForm); }; });
+    raiz.querySelector("#ep-voltar").onclick = lista;
+    raiz.scrollTop = 0;
   }
 
   self.EditorPro = { abrir: abrir, soVer: soVer };
