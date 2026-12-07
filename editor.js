@@ -40,16 +40,26 @@
     var fs = C.forms();
     if (!fs.length) return leitura ? (raiz.innerHTML = '<div class="bar"><h1>Formulários</h1></div><div class="vazio"><p>Nenhum formulário liberado para você.</p></div>') : telaVazia();
     raiz.innerHTML = '<div class="bar"><h1>Formulários</h1>' + (leitura ? '' : '<button class="btn sm" id="ep-novo">+ Novo</button>') + '</div>' +
-      '<div class="ep-forms-lista">' + fs.map(function (f) {
+      '<div class="ep-forms-lista">' + fs.slice().sort(function (a, b) { return (a.ativo === false) - (b.ativo === false); }).map(function (f, i, arr) {
         var n = C.respostas(f.slug), q = FX.campos(f.fields).length, aberto = f.ativo !== false;
-        return '<article class="ep-fc" data-slug="' + esc(f.slug) + '">' +
-          '<button type="button" class="ep-fc-abre" data-ep-editar="' + esc(f.slug) + '"><div class="ep-fc-tx"><strong>' + esc(f.title) + '</strong><small><span class="ep-st ' + (aberto ? "on" : "off") + '">' + (aberto ? "Aberto" : "Fechado") + "</span> · " + q + " pergunta" + (q == 1 ? "" : "s") + " · " + n + " resposta" + (n == 1 ? "" : "s") + '</small></div><span class="ep-fc-seta" aria-hidden="true">›</span></button>' +
+        var titulo = !aberto && (i == 0 || arr[i - 1].ativo !== false) ? '<h3 class="ep-grupo">Desativados</h3><p class="mu ep-grupo-tx">Não recebem novas respostas. Os dados continuam na Caixa de entrada.</p>' : "";
+        return titulo + '<article class="ep-fc' + (aberto ? "" : " off") + '" data-slug="' + esc(f.slug) + '">' +
+          '<div class="ep-fc-top"><button type="button" class="ep-fc-abre" data-ep-editar="' + esc(f.slug) + '"><div class="ep-fc-tx"><strong>' + esc(f.title) + '</strong><small><span class="ep-st ' + (aberto ? "on" : "off") + '">' + (aberto ? "Ativo" : "Desativado") + "</span> · " + q + " pergunta" + (q == 1 ? "" : "s") + " · " + n + " resposta" + (n == 1 ? "" : "s") + '</small></div><span class="ep-fc-seta" aria-hidden="true">›</span></button>' +
+          (leitura ? "" : '<label class="ep-sw ep-fc-sw" title="' + (aberto ? "Desativar" : "Ativar") + '"><input type="checkbox" data-ep-ativo="' + esc(f.slug) + '"' + (aberto ? " checked" : "") + ' aria-label="Formulário ativo"><span></span></label>') + "</div>" +
           '<div class="ep-fc-link"><span class="ep-fc-url">' + esc(linkDe(f.slug).replace(/^https?:\/\//, "")) + '</span>' +
           '<button type="button" class="ep-mini ep-fc-b" data-ep-copiar="' + esc(f.slug) + '" aria-label="Copiar link" title="Copiar link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>' +
           '<button type="button" class="ep-mini ep-fc-b" data-ep-partilhar="' + esc(f.slug) + '" aria-label="Compartilhar" title="Compartilhar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>' +
           '<a class="ep-mini ep-fc-b" href="' + esc(linkDe(f.slug)) + '" target="_blank" rel="noopener" aria-label="Abrir formulário" title="Abrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg></a></div></article>';
       }).join("") + '</div><p class="msg" id="ep-info" role="status"></p>';
     if (!leitura) $("#ep-novo").onclick = novoForm;
+    $$("[data-ep-ativo]").forEach(function (t) { t.onchange = async function () {
+      var slug = t.dataset.epAtivo, f = C.forms().find(function (x) { return x.slug == slug; }), liga = t.checked;
+      if (!liga && !confirm("Desativar “" + f.title + "”?\n\nEle para de receber respostas e o link mostra que está fechado. Nada é apagado: as respostas continuam na Caixa de entrada e você pode reativar quando quiser.")) { t.checked = true; return; }
+      t.disabled = true;
+      var r = await C.sb.from("forms").update({ ativo: liga, updated_at: new Date().toISOString() }).eq("slug", slug);
+      if (r.error) { t.checked = !liga; t.disabled = false; return info("Não foi possível " + (liga ? "ativar." : "desativar."), 1); }
+      f.ativo = liga; C.setForms(C.forms()); lista(); info(liga ? "Formulário ativado." : "Formulário desativado. Os dados continuam guardados.");
+    }; });
     $$("[data-ep-editar]").forEach(function (b) { b.onclick = function () { if (leitura) return verForm(b.dataset.epEditar); aba = "campos"; abrir(C, b.dataset.epEditar); }; });
     $$("[data-ep-copiar]").forEach(function (b) { b.onclick = async function () { var l = linkDe(b.dataset.epCopiar); try { await navigator.clipboard.writeText(l); b.classList.add("ok"); info("Link copiado!"); setTimeout(function () { b.classList.remove("ok"); }, 1500); } catch (e) { prompt("Copie o link:", l); } }; });
     $$("[data-ep-partilhar]").forEach(function (b) { b.onclick = async function () { var f = C.forms().find(function (x) { return x.slug == b.dataset.epPartilhar; }), l = linkDe(f.slug); if (navigator.share) { try { await navigator.share({ title: f.title, text: f.title, url: l }); } catch (e) {} } else { try { await navigator.clipboard.writeText(l); info("Link copiado!"); } catch (e) { prompt("Copie o link:", l); } } }; });
@@ -281,7 +291,7 @@
       '<div class="f"><label class="q" for="ep-b">Texto do botão de enviar</label><input id="ep-b" data-ep-c="botao" maxlength="40" placeholder="Enviar" value="' + esc(c.botao || "") + '"></div>' +
       '<div class="f"><label class="q" for="ep-o">Mensagem depois do envio</label><textarea id="ep-o" data-ep-h="success" rows="2" maxlength="400">' + esc(ed.success) + "</textarea></div></section>" +
       '<section class="card ep-sec"><h3>Publicação</h3>' +
-      '<label class="ep-sw"><input type="checkbox" id="ep-ativo"' + (ed.ativo ? " checked" : "") + "><span></span>Formulário aberto para receber respostas</label>" +
+      '<label class="ep-sw"><input type="checkbox" id="ep-ativo"' + (ed.ativo ? " checked" : "") + "><span></span>Formulário ativo (recebendo respostas)</label>" +
       '<p class="mu" style="margin-top:14px">Link para compartilhar:</p><div class="lnk"><a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(link) + '</a><button class="btn sec sm" type="button" id="ep-cp">Copiar link</button></div></section>' +
       '<section class="card ep-sec"><h3>Mais ações</h3><div class="ep-acoes"><button type="button" class="btn sec sm" id="ep-dup">Duplicar formulário</button><button type="button" class="btn sec sm ep-perigo" id="ep-del">Excluir formulário</button></div></section>';
     var cp = $("#ep-cp");
