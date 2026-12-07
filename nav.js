@@ -37,5 +37,18 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(mover);
     requestAnimationFrame(mover);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
+  // Barra superior: altura (para o conteúdo passar por baixo) e estado ao rolar
+  function topo() {
+    var top = document.querySelector("#shell>.top"), main = document.getElementById("main");
+    if (!top || !main) return;
+    var mede = function () { document.documentElement.style.setProperty("--topo-h", top.offsetHeight + "px"); };
+    var rola = function () { top.classList.toggle("rolando", main.scrollTop > 8); };
+    mede(); rola();
+    window.addEventListener("resize", mede);
+    if (window.ResizeObserver) new ResizeObserver(mede).observe(top);
+    main.addEventListener("scroll", rola, { passive: true });
+    new MutationObserver(function () { requestAnimationFrame(rola); }).observe(main, { childList: true });
+  }
+  function tudo() { iniciar(); topo(); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tudo); else tudo();
 })();
