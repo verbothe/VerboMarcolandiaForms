@@ -180,6 +180,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(255,255,2
  body.in .pwa{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.kpi,.rc,.mb,.fr,.tw,.dr,.pwa,.top nav{background:rgba(46,36,34,.9)}}
+
+/* topo: sem desfoque (no iPhone o desfoque embaçava o logo e o nome) */
+.top{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(46,36,34,.86)}
+.top::before{content:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.top .ic,.top .btn.sec{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(255,255,255,.08)}
 </style><title>Administração</title><script src="config.js"></script><script src="marca.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/dist/umd/supabase.min.js"></script><script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("gesturechange",e=>e.preventDefault())</script></head><body>
 <div class="splash" id="sp" role="status" aria-label="Carregando"><img src="marca.png" alt=""></div>
