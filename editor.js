@@ -24,11 +24,33 @@
   function abrir(ctx, slug) {
     C = ctx; raiz = C.main;
     var fs = C.forms();
-    var f = fs.find(function (x) { return x.slug == (slug || (ed && ed.slug)); }) || fs[0];
-    if (!f) { ed = null; return telaVazia(); }
+    if (!slug) { ed = null; limpo(); return lista(); }
+    var f = fs.find(function (x) { return x.slug == slug; });
+    if (!f) { ed = null; return lista(); }
     ed = JSON.parse(JSON.stringify(f)); ed.config = ed.config || {}; if (ed.ativo == null) ed.ativo = true;
     abertoI = -1; limpo(); desenha();
+    raiz.scrollTop = 0;
   }
+  var linkDe = function (slug) { return new URL("./?f=" + encodeURIComponent(slug), location.href).href; };
+  function lista() {
+    var fs = C.forms();
+    if (!fs.length) return telaVazia();
+    raiz.innerHTML = '<div class="bar"><h1>Formulários</h1><button class="btn sm" id="ep-novo">+ Novo</button></div>' +
+      '<div class="ep-forms-lista">' + fs.map(function (f) {
+        var n = C.respostas(f.slug), q = FX.campos(f.fields).length, aberto = f.ativo !== false;
+        return '<article class="ep-fc" data-slug="' + esc(f.slug) + '">' +
+          '<button type="button" class="ep-fc-abre" data-ep-editar="' + esc(f.slug) + '"><div class="ep-fc-tx"><strong>' + esc(f.title) + '</strong><small><span class="ep-st ' + (aberto ? "on" : "off") + '">' + (aberto ? "Aberto" : "Fechado") + "</span> · " + q + " pergunta" + (q == 1 ? "" : "s") + " · " + n + " resposta" + (n == 1 ? "" : "s") + '</small></div><span class="ep-fc-seta" aria-hidden="true">›</span></button>' +
+          '<div class="ep-fc-link"><span class="ep-fc-url">' + esc(linkDe(f.slug).replace(/^https?:\/\//, "")) + '</span>' +
+          '<button type="button" class="ep-mini ep-fc-b" data-ep-copiar="' + esc(f.slug) + '" aria-label="Copiar link" title="Copiar link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button>' +
+          '<button type="button" class="ep-mini ep-fc-b" data-ep-partilhar="' + esc(f.slug) + '" aria-label="Compartilhar" title="Compartilhar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg></button>' +
+          '<a class="ep-mini ep-fc-b" href="' + esc(linkDe(f.slug)) + '" target="_blank" rel="noopener" aria-label="Abrir formulário" title="Abrir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3"/></svg></a></div></article>';
+      }).join("") + '</div><p class="msg" id="ep-info" role="status"></p>';
+    $("#ep-novo").onclick = novoForm;
+    $$("[data-ep-editar]").forEach(function (b) { b.onclick = function () { aba = "campos"; abrir(C, b.dataset.epEditar); }; });
+    $$("[data-ep-copiar]").forEach(function (b) { b.onclick = async function () { var l = linkDe(b.dataset.epCopiar); try { await navigator.clipboard.writeText(l); b.classList.add("ok"); info("Link copiado!"); setTimeout(function () { b.classList.remove("ok"); }, 1500); } catch (e) { prompt("Copie o link:", l); } }; });
+    $$("[data-ep-partilhar]").forEach(function (b) { b.onclick = async function () { var f = C.forms().find(function (x) { return x.slug == b.dataset.epPartilhar; }), l = linkDe(f.slug); if (navigator.share) { try { await navigator.share({ title: f.title, text: f.title, url: l }); } catch (e) {} } else { try { await navigator.clipboard.writeText(l); info("Link copiado!"); } catch (e) { prompt("Copie o link:", l); } } }; });
+  }
+  function voltar() { if (C.isDirty() && !confirm("Há alterações não salvas. Voltar sem salvar?")) return; abrir(C); }
   function telaVazia() {
     raiz.innerHTML = '<div class="bar"><h1>Formulários</h1><button class="btn" id="ep-novo">+ Novo formulário</button></div><div class="vazio"><img src="marca.png" alt="" width="64"><p>Nenhum formulário ainda.</p></div>';
     $("#ep-novo").onclick = novoForm;
@@ -36,13 +58,12 @@
   function desenha() {
     var link = new URL("index.html?f=" + ed.slug, location.href).href;
     raiz.innerHTML =
-      '<div class="bar"><h1>Formulários</h1><div class="ep-topo"><button class="btn sec sm" id="ep-novo">+ Novo</button><button class="btn" id="ep-salvar">Salvar</button></div></div>' +
-      '<div class="pills ep-forms">' + C.forms().map(function (f) { return '<button class="pill' + (f.slug == ed.slug ? " on" : "") + '" data-ep-form="' + esc(f.slug) + '">' + (f.ativo === false ? '<i class="ep-off" title="Fechado"></i>' : "") + esc(f.title) + "</button>"; }).join("") + "</div>" +
+      '<button type="button" class="ep-voltar" id="ep-voltar">‹ Formulários</button>' +
+      '<div class="bar ep-bar-ed"><h1 class="ep-h1">' + (ed.ativo === false ? '<i class="ep-off" title="Fechado"></i>' : "") + esc(ed.title) + '</h1><div class="ep-topo"><button class="btn" id="ep-salvar">Salvar</button></div></div>' +
       '<div class="ep-abas-w"><div class="ep-abas" role="tablist">' + [["campos", "Campos"], ["config", "Configurações"], ["previa", "Prévia"]].map(function (a) { return '<button role="tab" aria-selected="' + (aba == a[0]) + '" data-ep-aba="' + a[0] + '"' + (aba == a[0] ? ' class="on"' : "") + ">" + a[1] + "</button>"; }).join("") + "</div></div>" +
       '<div id="ep-corpo"></div><p class="msg" id="ep-info" role="status"></p>';
-    $("#ep-novo").onclick = novoForm;
+    $("#ep-voltar").onclick = voltar;
     $("#ep-salvar").onclick = salvar;
-    $$("[data-ep-form]").forEach(function (b) { b.onclick = function () { if (C.isDirty() && !confirm("Há alterações não salvas. Trocar de formulário sem salvar?")) return; aba = "campos"; abrir(C, b.dataset.epForm); }; });
     $$("[data-ep-aba]").forEach(function (b) { b.onclick = function () { aba = b.dataset.epAba; $$("[data-ep-aba]").forEach(function (x) { x.classList.toggle("on", x == b); x.setAttribute("aria-selected", x == b); }); corpo(); }; });
     if (C.isDirty()) $("#ep-salvar").classList.add("pendente");
     corpo();
@@ -334,7 +355,7 @@
     if (n && prompt("Para confirmar, digite EXCLUIR") !== "EXCLUIR") return;
     var r = await C.sb.from("forms").delete().eq("slug", ed.slug);
     if (r.error) return info("Não foi possível excluir: " + (r.error.message || ""), 1);
-    C.setForms(C.forms().filter(function (x) { return x.slug != ed.slug; })); limpo(); ed = null; aba = "campos"; abrir(C);
+    C.setForms(C.forms().filter(function (x) { return x.slug != ed.slug; })); limpo(); ed = null; aba = "campos"; abrir(C); info("Formulário excluído.");
   }
 
   // ---------- Liderança: só visualização ----------
