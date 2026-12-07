@@ -287,3 +287,23 @@ drop policy if exists anexos_ver on storage.objects;
 create policy anexos_ver on storage.objects for select to authenticated using (bucket_id = 'anexos' and public.pode_ver((storage.foldername(name))[1]));
 drop policy if exists anexos_apagar on storage.objects;
 create policy anexos_apagar on storage.objects for delete to authenticated using (bucket_id = 'anexos' and (select public.e_admin()));
+
+-- ============================================================
+--  Agenda de aniversários (Edge Function "agenda", arquivo agenda.ts)
+--  Antes: select vault.create_secret('<texto aleatório longo>', 'agenda_token');
+-- ============================================================
+create or replace function public.config_agenda() returns text
+language sql stable security definer set search_path = '' as $$
+  select decrypted_secret from vault.decrypted_secrets where name = 'agenda_token'
+$$;
+revoke execute on function public.config_agenda() from public, anon, authenticated;
+grant execute on function public.config_agenda() to service_role;
+-- Troque SEU-PROJETO pelo id do projeto
+create or replace function public.link_agenda() returns text
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.e_admin() then raise exception 'sem permissão'; end if;
+  return 'https://SEU-PROJETO.supabase.co/functions/v1/agenda?t=' || (select decrypted_secret from vault.decrypted_secrets where name = 'agenda_token');
+end $$;
+revoke execute on function public.link_agenda() from public, anon;
+grant execute on function public.link_agenda() to authenticated;

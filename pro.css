@@ -196,3 +196,4 @@
 .ep-fc.off .ep-fc-tx strong{text-decoration:none}
 .ep-grupo{margin:22px 0 2px;font:600 13px Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo)}
 .ep-grupo-tx{font-size:13px;margin-bottom:2px}
+.ep-ag .btn:last-child{margin-left:0}

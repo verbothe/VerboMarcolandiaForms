@@ -70,7 +70,7 @@
     $("#ep-novo").onclick = novoForm;
   }
   function desenha() {
-    var link = new URL("index.html?f=" + ed.slug, location.href).href;
+    var link = linkDe(ed.slug);
     raiz.innerHTML =
       '<button type="button" class="ep-voltar" id="ep-voltar">‹ Formulários</button>' +
       '<div class="bar ep-bar-ed"><h1 class="ep-h1">' + (ed.ativo === false ? '<i class="ep-off" title="Fechado"></i>' : "") + esc(ed.title) + '</h1><div class="ep-topo"><button class="btn" id="ep-salvar">Salvar</button></div></div>' +
@@ -293,6 +293,7 @@
       '<section class="card ep-sec"><h3>Publicação</h3>' +
       '<label class="ep-sw"><input type="checkbox" id="ep-ativo"' + (ed.ativo ? " checked" : "") + "><span></span>Formulário ativo (recebendo respostas)</label>" +
       '<p class="mu" style="margin-top:14px">Link para compartilhar:</p><div class="lnk"><a href="' + esc(link) + '" target="_blank" rel="noopener">' + esc(link) + '</a><button class="btn sec sm" type="button" id="ep-cp">Copiar link</button></div></section>' +
+      (ed.slug == "registro-membros" ? '<section class="card ep-sec" id="ep-agenda"><h3>Aniversários no Google Agenda</h3><p class="mu">Os aniversários de nascimento e de casamento de quem preencher este formulário viram uma agenda que se atualiza sozinha. Faça isto uma vez só, de preferência no computador.</p><div class="ep-acoes ep-ag" style="margin-top:14px"><a class="btn sm" id="ep-ag-google" target="_blank" rel="noopener">Adicionar no Google Agenda</a><a class="btn sec sm" id="ep-ag-ios">Adicionar no Calendário do iPhone</a><button type="button" class="btn sec sm" id="ep-ag-cp">Copiar link</button></div></section>' : "") +
       '<section class="card ep-sec"><h3>Mais ações</h3><div class="ep-acoes"><button type="button" class="btn sec sm" id="ep-dup">Duplicar formulário</button><button type="button" class="btn sec sm ep-perigo" id="ep-del">Excluir formulário</button></div></section>';
     var cp = $("#ep-cp");
     cp.onclick = async function () { try { await navigator.clipboard.writeText(link); cp.textContent = "Copiado!"; } catch (e) { prompt("Copie o link:", link); } setTimeout(function () { cp.textContent = "Copiar link"; }, 2000); };
@@ -301,6 +302,13 @@
     var capa = $("#ep-capa"); if (capa) capa.onchange = async function () { if (!capa.files[0]) return; info("Enviando capa…"); var p = await subir(capa.files[0]); if (p) { ed.config.capa = p; sujo(); config(); info("Capa adicionada. Lembre de salvar."); } };
     var crm = $("#ep-capa-rm"); if (crm) crm.onclick = function () { delete ed.config.capa; sujo(); config(); };
     $("#ep-dup").onclick = duplicarForm;
+    if ($("#ep-agenda")) C.sb.rpc("link_agenda").then(function (r) {
+      if (r.error || !r.data) { $("#ep-agenda").hidden = true; return; }
+      var https = r.data, webcal = https.replace(/^https:/, "webcal:");
+      $("#ep-ag-google").href = "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(webcal);
+      $("#ep-ag-ios").href = webcal;
+      $("#ep-ag-cp").onclick = async function () { try { await navigator.clipboard.writeText(https); info("Link da agenda copiado. No Google Agenda: Outras agendas › + › Do URL."); } catch (x) { prompt("Copie o link da agenda:", https); } };
+    });
     $("#ep-del").onclick = excluirForm;
   }
 
