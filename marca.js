@@ -10,7 +10,7 @@
 
   function aplicar() {
     var t = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-    if (t) t.setAttribute("content", I.ministerio || I.nome || "");
+    if (t) t.setAttribute("content", I.app || t.getAttribute("content") || I.ministerio || I.nome || "");
     document.querySelectorAll("[data-ig]").forEach(function (el) {
       el.textContent = valores[el.getAttribute("data-ig")] || "";
     });

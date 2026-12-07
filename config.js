@@ -7,6 +7,7 @@ self.IGREJA = {
   nome: "Verbo da Vida",
   unidade: "Marcolândia",       // deixe "" se não tiver
   ministerio: "Uma Nova História",  // aparece no título da aba e do app
+  app: "VerboMarcolândia",          // nome do ícone na tela de início do celular
 
   // Mensagem do botão de WhatsApp na lista de contatos.
   // {nome} vira ", Fulano" (primeiro nome da pessoa) ou some se não houver nome.
