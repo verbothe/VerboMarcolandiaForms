@@ -1,6 +1,7 @@
 // Puxar para atualizar (painel e liderança), com o ícone da identidade.
 (function () {
-  var LIMITE = 72, MAX = 120;
+  var LIMITE = 90, MAX = 130, ZONA = 24; // gesto intencional: arrastar uns 250px e segurar um instante
+  var topoDesde = 0, inicioX = 0, cancelado = false, prontoEm = 0;
   var ind, img, inicioY = null, dist = 0, ativo = false, atualizando = false;
 
   function criar() {
@@ -48,17 +49,23 @@
   document.addEventListener("touchstart", function (e) {
     var el = rolador();
     if (!el || atualizando || e.touches.length !== 1 || bloqueado(e.target)) { inicioY = null; return; }
-    if (el.scrollTop > 0) { inicioY = null; return; }
-    inicioY = e.touches[0].clientY; dist = 0; ativo = false;
+    // Só conta se a página já estava parada no topo antes de tocar (não vale chegar ao topo rolando).
+    if (el.scrollTop > 0 || Date.now() - topoDesde < 600) { inicioY = null; return; }
+    inicioY = e.touches[0].clientY; inicioX = e.touches[0].clientX; dist = 0; ativo = false; cancelado = false; prontoEm = 0;
   }, { passive: true });
 
   document.addEventListener("touchmove", function (e) {
     if (inicioY === null) return;
     var el = rolador();
-    var dy = e.touches[0].clientY - inicioY;
-    if (!el || el.scrollTop > 0 || dy <= 0) { if (ativo) { esconder(); ativo = false; } return; }
+    var dy = e.touches[0].clientY - inicioY, dx = Math.abs(e.touches[0].clientX - inicioX);
+    if (cancelado) return;
+    // Movimento de lado ou para cima cancela o gesto até soltar o dedo.
+    if (!el || el.scrollTop > 0 || dy <= 0 || (!ativo && dx > dy)) { if (ativo) esconder(); ativo = false; if (dy <= 0 || dx > dy) cancelado = true; return; }
+    if (!ativo && dy < ZONA) return; // pequena folga: toques e rolagens curtas não ativam
     ativo = true;
-    dist = dy * 0.5;  // resistência
+    dist = (dy - ZONA) * 0.4;  // mais resistência
+    if (dist >= LIMITE && !prontoEm) { prontoEm = Date.now(); if (navigator.vibrate) navigator.vibrate(8); }
+    if (dist < LIMITE) prontoEm = 0;
     if (e.cancelable) e.preventDefault();
     mostrar(dist);
   }, { passive: false });
@@ -69,7 +76,8 @@
     if (!ativo) return;
     ativo = false;
     if (dist >= LIMITE && self.EditorPro && EditorPro.sujo()) { esconder(); alert("Salve as alterações do formulário antes de atualizar."); return; }
-    if (dist >= LIMITE) {
+    // Precisa segurar um instante no ponto de atualizar antes de soltar.
+    if (dist >= LIMITE && prontoEm && Date.now() - prontoEm >= 250) {
       atualizando = true;
       ind.style.transition = "transform .2s ease";
       ind.style.transform = "translate(-50%," + (LIMITE - 46) + "px) scale(1)";
@@ -81,5 +89,10 @@
     }
   });
 
+  // Marca quando a página chegou ao topo (para ignorar o "embalo" da rolagem)
+  document.addEventListener("scroll", function (e) {
+    var el = rolador();
+    if (el && e.target === el) { if (el.scrollTop <= 0) { if (!topoDesde || el.__noTopo) { topoDesde = Date.now(); el.__noTopo = false; } } else el.__noTopo = true; }
+  }, true);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", criar); else criar();
 })();
