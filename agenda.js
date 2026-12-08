@@ -110,6 +110,121 @@
     if (novo) setTimeout(function () { $("#ag-t").focus(); }, 350);
   }
 
+
+  // ---------- Importar agenda (foto ou PDF → IA → conferência → confirmar) ----------
+  var nz = function (t) { return String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); };
+  function paraBase64(arq) {
+    return new Promise(function (ok, erro) {
+      if (arq.type == "application/pdf" || !/^image\//.test(arq.type)) {
+        var fr = new FileReader(); fr.onload = function () { ok({ tipo: arq.type || "application/pdf", base64: String(fr.result).split(",")[1] }); }; fr.onerror = erro; fr.readAsDataURL(arq); return;
+      }
+      var url = URL.createObjectURL(arq), img = new Image();
+      img.onload = function () {
+        var m = 2000, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, m / Math.max(w, h));
+        var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        ok({ tipo: "image/jpeg", base64: c.toDataURL("image/jpeg", 0.88).split(",")[1] });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); erro(new Error("imagem")); };
+      img.src = url;
+    });
+  }
+  function importar(ctx, aoSalvar) {
+    var fundo = document.createElement("div"); fundo.className = "ep-folha-fundo";
+    fundo.innerHTML = '<div class="ep-folha ag-folha ag-imp" role="dialog" aria-label="Importar agenda"><div class="ep-folha-cab"><h3>Importar agenda</h3><button type="button" class="x" aria-label="Fechar">✕</button></div><div class="ag-imp-c"></div></div>';
+    document.body.appendChild(fundo);
+    var c = fundo.querySelector(".ag-imp-c"), $ = function (q) { return fundo.querySelector(q); };
+    var fecha = function () { fundo.classList.add("saindo"); setTimeout(function () { fundo.remove(); }, 220); };
+    fundo.onclick = function (ev) { if (ev.target == fundo || ev.target.closest(".x")) fecha(); };
+    var igreja = "petrolina", arqs = [];
+
+    var passo1 = function (msg) {
+      c.innerHTML = '<p class="mu ag-imp-ajuda">Envie as fotos ou o PDF da agenda (do mês ou do ano). A IA lê os eventos e você confere tudo antes de salvar.</p>' +
+        '<div class="f"><label class="q" for="ai-ig">Esta agenda é de</label><select id="ai-ig">' + Object.keys(IGREJAS).map(function (k) { return '<option value="' + k + '"' + (k == igreja ? " selected" : "") + ">" + IGREJAS[k].n + "</option>"; }).join("") + "</select></div>" +
+        '<label class="ag-drop"><input type="file" id="ai-arq" accept="image/*,application/pdf" multiple hidden><b>Escolher fotos ou PDF</b><small>' + (arqs.length ? arqs.length + " arquivo(s): " + esc(arqs.map(function (a) { return a.name; }).join(", ")) : "Até 12 arquivos, 15 MB no total") + "</small></label>" +
+        '<p class="msg" role="alert">' + esc(msg || "") + '</p><div class="ep-acoes"><button class="btn" id="ai-ler"' + (arqs.length ? "" : " disabled") + ">Ler agenda</button></div>";
+      $("#ai-ig").onchange = function () { igreja = this.value; };
+      $("#ai-arq").onchange = function () { arqs = [].slice.call(this.files || []).slice(0, 12); passo1(); };
+      $("#ai-ler").onclick = ler;
+    };
+    var ler = async function () {
+      c.innerHTML = '<div class="ag-lendo"><span class="ag-giro"></span><b>Lendo a agenda…</b><small>Isso pode levar até um minuto.</small></div>';
+      try {
+        var lista = []; for (var i = 0; i < arqs.length; i++) lista.push(await paraBase64(arqs[i]));
+        var r = await ctx.sb.functions.invoke("importar-agenda", { body: { igreja: igreja, arquivos: lista } });
+        var d = r.data;
+        if (r.error) { try { d = await r.error.context.json(); } catch (e) { d = null; } }
+        if (!d || d.erro || !d.eventos) return passo1((d && d.erro) || "Não foi possível ler a agenda. Tente de novo.");
+        if (!d.eventos.length) return passo1("Nenhum evento encontrado. " + (d.observacao || "Tente uma foto mais nítida."));
+        conferir(d.eventos, d.observacao);
+      } catch (e) { passo1("Não foi possível ler os arquivos. Tente de novo."); }
+    };
+    var conferir = async function (novos, obs) {
+      var existentes = [];
+      try { existentes = (await ctx.sb.from("agenda_eventos").select("*").eq("igreja", igreja).order("data")).data || []; } catch (e) {}
+      var meses = {}; novos.forEach(function (e) { meses[e.data.slice(0, 7)] = 1; });
+      novos.forEach(function (e) {
+        var igual = existentes.find(function (x) { return x.data == e.data && nz(x.titulo) == nz(e.titulo); });
+        var mudou = !igual && existentes.find(function (x) { return nz(x.titulo) == nz(e.titulo) && x.data.slice(0, 7) == e.data.slice(0, 7) && !novos.some(function (n) { return n !== e && n.data == x.data && nz(n.titulo) == nz(x.titulo); }); });
+        e._estado = igual ? "igual" : mudou ? "mudou" : "novo"; e._id = (igual || mudou || {}).id; e._sel = !igual;
+        if (igual && (String(igual.hora || "").slice(0, 5) != (e.hora || "") || (igual.local || "") != (e.local || "") || !!igual.conjunto != !!e.conjunto)) { e._estado = "mudou"; e._sel = true; }
+      });
+      var sumiram = existentes.filter(function (x) { return meses[x.data.slice(0, 7)] && !novos.some(function (n) { return n._id == x.id; }); });
+      sumiram.forEach(function (x) { x._sel = false; });
+      var ROT = { novo: "Novo", mudou: "Atualizar", igual: "Já está na agenda" };
+      var desenha = function () {
+        var grupos = {}; novos.forEach(function (e, i) { (grupos[e.data.slice(0, 7)] = grupos[e.data.slice(0, 7)] || []).push(i); });
+        var n = novos.filter(function (e) { return e._sel; }).length + sumiram.filter(function (x) { return x._sel; }).length;
+        c.innerHTML = '<p class="mu ag-imp-ajuda"><b>' + novos.length + "</b> eventos encontrados na agenda de " + esc(IGREJAS[igreja].n) + ". Confira, ajuste o que precisar e confirme." + (obs ? "<br><i>" + esc(obs) + "</i>" : "") + "</p>" +
+          Object.keys(grupos).sort().map(function (k) {
+            var p = k.split("-");
+            return '<div class="ag-imp-mes"><h4>' + MESES[+p[1] - 1].replace(/^./, function (x) { return x.toUpperCase(); }) + " " + p[0] + '</h4><button type="button" class="in-link" data-ai-mes="' + k + '">Marcar todos</button></div>' + grupos[k].map(function (i) {
+              var e = novos[i];
+              return '<div class="ag-ie' + (e._sel ? "" : " off") + '" data-i="' + i + '"><label class="ag-ck"><input type="checkbox" data-ai="sel"' + (e._sel ? " checked" : "") + '></label><div class="ag-ie-c">' +
+                '<input class="ag-ie-t" data-ai="titulo" value="' + esc(e.titulo) + '" maxlength="160" aria-label="Nome do evento">' +
+                '<div class="ag-ie-l"><input type="date" data-ai="data" value="' + esc(e.data) + '" aria-label="Data"><input type="time" data-ai="hora" value="' + esc(e.hora || "") + '" aria-label="Horário">' + (e.data_fim ? '<small>até ' + esc(dataCurta(e.data_fim)) + "</small>" : "") + "</div>" +
+                '<input class="ag-ie-loc" data-ai="local" value="' + esc(e.local || "") + '" placeholder="Local" maxlength="160" aria-label="Local">' +
+                '<div class="ag-ie-l"><label class="ag-cjck"><input type="checkbox" data-ai="conjunto"' + (e.conjunto ? " checked" : "") + '> Todas as igrejas</label><span class="ag-est ' + e._estado + '">' + ROT[e._estado] + "</span></div></div></div>";
+            }).join("");
+          }).join("") +
+          (sumiram.length ? '<div class="ag-imp-mes"><h4>Não aparecem mais nesta agenda</h4></div><p class="mu ag-imp-ajuda">Marque os que devem ser removidos do app.</p>' + sumiram.map(function (x, j) {
+            return '<label class="ag-ie rem' + (x._sel ? "" : " off") + '"><span class="ag-ck"><input type="checkbox" data-rm="' + j + '"' + (x._sel ? " checked" : "") + '></span><div class="ag-ie-c"><b>' + esc(x.titulo) + "</b><small>" + esc(dataLonga(x.data)) + (x.hora ? " · " + hora(x.hora) : "") + "</small></div></label>";
+          }).join("") : "") +
+          '<p class="msg" id="ai-msg" role="alert"></p><div class="ep-acoes ag-imp-rod"><button type="button" class="btn sec sm" id="ai-volta">Outros arquivos</button><button class="btn" id="ai-ok"' + (n ? "" : " disabled") + ">Confirmar " + (n == 1 ? "1 alteração" : n + " alterações") + "</button></div>";
+        c.oninput = c.onchange = function (ev) {
+          var t = ev.target;
+          if (t.dataset.rm != null) { sumiram[+t.dataset.rm]._sel = t.checked; return desenha(); }
+          var w = t.closest(".ag-ie"); if (!w || !t.dataset.ai) return; var e = novos[+w.dataset.i], k = t.dataset.ai;
+          if (k == "sel") { e._sel = t.checked; return desenha(); }
+          if (k == "conjunto") e.conjunto = t.checked; else e[k] = t.value || (k == "hora" ? null : "");
+          if (ev.type == "change" && !e._sel) { e._sel = true; desenha(); }
+        };
+        c.onclick = function (ev) {
+          var b = ev.target.closest("[data-ai-mes]"); if (!b) return;
+          var todos = novos.filter(function (e) { return e.data.slice(0, 7) == b.dataset.aiMes; }), lig = !todos.every(function (e) { return e._sel; });
+          todos.forEach(function (e) { e._sel = lig; }); desenha();
+        };
+        $("#ai-volta").onclick = function () { arqs = []; passo1(); };
+        $("#ai-ok").onclick = salvar;
+      };
+      var salvar = async function () {
+        var btn = $("#ai-ok"); btn.disabled = true; btn.textContent = "Salvando…";
+        var limpa = function (e) { return { igreja: igreja, titulo: String(e.titulo || "").trim(), data: e.data, hora: e.hora || null, data_fim: e.data_fim && e.data_fim > e.data ? e.data_fim : null, hora_fim: e.hora_fim || null, local: String(e.local || "").trim(), descricao: e.descricao || "", conjunto: !!e.conjunto, origem: "importado" }; };
+        var sel = novos.filter(function (e) { return e._sel && e.titulo && e.data; });
+        var ins = sel.filter(function (e) { return !e._id; }).map(limpa), atu = sel.filter(function (e) { return e._id; }), rem = sumiram.filter(function (x) { return x._sel; }).map(function (x) { return x.id; });
+        var erros = 0;
+        if (ins.length) { var r = await ctx.sb.from("agenda_eventos").insert(ins); if (r.error) erros++; }
+        for (var i = 0; i < atu.length; i++) { var u = await ctx.sb.from("agenda_eventos").update(limpa(atu[i])).eq("id", atu[i]._id); if (u.error) erros++; }
+        if (rem.length) { var d = await ctx.sb.from("agenda_eventos").delete().in("id", rem); if (d.error) erros++; }
+        cache = null;
+        if (erros) { $("#ai-msg").textContent = "Parte das alterações não foi salva. Confira a agenda e tente de novo."; btn.disabled = false; btn.textContent = "Tentar de novo"; return; }
+        fecha(); aoSalvar && aoSalvar(sel.length ? sel[0].data : null);
+      };
+      desenha();
+    };
+    passo1();
+  }
+
   // ---------- Página Agenda ----------
   var est = { modo: "mes", ano: null, m: null, sel: null };
   async function abrir(ctx, opcoes) {
@@ -154,7 +269,7 @@
       if (b.dataset.agEv) return folha(ctx, evs.find(function (e) { return e.id == b.dataset.agEv; }), redesenha);
     };
     var nv = main.querySelector("#ag-novo"); if (nv) nv.onclick = function () { folha(ctx, { igreja: "marcolandia", data: est.sel || hoje(), conjunto: false }, redesenha); };
-    var im = main.querySelector("#ag-imp"); if (im) im.onclick = function () { alert("A importação por imagem ou arquivo entra assim que a chave do Gemini for cadastrada. Por enquanto, use “+ Evento”."); };
+    var im = main.querySelector("#ag-imp"); if (im) im.onclick = function () { importar(ctx, redesenha); };
     if (opcoes.novo && nv) nv.click();
   }
 
