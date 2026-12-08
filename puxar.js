@@ -83,7 +83,11 @@
       ind.style.transform = "translate(-50%," + (LIMITE - 46) + "px) scale(1)";
       ind.classList.add("girando");
       if (navigator.vibrate) navigator.vibrate(10);
-      setTimeout(function () { location.reload(); }, 450);
+      // Atualiza os dados e redesenha a mesma página, no mesmo ponto (sem recarregar o app).
+      if (self.Agenda && Agenda.limpar) Agenda.limpar();
+      var fim = function () { atualizando = false; ind.classList.remove("girando"); esconder(); };
+      if (self.atualizarApp) setTimeout(function () { Promise.resolve(self.atualizarApp()).then(fim, function () { location.reload(); }); }, 300);
+      else setTimeout(function () { location.reload(); }, 450);
     } else {
       esconder();
     }
