@@ -133,6 +133,7 @@
       if (cj.length) h += '<div class="in-tit"><h3>' + I(IC.estrela, "in-raio our") + 'Para todas as igrejas</h3><button type="button" class="in-link" data-in-ir="agenda">Agenda' + I(IC.dir) + '</button></div><div class="ag-lista">' + cj.map(function (e) { return A.item(e, true); }).join("") + "</div>";
 
       main.innerHTML = '<div class="in-wrap">' + h + "</div>";
+      if (self.Culto) Culto.estado().then(function (e) { var hero = main.querySelector(".in-hero"); if (hero && e && !hero.querySelector(".cv-faixa")) hero.insertAdjacentHTML("beforeend", Culto.faixa(e)); });
       var av = main.querySelector("#in-avisos"); if (av && A.podeEditar()) A.ligarAvisos(ctx, av, function () { abrir(ctx); });
     };
     desenha();

@@ -418,3 +418,25 @@
 .ag-ok.er{background:rgba(240,160,110,.2);color:#F6B489}
 .ag-lendo small{text-align:center;max-width:320px;line-height:1.45}
 .ag-lendo .btn{margin-top:10px}
+/* Acompanhar o culto (VerboService) */
+.cv-faixa{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:8px 10px 8px 12px;border-radius:999px;border:1px solid rgba(234,220,200,.16);background:rgba(234,220,200,.06);color:var(--creme);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+.cv-faixa span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-faixa i,.cv-pilula i{flex:none;width:8px;height:8px;border-radius:50%;background:#7FB3B8}
+.cv-faixa.vivo{border-color:rgba(240,110,90,.4);background:linear-gradient(90deg,rgba(240,110,90,.16),rgba(234,220,200,.04))}
+.cv-faixa.vivo i,.cv-pilula i{background:#F06E5A;box-shadow:0 0 0 0 rgba(240,110,90,.6);animation:cv-pulso 1.6s infinite}
+.cv-faixa em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--rosa);white-space:nowrap}
+.cv-faixa.vivo em{color:#F6A291}
+@keyframes cv-pulso{70%{box-shadow:0 0 0 7px rgba(240,110,90,0)}100%{box-shadow:0 0 0 0 rgba(240,110,90,0)}}
+.cv-pilula{position:fixed;z-index:25;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);display:flex;align-items:center;gap:7px;padding:7px 12px 7px 10px;border-radius:999px;border:1px solid rgba(240,110,90,.4);background:rgba(16,24,28,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--creme);font:inherit;font-size:12px;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.35);cursor:pointer}
+.cv-pilula[hidden]{display:none}
+@media(min-width:761px){.cv-pilula{bottom:24px;right:24px}}
+.cv-tela{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#0A0F14;animation:fx-fade .2s both}
+.cv-tela.saindo{opacity:0;transition:opacity .2s}
+.cv-cab{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;border-bottom:1px solid var(--linha)}
+.cv-cab>div{flex:1;display:flex;flex-direction:column;min-width:0}
+.cv-cab small{font-size:11px;opacity:.7}.cv-cab b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-x{width:36px;height:36px;border-radius:50%;border:1px solid var(--linha);background:rgba(234,220,200,.06);color:var(--creme);font-size:22px;line-height:1;cursor:pointer}
+.cv-fora{font-size:12px;color:var(--rosa);text-decoration:none;padding:6px 4px}
+.cv-corpo{position:relative;flex:1;display:flex}
+.cv-corpo iframe{flex:1;width:100%;border:0;background:#0A0F14}
+.cv-corpo .ag-giro{position:absolute;left:50%;top:40%;margin:-15px}
