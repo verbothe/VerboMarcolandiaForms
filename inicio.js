@@ -114,14 +114,14 @@
       var cartao = function (cls, ic, t, n, legenda, ir, pct) { return '<button type="button" class="in-dest ' + cls + '" data-in-ir="' + ir + '"><span class="in-dest-cab">' + I(ic, "in-dest-ic") + "<span>" + t + "</span>" + I(IC.seta, "in-chev") + "</span><b>" + N(n) + "</b><small>" + legenda + '</small><i style="--p:' + Math.round(Math.max(6, Math.min(100, pct || 0))) + '%"></i></button>'; };
       var dd = [];
       if (tem("acolhe")) dd.push(cartao("lar", IC.pessoas, "Acolhe", aguardando, aguardando == 1 ? "Visitante aguardando contato" : "Visitantes aguardando contato", "contatos", ac30.length ? 100 - aguardando / Math.max(ac30.length, aguardando) * 100 : 100));
-      if (tem("relatorio-culto")) dd.push(cartao("ver", IC.grafico, "Cultos", ult ? pres(ult) : 0, ult ? "Presentes no último culto" : "Nenhum relatório ainda", "painel", media && ult ? pres(ult) / (media * 1.25) * 100 : 0));
+      if (tem("relatorio-culto")) dd.push(cartao("ver", IC.grafico, "Cultos", ult ? pres(ult) : 0, ult ? "Presentes no último culto" : "Nenhum relatório ainda", "painel:cultos", media && ult ? pres(ult) / (media * 1.25) * 100 : 0));
       if (dd.length) h += '<div class="in-dests' + (dd.length == 1 ? " um" : "") + '">' + dd.join("") + "</div>";
 
       // Registro de culto
       if (tem("relatorio-culto")) {
         var V = function (n, t, k) { var d = ant && k ? (k == "pres" ? pres(ult) - pres(ant) : (+ult.data[k] || 0) - (+ant.data[k] || 0)) : null; return '<div class="in-v"><b>' + N(n) + (d ? '<em class="' + (d > 0 ? "sobe" : "desce") + '">' + (d > 0 ? "+" : "") + N(d) + "</em>" : "") + "</b><small>" + t + "</small></div>"; };
-        h += '<div class="in-tit"><h3>' + I(IC.microfone, "in-raio ver") + 'Último culto</h3><button type="button" class="in-link" data-in-ir="painel">Painel' + I(IC.dir) + "</button></div>";
-        h += ult ? '<button type="button" class="in-bloco" data-in-ir="painel"><span class="in-bcab"><strong>' + esc(String(ult.data.dia || "Culto").split(" - ").join(" · ")) + "</strong><small>" + esc(cap(A.dataLonga(dataDe(ult)))) + (ult.data.ministro ? " · Ministrou: " + esc(ult.data.ministro) : "") + '</small></span><span class="in-vs">' +
+        h += '<div class="in-tit"><h3>' + I(IC.microfone, "in-raio ver") + 'Último culto</h3><button type="button" class="in-link" data-in-ir="painel:cultos">Ver relatórios' + I(IC.dir) + "</button></div>";
+        h += ult ? '<button type="button" class="in-bloco" data-in-ir="painel:cultos"><span class="in-bcab"><strong>' + esc(String(ult.data.dia || "Culto").split(" - ").join(" · ")) + "</strong><small>" + esc(cap(A.dataLonga(dataDe(ult)))) + (ult.data.ministro ? " · Ministrou: " + esc(ult.data.ministro) : "") + '</small></span><span class="in-vs">' +
           V(+ult.data.adultos || 0, "Adultos", "adultos") + V(+ult.data.criancas || 0, "Crianças", "criancas") + V(+ult.data.visitantes || 0, "Visitantes", "visitantes") +
           V(+ult.data.nascimento || 0, "Novos nascimentos") + V(+ult.data.espirito || 0, "Batismos no Espírito") + V(+ult.data.cura || 0, "Orações por cura") +
           '</span><span class="in-rod">Últimos 30 dias: <b>' + N(c30.length) + "</b> cultos · média de <b>" + N(media) + "</b> pessoas · <b>" + N(soma(c30, "visitantes")) + "</b> visitantes · <b>" + N(soma(c30, "nascimento")) + "</b> novos nascimentos</span></button>"
@@ -131,7 +131,7 @@
       // Acolhe
       if (tem("acolhe")) {
         h += '<div class="in-tit"><h3>' + I(IC.coracao, "in-raio") + 'Acolhe</h3><button type="button" class="in-link" data-in-ir="contatos">Contatados' + I(IC.dir) + "</button></div>";
-        h += '<div class="in-mini"><div><b>' + N(ac30.length) + "</b><small>visitantes em 30 dias</small></div><div><b>" + N(aguardando) + "</b><small>aguardando contato</small></div><div><b>" + N(ac30.filter(function (r) { return r.data.entregou == "Sim"; }).length) + "</b><small>decisões por Jesus</small></div><div><b>" + N(ac30.filter(function (r) { return r.data.visitando == "Sim"; }).length) + "</b><small>apenas visitando</small></div></div>";
+        h += '<div class="in-mini" data-in-ir="painel:acolhe" role="button" tabindex="0"><div><b>' + N(ac30.length) + "</b><small>visitantes em 30 dias</small></div><div><b>" + N(aguardando) + "</b><small>aguardando contato</small></div><div><b>" + N(ac30.filter(function (r) { return r.data.entregou == "Sim"; }).length) + "</b><small>decisões por Jesus</small></div><div><b>" + N(ac30.filter(function (r) { return r.data.visitando == "Sim"; }).length) + "</b><small>apenas visitando</small></div></div>";
         var rec = ac.slice(0, 4);
         if (rec.length) h += '<div class="in-lista">' + rec.map(function (r) {
           var nm = String(r.data.nome || "Sem nome"), ini = nm.trim().split(/\s+/).map(function (p) { return p.charAt(0); }).slice(0, 2).join("").toUpperCase();

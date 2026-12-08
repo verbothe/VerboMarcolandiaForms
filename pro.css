@@ -468,3 +468,4 @@
 .cv-it.on{border-color:rgba(143,211,168,.5);background:linear-gradient(90deg,rgba(143,211,168,.14),rgba(234,220,200,.04))}
 .cv-it.on .cv-n{font-weight:600}
 .cv-fora{display:block;text-align:center;margin:20px 0 0;font-size:12px;color:var(--rosa);text-decoration:none}
+.in-mini[data-in-ir]{cursor:pointer}
