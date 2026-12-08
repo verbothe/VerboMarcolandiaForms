@@ -129,14 +129,14 @@
       img.src = url;
     });
   }
-  function importar(ctx, aoSalvar) {
+  function importar(ctx, aoSalvar, pend) {
     var fundo = document.createElement("div"); fundo.className = "ep-folha-fundo";
     fundo.innerHTML = '<div class="ep-folha ag-folha ag-imp" role="dialog" aria-label="Importar agenda"><div class="ep-folha-cab"><h3>Importar agenda</h3><button type="button" class="x" aria-label="Fechar">✕</button></div><div class="ag-imp-c"></div></div>';
     document.body.appendChild(fundo);
     var c = fundo.querySelector(".ag-imp-c"), $ = function (q) { return fundo.querySelector(q); };
     var fecha = function () { fundo.classList.add("saindo"); setTimeout(function () { fundo.remove(); }, 220); };
     fundo.onclick = function (ev) { if (ev.target == fundo || ev.target.closest(".x")) fecha(); };
-    var igreja = "petrolina", arqs = [];
+    var igreja = pend ? pend.igreja : "petrolina", arqs = [];
 
     var passo1 = function (msg) {
       c.innerHTML = '<p class="mu ag-imp-ajuda">Envie as fotos ou o PDF da agenda (do mês ou do ano). A IA lê os eventos e você confere tudo antes de salvar.</p>' +
@@ -148,16 +148,26 @@
       $("#ai-ler").onclick = ler;
     };
     var ler = async function () {
-      c.innerHTML = '<div class="ag-lendo"><span class="ag-giro"></span><b>Lendo a agenda…</b><small>Isso pode levar até um minuto.</small></div>';
+      c.innerHTML = '<div class="ag-lendo"><span class="ag-giro"></span><b>Enviando arquivos…</b><small>Fique no app só até terminar o envio.</small></div>';
       try {
-        var lista = []; for (var i = 0; i < arqs.length; i++) lista.push(await paraBase64(arqs[i]));
-        var r = await ctx.sb.functions.invoke("importar-agenda", { body: { igreja: igreja, arquivos: lista } });
+        var uid = (await ctx.sb.auth.getUser()).data.user.id, id = (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2), caminhos = [];
+        for (var i = 0; i < arqs.length; i++) {
+          var a = await paraBase64(arqs[i]), bin = atob(a.base64), u8 = new Uint8Array(bin.length);
+          for (var k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+          var cam = uid + "/" + id + "/" + (i + 1) + (a.tipo == "application/pdf" ? ".pdf" : ".jpg");
+          var up = await ctx.sb.storage.from("agendas").upload(cam, new Blob([u8], { type: a.tipo }), { contentType: a.tipo, upsert: true });
+          if (up.error) throw up.error;
+          caminhos.push(cam);
+        }
+        var ins = await ctx.sb.from("agenda_importacoes").insert({ id: id, igreja: igreja, arquivos: caminhos });
+        if (ins.error) throw ins.error;
+        var r = await ctx.sb.functions.invoke("importar-agenda", { body: { id: id } });
         var d = r.data;
         if (r.error) { try { d = await r.error.context.json(); } catch (e) { d = null; } }
-        if (!d || d.erro || !d.eventos) return passo1((d && d.erro) || "Não foi possível ler a agenda. Tente de novo.");
-        if (!d.eventos.length) return passo1("Nenhum evento encontrado. " + (d.observacao || "Tente uma foto mais nítida."));
-        conferir(d.eventos, d.observacao);
-      } catch (e) { passo1("Não foi possível ler os arquivos. Tente de novo."); }
+        if (!d || d.erro) return passo1((d && d.erro) || "Não foi possível iniciar a leitura. Tente de novo.");
+        c.innerHTML = '<div class="ag-lendo"><span class="ag-ok">✓</span><b>Arquivos enviados!</b><small>A IA está lendo a agenda de ' + esc(IGREJAS[igreja].n) + '. Pode usar o app ou sair dele: você recebe uma notificação quando estiver pronta para conferir.</small><button class="btn sm" id="ai-fim">Entendi</button></div>';
+        $("#ai-fim").onclick = function () { fecha(); aoSalvar && aoSalvar(); };
+      } catch (e) { passo1("Não foi possível enviar os arquivos. Confira a internet e tente de novo."); }
     };
     var conferir = async function (novos, obs) {
       var existentes = [];
@@ -190,7 +200,7 @@
           (sumiram.length ? '<div class="ag-imp-mes"><h4>Não aparecem mais nesta agenda</h4></div><p class="mu ag-imp-ajuda">Marque os que devem ser removidos do app.</p>' + sumiram.map(function (x, j) {
             return '<label class="ag-ie rem' + (x._sel ? "" : " off") + '"><span class="ag-ck"><input type="checkbox" data-rm="' + j + '"' + (x._sel ? " checked" : "") + '></span><div class="ag-ie-c"><b>' + esc(x.titulo) + "</b><small>" + esc(dataLonga(x.data)) + (x.hora ? " · " + hora(x.hora) : "") + "</small></div></label>";
           }).join("") : "") +
-          '<p class="msg" id="ai-msg" role="alert"></p><div class="ep-acoes ag-imp-rod"><button type="button" class="btn sec sm" id="ai-volta">Outros arquivos</button><button class="btn" id="ai-ok"' + (n ? "" : " disabled") + ">Confirmar " + (n == 1 ? "1 alteração" : n + " alterações") + "</button></div>";
+          '<p class="msg" id="ai-msg" role="alert"></p><div class="ep-acoes ag-imp-rod"><button type="button" class="btn sec sm" id="ai-volta">' + (pend ? "Descartar" : "Outros arquivos") + '</button><button class="btn" id="ai-ok"' + (n ? "" : " disabled") + ">Confirmar " + (n == 1 ? "1 alteração" : n + " alterações") + "</button></div>";
         c.oninput = c.onchange = function (ev) {
           var t = ev.target;
           if (t.dataset.rm != null) { sumiram[+t.dataset.rm]._sel = t.checked; return desenha(); }
@@ -204,7 +214,7 @@
           var todos = novos.filter(function (e) { return e.data.slice(0, 7) == b.dataset.aiMes; }), lig = !todos.every(function (e) { return e._sel; });
           todos.forEach(function (e) { e._sel = lig; }); desenha();
         };
-        $("#ai-volta").onclick = function () { arqs = []; passo1(); };
+        $("#ai-volta").onclick = pend ? async function () { if (!confirm("Descartar esta leitura?")) return; await ctx.sb.from("agenda_importacoes").update({ status: "descartado" }).eq("id", pend.id); fecha(); aoSalvar && aoSalvar(); } : function () { arqs = []; passo1(); };
         $("#ai-ok").onclick = salvar;
       };
       var salvar = async function () {
@@ -218,11 +228,39 @@
         if (rem.length) { var d = await ctx.sb.from("agenda_eventos").delete().in("id", rem); if (d.error) erros++; }
         cache = null;
         if (erros) { $("#ai-msg").textContent = "Parte das alterações não foi salva. Confira a agenda e tente de novo."; btn.disabled = false; btn.textContent = "Tentar de novo"; return; }
+        if (pend) await ctx.sb.from("agenda_importacoes").update({ status: "concluido" }).eq("id", pend.id);
         fecha(); aoSalvar && aoSalvar(sel.length ? sel[0].data : null);
       };
       desenha();
     };
-    passo1();
+    if (pend) { fundo.querySelector("h3").textContent = "Conferir agenda de " + IGREJAS[pend.igreja].n; conferir((pend.resultado || {}).eventos || [], (pend.resultado || {}).observacao); } else passo1();
+  }
+
+  // ---------- Leituras em andamento / prontas ----------
+  var IMPV = { lendo: 0, pronto: 1, erro: 2 }, timer = null;
+  async function pendentes(sb) {
+    if (!podeEditar()) return [];
+    try { var r = await sb.from("agenda_importacoes").select("id,igreja,status,resultado,erro,created_at").in("status", ["lendo", "pronto", "erro"]).order("created_at", { ascending: false }).limit(10); return r.data || []; } catch (e) { return []; }
+  }
+  function avisos(lista) {
+    return lista.map(function (p) {
+      var n = ((p.resultado || {}).eventos || []).length, ig = esc((IGREJAS[p.igreja] || {}).n || p.igreja);
+      if (p.status == "lendo") return '<div class="ag-av lendo"><span class="ag-giro p"></span><span><b>Lendo a agenda de ' + ig + "…</b><small>Você recebe uma notificação quando terminar.</small></span></div>";
+      if (p.status == "pronto") return '<button type="button" class="ag-av pronto" data-imp="' + p.id + '"><span class="ag-ok p">✓</span><span><b>Agenda de ' + ig + " pronta</b><small>" + (n == 1 ? "1 evento" : n + " eventos") + " para conferir</small></span><em>Conferir</em></button>";
+      return '<div class="ag-av erro"><span class="ag-ok p er">!</span><span><b>Não foi possível ler a agenda de ' + ig + "</b><small>" + esc(p.erro || "Tente de novo.") + '</small></span><button type="button" class="in-link" data-imp-x="' + p.id + '">Dispensar</button></div>';
+    }).join("");
+  }
+  async function ligarAvisos(ctx, alvo, aoMudar) {
+    var lista = await pendentes(ctx.sb);
+    if (!alvo.isConnected) return;
+    alvo.innerHTML = avisos(lista);
+    alvo.onclick = async function (ev) {
+      var b = ev.target.closest("[data-imp],[data-imp-x]"); if (!b) return;
+      if (b.dataset.impX) { await ctx.sb.from("agenda_importacoes").update({ status: "descartado" }).eq("id", b.dataset.impX); return ligarAvisos(ctx, alvo, aoMudar); }
+      var p = lista.find(function (x) { return x.id == b.dataset.imp; }); if (p) importar(ctx, function (d) { cache = null; aoMudar && aoMudar(d); }, p);
+    };
+    clearTimeout(timer);
+    if (lista.some(function (p) { return p.status == "lendo"; })) timer = setTimeout(function () { if (alvo.isConnected && !document.hidden) ligarAvisos(ctx, alvo, aoMudar); }, 8000);
   }
 
   // ---------- Página Agenda ----------
@@ -232,10 +270,11 @@
     await meuPapel(ctx.sb);
     if (est.ano == null) { var d = new Date(); est.ano = d.getFullYear(); est.m = d.getMonth(); est.sel = hoje(); }
     if (opcoes.dia) { est.sel = opcoes.dia; var dd = deYmd(opcoes.dia); est.ano = dd.getFullYear(); est.m = dd.getMonth(); }
-    main.innerHTML = '<div class="bar"><h1>Agenda</h1>' + (podeEditar() ? '<div class="ep-topo"><button class="btn sec sm" id="ag-imp">Importar</button><button class="btn sm" id="ag-novo">+ Evento</button></div>' : "") + '</div><div id="ag-corpo"><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
+    main.innerHTML = '<div class="bar"><h1>Agenda</h1>' + (podeEditar() ? '<div class="ep-topo"><button class="btn sec sm" id="ag-imp">Importar</button><button class="btn sm" id="ag-novo">+ Evento</button></div>' : "") + '</div><div id="ag-avisos" class="ag-avisos"></div><div id="ag-corpo"><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
     var evs;
     try { evs = await dados(ctx.sb); } catch (x) { main.querySelector("#ag-corpo").innerHTML = '<div class="vazio"><p>Não foi possível carregar a agenda. Puxe a tela para atualizar.</p></div>'; return; }
     var redesenha = function (dia) { abrir(ctx, dia ? { dia: dia } : {}); };
+    ligarAvisos(ctx, main.querySelector("#ag-avisos"), redesenha);
     var desenha = function () {
       var f = filtros(), vis = evs.filter(function (e) { return visivel(e, f); });
       var chips = Object.keys(IGREJAS).map(function (k) { return '<button type="button" class="ag-chip' + (f[k + "-off"] || f["so-conjunto"] ? "" : " on") + '" data-ag-f="' + k + '" style="--c:' + IGREJAS[k].c + '"><i></i>' + esc(nomeIgreja(k)) + "</button>"; }).join("") +
@@ -273,5 +312,5 @@
     if (opcoes.novo && nv) nv.click();
   }
 
-  self.Agenda = { abrir: abrir, dados: dados, papel: meuPapel, podeEditar: podeEditar, folha: folha, semana: semana, mes: mes, item: item, cobre: cobre, IGREJAS: IGREJAS, ymd: ymd, deYmd: deYmd, hoje: hoje, dataLonga: dataLonga, hora: hora, visivel: visivel, filtros: filtros };
+  self.Agenda = { ligarAvisos: ligarAvisos, abrir: abrir, dados: dados, papel: meuPapel, podeEditar: podeEditar, folha: folha, semana: semana, mes: mes, item: item, cobre: cobre, IGREJAS: IGREJAS, ymd: ymd, deYmd: deYmd, hoje: hoje, dataLonga: dataLonga, hora: hora, visivel: visivel, filtros: filtros };
 })();

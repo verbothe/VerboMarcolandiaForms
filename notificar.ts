@@ -22,7 +22,7 @@ async function config() {
 
 // Envia uma mensagem para todos os aparelhos de quem pode ver o formulário
 async function enviar(slug, montar) {
-  const { data: ms } = await sb.from("members").select("user_id, role, formularios").in("role", ["admin", "lideranca"]);
+  const { data: ms } = await sb.from("members").select("user_id, role, formularios").in("role", ["admin", "diretoria", "lideranca"]);
   const permitidos = new Set((ms ?? []).filter((m) => m.role === "admin" || (m.formularios ?? []).includes(slug)).map((m) => m.user_id));
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina, user_id");
   let enviados = 0;

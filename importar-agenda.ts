@@ -1,7 +1,10 @@
-// Edge Function "importar-agenda": lê imagens/PDFs de agenda com o Gemini e devolve os eventos
-// encontrados para a tela de conferência do app. Não grava nada no banco: quem grava é o app,
-// depois que a Diretoria confere e confirma.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+// @ts-nocheck
+// Edge Function "importar-agenda": recebe { id } de uma linha de agenda_importacoes (arquivos já no
+// Storage "agendas"), responde na hora e lê a agenda em segundo plano com o Gemini. O resultado fica
+// salvo na própria importação (status "pronto") e quem enviou recebe uma notificação para conferir.
+// Os eventos só entram na agenda quando a Diretoria confere e confirma no app.
+import { createClient } from "npm:@supabase/supabase-js@2";
+import webpush from "npm:web-push@3.6.7";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -43,6 +46,105 @@ const esquema = {
   required: ["eventos"],
 };
 
+const adm = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+const NOMES: Record<string, string> = { marcolandia: "Marcolândia", ministerio: "Ministério (Campina Grande)", petrolina: "Petrolina", araripina: "Araripina" };
+
+function b64(buf: ArrayBuffer) {
+  const u = new Uint8Array(buf); let s = ""; const passo = 0x8000;
+  for (let i = 0; i < u.length; i += passo) s += String.fromCharCode.apply(null, u.subarray(i, i + passo) as unknown as number[]);
+  return btoa(s);
+}
+
+async function avisar(user: string, titulo: string, corpo: string, tag: string) {
+  try {
+    const { data: c } = await adm.rpc("config_push");
+    if (!c) return;
+    webpush.setVapidDetails(c.vapid_subject, c.vapid_public, c.vapid_private);
+    const { data: subs } = await adm.from("push_subs").select("endpoint, p256dh, auth, pagina").eq("user_id", user);
+    await Promise.all((subs ?? []).map(async (s) => {
+      try {
+        await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify({ title: titulo, body: corpo, tag, url: (s.pagina || "admin.html") + "#agenda" }), { TTL: 24 * 3600, urgency: "high" });
+      } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await adm.from("push_subs").delete().eq("endpoint", s.endpoint); }
+    }));
+  } catch (e) { console.error("push", e); }
+}
+
+async function ler(chave: string, igreja: string, arquivos: { tipo: string; base64: string }[]) {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const instrucao =
+    `Você extrai eventos de agendas de igreja. A agenda enviada é da igreja: ${IGREJAS[igreja]}. Hoje é ${hoje}.\n` +
+    `Leia todas as imagens/páginas e liste TODOS os eventos com data. Regras:\n` +
+    `- Datas no formato AAAA-MM-DD. Se o ano não aparecer, use o ano mais provável a partir de hoje (eventos de meses já passados neste ano provavelmente são do próximo ano, a não ser que a agenda indique o ano).\n` +
+    `- Eventos de vários dias: data = primeiro dia, data_fim = último dia.\n` +
+    `- Horário em HH:MM (24h) só se estiver escrito; senão null.\n` +
+    `- conjunto = true quando o texto indicar que é para todas as igrejas, igrejas da região, evento geral, nacional, regional, "em conjunto", convenção, congresso geral, ou que outras igrejas participam. Senão false.\n` +
+    `- Título curto e fiel ao texto, sem emojis. Local só se aparecer.\n` +
+    `- Não invente eventos. Ignore textos que não sejam eventos (versículos, slogans, contatos).\n` +
+    `- Se algo estiver ilegível, explique em "observacao".`;
+  const partes: unknown[] = [{ text: instrucao }];
+  for (const a of arquivos) partes.push({ inline_data: { mime_type: a.tipo, data: a.base64 } });
+  let ultimo = "A IA não respondeu. Tente de novo em instantes.";
+  for (const modelo of MODELOS) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
+      body: JSON.stringify({ contents: [{ role: "user", parts: partes }], generationConfig: { temperature: 0.1, responseMimeType: "application/json", responseSchema: esquema } }),
+    });
+    if (!r.ok) {
+      const t = await r.text(); console.error("gemini", modelo, r.status, t.slice(0, 300));
+      if (r.status === 429) { ultimo = "O limite gratuito do Gemini foi atingido agora. Tente de novo em alguns minutos."; continue; }
+      if (r.status === 401 || r.status === 403) throw new Error("A chave do Gemini foi recusada. Confira a chave cadastrada no Supabase.");
+      continue;
+    }
+    const d = await r.json();
+    const texto = d?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
+    let saida: { eventos?: unknown[]; observacao?: string } = {};
+    try { saida = JSON.parse(texto); } catch { throw new Error("Não foi possível entender a resposta da IA. Tente uma foto mais nítida."); }
+    const ok = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+    const hora = (s: unknown) => (typeof s === "string" && /^\d{1,2}:\d{2}$/.test(s) ? s.padStart(5, "0") : null);
+    const eventos = (saida.eventos || [])
+      .map((e: any) => ({
+        titulo: String(e.titulo || "").trim().slice(0, 160),
+        data: ok(e.data) ? e.data : null,
+        hora: hora(e.hora),
+        data_fim: ok(e.data_fim) && e.data_fim > e.data ? e.data_fim : null,
+        hora_fim: hora(e.hora_fim),
+        local: String(e.local || "").trim().slice(0, 160),
+        descricao: String(e.descricao || "").trim().slice(0, 2000),
+        conjunto: !!e.conjunto,
+      }))
+      .filter((e: { titulo: string; data: string | null }) => e.titulo && e.data)
+      .sort((a: { data: string }, b: { data: string }) => (a.data < b.data ? -1 : 1));
+    return { eventos, observacao: saida.observacao || null, modelo };
+  }
+  throw new Error(ultimo);
+}
+
+async function processar(imp: any) {
+  const chave = Deno.env.get("GEMINI_API_KEY");
+  try {
+    if (!chave) throw new Error("A chave do Gemini não está cadastrada no Supabase (GEMINI_API_KEY).");
+    const arquivos = [];
+    for (const p of imp.arquivos.slice(0, 12)) {
+      const { data, error } = await adm.storage.from("agendas").download(p);
+      if (error || !data) throw new Error("Não foi possível abrir um dos arquivos enviados.");
+      const tipo = data.type && TIPOS.includes(data.type) ? data.type : /\.pdf$/i.test(p) ? "application/pdf" : "image/jpeg";
+      arquivos.push({ tipo, base64: b64(await data.arrayBuffer()) });
+    }
+    const res = await ler(chave, imp.igreja, arquivos);
+    await adm.from("agenda_importacoes").update({ status: "pronto", resultado: res, erro: null, updated_at: new Date().toISOString() }).eq("id", imp.id);
+    const n = res.eventos.length;
+    await avisar(imp.criado_por, n ? "📅 Agenda de " + NOMES[imp.igreja] + " lida" : "📅 Nenhum evento encontrado",
+      n ? (n == 1 ? "1 evento encontrado" : n + " eventos encontrados") + ". Toque para conferir e confirmar." : "Não encontramos eventos na agenda de " + NOMES[imp.igreja] + ". Tente uma foto mais nítida.", "imp-" + imp.id);
+  } catch (e) {
+    console.error("processar", e);
+    await adm.from("agenda_importacoes").update({ status: "erro", erro: String(e?.message || e).slice(0, 300), updated_at: new Date().toISOString() }).eq("id", imp.id);
+    await avisar(imp.criado_por, "⚠️ Não foi possível ler a agenda", String(e?.message || "Tente de novo em instantes.").slice(0, 160), "imp-" + imp.id);
+  } finally {
+    if (imp.arquivos?.length) await adm.storage.from("agendas").remove(imp.arquivos);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ erro: "Método não permitido" }, 405);
@@ -51,76 +153,15 @@ Deno.serve(async (req) => {
     const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
     const { data: papel } = await sb.rpc("meu_acesso");
     if (papel !== "admin" && papel !== "diretoria") return json({ erro: "Só a Diretoria pode importar agendas." }, 403);
-
-    const chave = Deno.env.get("GEMINI_API_KEY");
-    if (!chave) return json({ erro: "A chave do Gemini não está cadastrada no Supabase (GEMINI_API_KEY)." }, 500);
-
-    const corpo = await req.json();
-    const igreja = String(corpo.igreja || "");
-    if (!IGREJAS[igreja]) return json({ erro: "Igreja inválida." }, 400);
-    const arquivos = Array.isArray(corpo.arquivos) ? corpo.arquivos.slice(0, 12) : [];
-    if (!arquivos.length) return json({ erro: "Envie pelo menos um arquivo." }, 400);
-    let total = 0;
-    for (const a of arquivos) {
-      if (!TIPOS.includes(a.tipo) || typeof a.base64 !== "string") return json({ erro: "Formato não aceito. Use foto (JPG/PNG) ou PDF." }, 400);
-      total += a.base64.length * 0.75;
-    }
-    if (total > 15 * 1024 * 1024) return json({ erro: "Arquivos grandes demais. Envie até 15 MB por vez." }, 413);
-
-    const hoje = new Date().toISOString().slice(0, 10);
-    const instrucao =
-      `Você extrai eventos de agendas de igreja. A agenda enviada é da igreja: ${IGREJAS[igreja]}. Hoje é ${hoje}.\n` +
-      `Leia todas as imagens/páginas e liste TODOS os eventos com data. Regras:\n` +
-      `- Datas no formato AAAA-MM-DD. Se o ano não aparecer, use o ano mais provável a partir de hoje (eventos de meses já passados neste ano provavelmente são do próximo ano, a não ser que a agenda indique o ano).\n` +
-      `- Eventos de vários dias: data = primeiro dia, data_fim = último dia.\n` +
-      `- Horário em HH:MM (24h) só se estiver escrito; senão null.\n` +
-      `- conjunto = true quando o texto indicar que é para todas as igrejas, igrejas da região, evento geral, nacional, regional, "em conjunto", convenção, congresso geral, ou que outras igrejas participam. Senão false.\n` +
-      `- Título curto e fiel ao texto, sem emojis. Local só se aparecer.\n` +
-      `- Não invente eventos. Ignore textos que não sejam eventos (versículos, slogans, contatos).\n` +
-      `- Se algo estiver ilegível, explique em "observacao".`;
-
-    const partes: unknown[] = [{ text: instrucao }];
-    for (const a of arquivos) partes.push({ inline_data: { mime_type: a.tipo, data: a.base64 } });
-
-    let ultimoErro = "";
-    for (const modelo of MODELOS) {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
-        body: JSON.stringify({ contents: [{ role: "user", parts: partes }], generationConfig: { temperature: 0.1, responseMimeType: "application/json", responseSchema: esquema } }),
-      });
-      if (!r.ok) {
-        ultimoErro = `${r.status} ${(await r.text()).slice(0, 300)}`;
-        if (r.status === 404 || r.status === 400 && /model/i.test(ultimoErro)) continue;
-        if (r.status === 429) return json({ erro: "O limite gratuito do Gemini foi atingido agora. Tente de novo em alguns minutos." }, 429);
-        if (r.status === 403 || r.status === 401) return json({ erro: "A chave do Gemini foi recusada. Confira a chave cadastrada no Supabase." }, 502);
-        continue;
-      }
-      const d = await r.json();
-      const texto = d?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text || "").join("") || "";
-      let saida: { eventos?: unknown[]; observacao?: string } = {};
-      try { saida = JSON.parse(texto); } catch { return json({ erro: "Não foi possível entender a resposta da IA. Tente uma foto mais nítida." }, 502); }
-      const ok = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
-      const hora = (s: unknown) => (typeof s === "string" && /^\d{1,2}:\d{2}$/.test(s) ? s.padStart(5, "0") : null);
-      const eventos = (saida.eventos || [])
-        .map((e: any) => ({
-          titulo: String(e.titulo || "").trim().slice(0, 160),
-          data: ok(e.data) ? e.data : null,
-          hora: hora(e.hora),
-          data_fim: ok(e.data_fim) && e.data_fim > e.data ? e.data_fim : null,
-          hora_fim: hora(e.hora_fim),
-          local: String(e.local || "").trim().slice(0, 160),
-          descricao: String(e.descricao || "").trim().slice(0, 2000),
-          conjunto: !!e.conjunto,
-        }))
-        .filter((e: { titulo: string; data: string | null }) => e.titulo && e.data)
-        .sort((a: { data: string }, b: { data: string }) => (a.data < b.data ? -1 : 1));
-      return json({ eventos, observacao: saida.observacao || null, modelo });
-    }
-    console.error("gemini", ultimoErro);
-    return json({ erro: "A IA não respondeu. Tente de novo em instantes." }, 502);
+    const { data: u } = await sb.auth.getUser(auth.replace(/^Bearer\s+/i, ""));
+    const { id } = await req.json();
+    const { data: imp } = await adm.from("agenda_importacoes").select("*").eq("id", String(id || "")).maybeSingle();
+    if (!imp || imp.criado_por !== u?.user?.id) return json({ erro: "Importação não encontrada." }, 404);
+    if (imp.status !== "lendo") return json({ ok: true, status: imp.status });
+    EdgeRuntime.waitUntil(processar(imp));
+    return json({ ok: true, status: "lendo" }, 202);
   } catch (e) {
     console.error(e);
-    return json({ erro: "Erro ao processar os arquivos." }, 500);
+    return json({ erro: "Erro ao iniciar a leitura." }, 500);
   }
 });

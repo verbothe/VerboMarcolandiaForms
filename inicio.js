@@ -78,6 +78,7 @@
 
       // Resumo do dia
       var col = function (ic, n, t, cor, ir) { return '<button type="button" class="in-col" data-in-ir="' + ir + '">' + I(ic, "in-ic " + (cor || "")) + "<b>" + N(n) + "</b><small>" + t + "</small></button>"; };
+      h += '<div class="ag-avisos" id="in-avisos"></div>';
       h += '<section class="in-resumo"><h3>Resumo do dia</h3><div class="in-cols">' +
         col(IC.cal, hojeEvs.length, hojeEvs.length == 1 ? "Evento hoje" : "Eventos hoje", "", "agenda") +
         (tem("acolhe") ? col(IC.pessoas, aguardando, "Aguardando contato", "lar", "contatos") : col(IC.estrela, cj.length, "Em conjunto", "our", "agenda")) +
@@ -132,6 +133,7 @@
       if (cj.length) h += '<div class="in-tit"><h3>' + I(IC.estrela, "in-raio our") + 'Para todas as igrejas</h3><button type="button" class="in-link" data-in-ir="agenda">Agenda' + I(IC.dir) + '</button></div><div class="ag-lista">' + cj.map(function (e) { return A.item(e, true); }).join("") + "</div>";
 
       main.innerHTML = '<div class="in-wrap">' + h + "</div>";
+      var av = main.querySelector("#in-avisos"); if (av && A.podeEditar()) A.ligarAvisos(ctx, av, function () { abrir(ctx); });
     };
     desenha();
 

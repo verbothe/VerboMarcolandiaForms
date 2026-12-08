@@ -332,3 +332,8 @@ select cron.schedule('aniversarios-do-dia', '0 11 * * *', 'select public.avisar_
 -- funções e_diretoria()/e_gestao(), meus_formularios/pode_ver/salvar_push aceitando diretoria,
 -- tabela agenda_eventos (igreja: marcolandia|ministerio|petrolina|araripina, conjunto = todas as igrejas)
 -- com RLS: gestão (admin, diretoria, liderança) lê; só admin/diretoria cria, edita e exclui.
+
+-- ============ Importação de agenda em segundo plano (dez/2026) ============
+-- Migração "agenda_importacoes": tabela agenda_importacoes (lendo → pronto/erro → concluido/descartado)
+-- e bucket privado "agendas" (arquivos apagados após a leitura). Edge Function importar-agenda
+-- (importar-agenda.ts) lê em segundo plano com o Gemini (segredo GEMINI_API_KEY) e envia push.
