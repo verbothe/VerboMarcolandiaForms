@@ -326,3 +326,9 @@ begin
 end $$;
 revoke execute on function public.avisar_aniversarios() from public, anon, authenticated;
 select cron.schedule('aniversarios-do-dia', '0 11 * * *', 'select public.avisar_aniversarios()');
+
+-- ============ Gestão: papel Diretoria e Agenda unificada (dez/2026) ============
+-- Aplicado como migração "gestao_diretoria_agenda": papel 'diretoria' em members.role,
+-- funções e_diretoria()/e_gestao(), meus_formularios/pode_ver/salvar_push aceitando diretoria,
+-- tabela agenda_eventos (igreja: marcolandia|ministerio|petrolina|araripina, conjunto = todas as igrejas)
+-- com RLS: gestão (admin, diretoria, liderança) lê; só admin/diretoria cria, edita e exclui.
