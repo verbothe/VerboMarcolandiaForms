@@ -39,15 +39,26 @@
   var pronto = function () { var m = document.getElementById("main"); if (m) rolagem(m); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pronto); else pronto();
 
+  var memo = {};
+  async function buscarTudo(ctx) {
+    var A = self.Agenda, r = { eu: memo.eu, papel: memo.papel, evs: memo.evs || [], erro: false };
+    try { r.eu = (await ctx.sb.from("members").select("nome,email,role,cargo").eq("user_id", (await ctx.sb.auth.getUser()).data.user.id).maybeSingle()).data || r.eu; } catch (e) {}
+    r.papel = await A.papel(ctx.sb);
+    try { r.evs = await A.dados(ctx.sb); } catch (e) { r.erro = true; }
+    memo = { eu: r.eu, papel: r.papel, evs: r.evs, pronto: true };
+    return r;
+  }
+
   async function abrir(ctx) {
     var A = self.Agenda, main = ctx.main, hj = A.hoje();
     sel = sel || hj; rolagem(main);
     var top = document.querySelector("#shell>.top"); if (top) top.style.setProperty("--in-y", "0px");
-    main.innerHTML = '<div class="in-wrap"><header class="in-hero"><h1>' + saudacao() + '!</h1></header><section class="in-resumo"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
-    var eu = null, evs = [], erroAg = false;
-    try { eu = (await ctx.sb.from("members").select("nome,email,role,cargo").eq("user_id", (await ctx.sb.auth.getUser()).data.user.id).maybeSingle()).data; } catch (e) {}
-    var papel = await A.papel(ctx.sb);
-    try { evs = await A.dados(ctx.sb); } catch (e) { erroAg = true; }
+    // Volta ao Início sem "piscar": usa o que já foi carregado e atualiza por trás, em silêncio.
+    var eu = memo.eu, papel = memo.papel, evs = memo.evs || [], erroAg = false, primeira = !memo.pronto;
+    if (primeira) {
+      main.innerHTML = '<div class="in-wrap"><header class="in-hero"><h1>' + saudacao() + '!</h1></header><section class="in-resumo"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
+      var r = await buscarTudo(ctx); eu = r.eu; papel = r.papel; evs = r.evs; erroAg = r.erro;
+    }
     var f = A.filtros(), vis = evs.filter(function (e) { return A.visivel(e, f); });
     var resp = ctx.resp ? ctx.resp() : [], forms = ctx.forms();
     var tem = function (s) { return forms.some(function (x) { return x.slug == s; }); };
@@ -137,6 +148,12 @@
       var av = main.querySelector("#in-avisos"); if (av && A.podeEditar()) A.ligarAvisos(ctx, av, function () { abrir(ctx); });
     };
     desenha();
+    if (!primeira) buscarTudo(ctx).then(function (r) {
+      if (!main.querySelector(".in-wrap")) return;
+      var mudou = JSON.stringify([r.eu, r.evs]) !== JSON.stringify([eu, evs]);
+      eu = r.eu; papel = r.papel; evs = r.evs; erroAg = r.erro; vis = evs.filter(function (e) { return A.visivel(e, A.filtros()); });
+      if (mudou) { var y = main.scrollTop; desenha(); main.scrollTop = y; }
+    });
 
     main.onclick = function (ev) {
       if (!main.querySelector(".in-wrap")) return;
