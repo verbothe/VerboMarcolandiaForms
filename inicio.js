@@ -36,6 +36,9 @@
     }, { passive: true });
   }
 
+  var pronto = function () { var m = document.getElementById("main"); if (m) rolagem(m); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pronto); else pronto();
+
   async function abrir(ctx) {
     var A = self.Agenda, main = ctx.main, hj = A.hoje();
     sel = sel || hj; rolagem(main);
