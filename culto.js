@@ -85,7 +85,7 @@
       var i = itens[st.idx], comecou = !!st.t0, agora = Date.now(), b = base();
       var rem = i ? i.minutos * 60 - (comecou ? (agora - st.t0) / 1000 : 0) : 0;
       var cd = $("#cv-cd");
-      if (!comecou && agora < b) { $("#cv-lb").textContent = "Começa às " + hhmm(b); cd.textContent = relogio((b - agora) / 1000); cd.className = "cv-cd espera"; }
+      if (!comecou && agora < b) { $("#cv-lb").textContent = "Começa às " + hhmm(b) + " · faltam"; var falta = (b - agora) / 1000; cd.textContent = falta >= 3600 ? Math.floor(falta / 3600) + "h" + String(Math.floor(falta % 3600 / 60)).padStart(2, "0") : relogio(falta); cd.className = "cv-cd espera"; }
       else { $("#cv-lb").textContent = comecou ? "Agora" : "Primeiro item"; cd.textContent = i ? (rem < 0 ? "-" : "") + relogio(rem) : ""; cd.className = "cv-cd" + (rem < 0 ? " neg" : ""); }
       $("#cv-cur").textContent = i ? i.nome : "Sem itens";
       $("#cv-nx").textContent = itens[st.idx + 1] ? "A seguir: " + itens[st.idx + 1].nome : i ? "Último item" : "";

@@ -23,7 +23,11 @@
   function bloqueado(alvo) {
     var dr = document.getElementById("dr");
     if (dr && !dr.hidden) return true;
-    return alvo && alvo.closest && alvo.closest("input,textarea,select,.dr,.pwa");
+    // Só puxa a partir do conteúdo da página: telas por cima (culto, folhas, conferência) têm rolagem própria.
+    if (document.querySelector(".cv-tela,.ep-folha-fundo")) return true;
+    var main = document.getElementById("main");
+    if (!alvo || !main || !main.contains(alvo)) return true;
+    return alvo.closest && alvo.closest("input,textarea,select,.dr,.pwa");
   }
 
   function mostrar(d) {
