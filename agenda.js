@@ -245,6 +245,7 @@
   function avisos(lista) {
     return lista.map(function (p) {
       var n = ((p.resultado || {}).eventos || []).length, ig = esc((IGREJAS[p.igreja] || {}).n || p.igreja);
+      if (p.status == "lendo" && Date.now() - new Date(p.created_at).getTime() > 4 * 60000) { p.status = "erro"; p.erro = "A leitura demorou demais. Envie os arquivos de novo."; }
       if (p.status == "lendo") return '<div class="ag-av lendo"><span class="ag-giro p"></span><span><b>Lendo a agenda de ' + ig + "…</b><small>Você recebe uma notificação quando terminar.</small></span></div>";
       if (p.status == "pronto") return '<button type="button" class="ag-av pronto" data-imp="' + p.id + '"><span class="ag-ok p">✓</span><span><b>Agenda de ' + ig + " pronta</b><small>" + (n == 1 ? "1 evento" : n + " eventos") + " para conferir</small></span><em>Conferir</em></button>";
       return '<div class="ag-av erro"><span class="ag-ok p er">!</span><span><b>Não foi possível ler a agenda de ' + ig + "</b><small>" + esc(p.erro || "Tente de novo.") + '</small></span><button type="button" class="in-link" data-imp-x="' + p.id + '">Dispensar</button></div>';

@@ -18,7 +18,8 @@ const IGREJAS: Record<string, string> = {
   petrolina: "Verbo da Vida Petrolina",
   araripina: "Verbo da Vida Araripina",
 };
-const MODELOS = ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.0-flash"];
+const MODELOS = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash", "gemini-flash-latest"];
+const PRAZO = 70_000; // o segundo plano tem tempo limitado: desiste antes e avisa
 const TIPOS = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "application/pdf"];
 
 const esquema = {
@@ -69,7 +70,20 @@ async function avisar(user: string, titulo: string, corpo: string, tag: string) 
   } catch (e) { console.error("push", e); }
 }
 
+// Se um modelo não existir mais, pergunta ao Google quais modelos "flash" estão disponíveis.
+async function modelosDisponiveis(chave: string) {
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200", { headers: { "x-goog-api-key": chave }, signal: AbortSignal.timeout(10000) });
+    const d = await r.json();
+    const nomes = (d.models || []).filter((m: any) => (m.supportedGenerationMethods || []).includes("generateContent") && /flash/i.test(m.name) && !/image|tts|audio|live|embedding|preview-tts/i.test(m.name))
+      .map((m: any) => String(m.name).replace(/^models\//, ""));
+    const nota = (n: string) => (/lite/.test(n) ? 1 : 0) + (/preview|exp/.test(n) ? 2 : 0);
+    return nomes.sort((a: string, b: string) => nota(a) - nota(b) || (a < b ? 1 : -1)).slice(0, 4);
+  } catch { return []; }
+}
+
 async function ler(chave: string, igreja: string, arquivos: { tipo: string; base64: string }[]) {
+  const inicio = Date.now();
   const hoje = new Date().toISOString().slice(0, 10);
   const instrucao =
     `Você extrai eventos de agendas de igreja. A agenda enviada é da igreja: ${IGREJAS[igreja]}. Hoje é ${hoje}.\n` +
@@ -84,14 +98,28 @@ async function ler(chave: string, igreja: string, arquivos: { tipo: string; base
   const partes: unknown[] = [{ text: instrucao }];
   for (const a of arquivos) partes.push({ inline_data: { mime_type: a.tipo, data: a.base64 } });
   let ultimo = "A IA não respondeu. Tente de novo em instantes.";
-  for (const modelo of MODELOS) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
-      body: JSON.stringify({ contents: [{ role: "user", parts: partes }], generationConfig: { temperature: 0.1, responseMimeType: "application/json", responseSchema: esquema } }),
-    });
+  const fila = [...MODELOS], tentados = new Set<string>();
+  let listou = false;
+  while (fila.length) {
+    const modelo = fila.shift()!;
+    if (tentados.has(modelo)) continue; tentados.add(modelo);
+    const resta = PRAZO - (Date.now() - inicio);
+    if (resta < 15000) throw new Error("A leitura demorou demais. Tente enviar menos páginas por vez.");
+    let r: Response;
+    try {
+      r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelo}:generateContent`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
+        body: JSON.stringify({ contents: [{ role: "user", parts: partes }], generationConfig: { temperature: 0.1, responseMimeType: "application/json", responseSchema: esquema } }),
+        signal: AbortSignal.timeout(resta - 5000),
+      });
+    } catch (e) {
+      console.error("gemini tempo", modelo, String(e));
+      throw new Error("A leitura demorou demais. Tente enviar menos páginas por vez.");
+    }
     if (!r.ok) {
       const t = await r.text(); console.error("gemini", modelo, r.status, t.slice(0, 300));
+      if (r.status === 404 && !listou) { listou = true; fila.unshift(...(await modelosDisponiveis(chave))); continue; }
       if (r.status === 429) { ultimo = "O limite gratuito do Gemini foi atingido agora. Tente de novo em alguns minutos."; continue; }
       if (r.status === 401 || r.status === 403) throw new Error("A chave do Gemini foi recusada. Confira a chave cadastrada no Supabase.");
       continue;
