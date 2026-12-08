@@ -337,3 +337,8 @@ select cron.schedule('aniversarios-do-dia', '0 11 * * *', 'select public.avisar_
 -- Migração "agenda_importacoes": tabela agenda_importacoes (lendo → pronto/erro → concluido/descartado)
 -- e bucket privado "agendas" (arquivos apagados após a leitura). Edge Function importar-agenda
 -- (importar-agenda.ts) lê em segundo plano com o Gemini (segredo GEMINI_API_KEY) e envia push.
+
+-- ============ Notificações da agenda (dez/2026) ============
+-- Migração "agenda_notificacoes": coluna agenda_eventos.lembrete_em, função avisar_agenda(modo)
+-- e agendamentos pg_cron: 'agenda-do-dia' (0 10 * * * = 7h Fortaleza) e 'agenda-lembretes' (*/10 * * * *).
+-- Vale para eventos da Marcolândia e eventos "todas as igrejas"; destinatários: admin, diretoria e liderança.
