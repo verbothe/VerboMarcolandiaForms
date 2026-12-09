@@ -469,3 +469,4 @@
 .cv-it.on .cv-n{font-weight:600}
 .cv-fora{display:block;text-align:center;margin:20px 0 0;font-size:12px;color:var(--rosa);text-decoration:none}
 .in-mini[data-in-ir]{cursor:pointer}
+.ds{display:flex;gap:8px}.ds input{flex:1;min-width:0}
