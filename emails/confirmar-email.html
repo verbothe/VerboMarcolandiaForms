@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>Confirme seu e-mail</title></head>
+<body style="margin:0;padding:0;background:#0A0F14;-webkit-text-size-adjust:100%">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0A0F14">Falta só um passo para pedir seu acesso ao VerboMarcolândia.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0A0F14"><tr><td align="center" style="padding:28px 14px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;border-radius:22px;overflow:hidden;background:#0F1E22;border:1px solid #1E3338">
+<tr><td align="center" style="padding:30px 24px 22px;background:#0F3D3E;background-image:linear-gradient(150deg,#2E6F73 0%,#0F3D3E 55%,#0A1F22 100%)">
+<img src="https://verbothe.github.io/VerboMarcolandiaForms/logo.png" width="150" alt="Uma Nova História" style="display:block;width:150px;max-width:60%;height:auto;border:0">
+<div style="margin-top:12px;font-family:Georgia,'Times New Roman',serif;font-size:15px;letter-spacing:.3px;color:#EADCC8">Verbo da Vida Marcolândia</div>
+</td></tr>
+<tr><td style="padding:30px 28px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#EADCC8">
+<h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:24px;line-height:1.25;color:#F4EADB">Confirme seu e-mail</h1>
+<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#D9CCB8">Olá{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}! Que bom ter você com a gente.</p>
+<p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#D9CCB8">Recebemos seu pedido de acesso ao <b style="color:#F4EADB">VerboMarcolândia</b>, o app da liderança. Para continuar, confirme que este e-mail é seu:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 24px"><tr><td align="center" bgcolor="#C6601F" style="border-radius:999px">
+<a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:14px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">Confirmar meu e-mail</a>
+</td></tr></table>
+<p style="margin:0 0 20px;font-size:13.5px;line-height:1.6;color:#B9AC99">Depois de confirmar, um administrador vai aprovar o seu acesso e definir o que você pode ver no app.</p>
+<p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:#8E8576">Se o botão não funcionar, copie e cole este endereço no navegador:</p>
+<p style="margin:0 0 24px;font-size:12px;line-height:1.5;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#7FB3B8;text-decoration:underline">{{ .ConfirmationURL }}</a></p>
+</td></tr>
+<tr><td style="padding:0 28px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:14px 16px;border-radius:14px;background:#13282D;border:1px solid #1E3338;font-size:12.5px;line-height:1.55;color:#B9AC99">Não pediu acesso? Pode ignorar este e-mail com tranquilidade: nenhuma conta será liberada sem a confirmação.</td></tr></table>
+</td></tr>
+<tr><td align="center" style="padding:18px 24px 24px;border-top:1px solid #1E3338;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:11.5px;line-height:1.6;color:#7B7468">
+VerboMarcolândia · app da liderança do Verbo da Vida Marcolândia<br>Este é um e-mail automático, não precisa responder.
+</td></tr>
+</table></td></tr></table>
+</body></html>

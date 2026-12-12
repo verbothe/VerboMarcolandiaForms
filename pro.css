@@ -470,3 +470,17 @@
 .cv-fora{display:block;text-align:center;margin:20px 0 0;font-size:12px;color:var(--rosa);text-decoration:none}
 .in-mini[data-in-ir]{cursor:pointer}
 .ds{display:flex;gap:8px}.ds input{flex:1;min-width:0}
+/* Criar nova senha (link do e-mail) */
+.rc-fundo{z-index:120}
+.rc{text-align:center}
+.rc .f,.rc .msg{text-align:left}
+.rc-logo{display:block;width:120px;margin:4px auto 10px}
+.rc h3{margin:0 0 6px}
+.rc>.mu{margin:0 0 16px}
+.rc-ver{display:flex;align-items:center;gap:8px;font-size:13px;margin:2px 0 6px;text-align:left}
+.rc .btn{width:100%;margin-top:6px}
+.rc-fundo{background:rgba(5,9,12,.82)!important}
+.ep-folha.rc{background:#0F1E22!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.rc-ver{justify-content:flex-start;width:auto}
+.rc-ver input{width:18px!important;height:18px;min-height:0;flex:none;margin:0;padding:0;accent-color:var(--laranja,#C6601F)}
+.rc>.mu{font-size:14px}
