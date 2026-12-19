@@ -416,3 +416,6 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 -- Papel "acolhe" (equipe do Acolhe): aplicado pela migração papel_acolhe.
 -- Entra como a liderança (e_gestao, salvar_push, crescimento) e já tem o formulário "acolhe" em
 -- meus_formularios() e pode_ver(), sem precisar marcar em Acessos.
+
+-- novo_membro(): quem entra pelo Google (e-mail já confirmado) vira Liderança e os administradores
+-- são avisados. Versão atual aplicada pela migração novo_membro_google.
