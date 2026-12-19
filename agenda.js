@@ -5,7 +5,7 @@
   var IGREJAS = {
     marcolandia: { n: "Marcolândia", c: "#E07A3F" },
     ministerio: { n: "Ministério (Campina Grande)", curto: "Ministério", c: "#E3B95A" },
-    petrolina: { n: "Petrolina", c: "#7FB3B8" },
+    petrolina: { n: "Petrolina", c: "#6CC08B" },
     araripina: { n: "Araripina", c: "#B39DDB" }
   };
   var MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -34,11 +34,14 @@
   }
   var filtros = function () { try { return JSON.parse(localStorage.getItem("agenda-filtros") || "{}"); } catch (e) { return {}; } };
   var salvaFiltros = function (f) { try { localStorage.setItem("agenda-filtros", JSON.stringify(f)); } catch (e) {} };
-  var visivel = function (e, f) { return f["so-conjunto"] ? e.conjunto : !f[e.igreja + "-off"]; };
+  var GOOGLE = { n: "Google Agenda", c: "#5DB4F5" };
+  // Cor do pontinho/barra: eventos do Google têm cor própria; os demais, a cor da igreja
+  var corDe = function (e) { return e.origem == "google" ? GOOGLE.c : (IGREJAS[e.igreja] || {}).c || "#fff"; };
+  var visivel = function (e, f) { return f["so-conjunto"] ? e.conjunto : !f[(e.origem == "google" ? "google" : e.igreja) + "-off"]; };
 
   // ---------- Peças reaproveitadas na tela de Início ----------
   function pontos(evs) {
-    var cores = []; evs.forEach(function (e) { var c = IGREJAS[e.igreja] ? IGREJAS[e.igreja].c : "#fff"; if (cores.indexOf(c) < 0) cores.push(c); });
+    var cores = []; evs.forEach(function (e) { var c = corDe(e); if (cores.indexOf(c) < 0) cores.push(c); });
     return '<span class="ag-pts">' + cores.slice(0, 4).map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + "</span>";
   }
   function semana(evs, sel) {
@@ -59,7 +62,7 @@
     return '<div class="ag-mes">' + h + "</div>";
   }
   function item(e, comData) {
-    var ig = IGREJAS[e.igreja] || { n: e.igreja, c: "#fff" };
+    var ig = { n: (IGREJAS[e.igreja] || {}).n || e.igreja, c: corDe(e) };
     var quando = (comData ? dataCurta(e.data) + (e.data_fim && e.data_fim != e.data ? " – " + dataCurta(e.data_fim) : "") : "") + (e.hora ? (comData ? " · " : "") + hora(e.hora) + (e.hora_fim ? " às " + hora(e.hora_fim) : "") : (comData ? "" : "Dia todo"));
     return '<button type="button" class="ag-ev" data-ag-ev="' + e.id + '" style="--c:' + ig.c + '"><span class="ag-barra"></span><span class="ag-tx"><strong>' + (e.tipo == "aniversario" ? "🎂 " : e.tipo == "casamento" ? "💍 " : "") + esc(e.titulo) + "</strong><small>" + esc(quando) + (e.local ? " · " + esc(e.local) : "") + '</small><span class="ag-tags"><span class="ag-ig">' + esc(nomeIgreja(e.igreja)) + "</span>" + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + (e.origem == "google" ? '<span class="ag-gg">Google Agenda</span>' : "") + "</span></span></button>";
   }
@@ -279,6 +282,7 @@
     var desenha = function () {
       var f = filtros(), vis = evs.filter(function (e) { return visivel(e, f); });
       var chips = Object.keys(IGREJAS).map(function (k) { return '<button type="button" class="ag-chip' + (f[k + "-off"] || f["so-conjunto"] ? "" : " on") + '" data-ag-f="' + k + '" style="--c:' + IGREJAS[k].c + '"><i></i>' + esc(nomeIgreja(k)) + "</button>"; }).join("") +
+        '<button type="button" class="ag-chip' + (f["google-off"] || f["so-conjunto"] ? "" : " on") + '" data-ag-f="google" style="--c:' + GOOGLE.c + '"><i></i>Google</button>' +
         '<button type="button" class="ag-chip cj' + (f["so-conjunto"] ? " on" : "") + '" data-ag-f="so-conjunto"><i></i>Todas as igrejas</button>';
       var corpo;
       if (est.modo == "mes") {
@@ -313,5 +317,5 @@
     if (opcoes.novo && nv) nv.click();
   }
 
-  self.Agenda = { limpar: function () { cache = null; }, ligarAvisos: ligarAvisos, abrir: abrir, dados: dados, papel: meuPapel, podeEditar: podeEditar, folha: folha, semana: semana, mes: mes, item: item, cobre: cobre, IGREJAS: IGREJAS, ymd: ymd, deYmd: deYmd, hoje: hoje, dataLonga: dataLonga, hora: hora, visivel: visivel, filtros: filtros };
+  self.Agenda = { corDe: corDe, GOOGLE: GOOGLE, limpar: function () { cache = null; }, ligarAvisos: ligarAvisos, abrir: abrir, dados: dados, papel: meuPapel, podeEditar: podeEditar, folha: folha, semana: semana, mes: mes, item: item, cobre: cobre, IGREJAS: IGREJAS, ymd: ymd, deYmd: deYmd, hoje: hoje, dataLonga: dataLonga, hora: hora, visivel: visivel, filtros: filtros };
 })();
