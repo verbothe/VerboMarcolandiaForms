@@ -38,7 +38,6 @@
   var IC = {
     perfil: I('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
     senha: I('<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
-    rosto: I('<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.4 1 3.6 1 5 0"/>'),
     sino: I('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'),
     acessos: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.9.7 3 2.4 3 5.2"/>'),
     form: I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
@@ -59,7 +58,7 @@
     try { papel = (await sb.rpc("meu_acesso")).data || ""; } catch (e) {}
     var m = eu || {}, fs = ctx.forms(), pend = 0;
     if (papel == "admin") { try { pend = (await sb.from("members").select("user_id", { count: "exact", head: true }).eq("role", "pendente")).count || 0; } catch (e) {} }
-    var sub = null, bio = self.Bloqueio && await Bloqueio.disponivel();
+    var sub = null;
 
     function lista() {
       sub = null;
@@ -69,7 +68,6 @@
         grupo("Conta",
           item("editar", IC.perfil, "Editar perfil") +
           item("senha", IC.senha, "Senha e segurança") +
-          (bio ? item("bio", IC.rosto, "Bloquear com Face ID", Bloqueio.ativo() ? "Ligado" : "Desligado") : "") +
           (document.getElementById("sino") ? item("avisos", IC.sino, "Notificações", sinoOn() ? "Ativadas" : "Desligadas") : "") +
           item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length))) +
         (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "")) : "") +
@@ -147,15 +145,6 @@
         '<section class="card pf-sobre"><img src="icone-192.png" alt="" width="72" height="72"><strong>VerboMarcolândia</strong><small>Verbo da Vida Marcolândia</small>' + (v ? '<span class="pf-chip">Versão ' + esc(v) + "</span>" : "") +
         '<p class="mu">Agenda, Maná Diário, avisos e formulários da igreja num só lugar. O app se atualiza sozinho.</p></section>');
     }
-    async function bioTroca() {
-      var el = main.querySelector('[data-pfv="bio"]');
-      if (Bloqueio.ativo()) {
-        if (!confirm("Desligar o bloqueio com Face ID / biometria neste aparelho?")) return;
-        Bloqueio.desativar(); if (el) el.textContent = "Desligado"; return;
-      }
-      try { await Bloqueio.ativar(m.nome || m.email); if (el) el.textContent = "Ligado"; alert("Pronto! Ao abrir o app, ele vai pedir o Face ID (ou a biometria do celular) para desbloquear."); }
-      catch (e) { if (!/NotAllowed|Abort/i.test(e && e.name || "")) alert("Não foi possível ligar o bloqueio neste aparelho."); }
-    }
     function avisos() {
       var b = document.getElementById("sino"); if (!b) return;
       b.click();
@@ -171,7 +160,6 @@
       if (k == "forms") return meusForms();
       if (k == "sobre") return sobre();
       if (k == "avisos") return avisos();
-      if (k == "bio") return bioTroca();
       if (k == "acessos") { var n = document.querySelector('nav [data-t="acessos"]'); if (n) n.click(); return; }
       if (k == "sair") { var s = document.getElementById("sair"); if (s) s.click(); }
     };
