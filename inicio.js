@@ -71,30 +71,34 @@
     if (val.length > 1) {
       var mn = Math.min.apply(0, val), mx = Math.max.apply(0, val), fol = Math.max(8, (mx - mn) * 0.25); mn = Math.max(0, mn - fol); mx += fol;
       var Y = function (v) { return 14 + (H - 34) * (1 - (v - mn) / (mx - mn)); };
-      var pts = ps.map(function (v, i) { return v ? [X(i), Y(v)] : null; }).filter(Boolean);
+      var pts = ps.map(function (v, i) { return v ? [X(i), Y(v), i, v] : null; }).filter(Boolean);
       var linha = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join("");
       var area = linha + "L" + pts[pts.length - 1][0].toFixed(1) + " " + (H - 20) + "L" + pts[0][0].toFixed(1) + " " + (H - 20) + "Z";
-      var ul = pts[pts.length - 1], ulv = ps.filter(Boolean).slice(-1)[0];
-      h += '<div class="cr-g"><p class="cr-gt">Pessoas por culto <small>média de cada mês</small></p><svg viewBox="0 0 ' + W + " " + H + '" class="cr-linha" role="img" aria-label="Média de pessoas por culto nos últimos 12 meses"><defs><linearGradient id="crA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB3B8" stop-opacity=".45"/><stop offset="1" stop-color="#7FB3B8" stop-opacity="0"/></linearGradient></defs>' +
+      var ul = pts[pts.length - 1], cw = (W - 28) / 11;
+      h += '<div class="cr-g"><p class="cr-gt">Pessoas por culto <small>média de cada mês · toque nos pontos</small></p><svg viewBox="0 0 ' + W + " " + H + '" class="cr-linha" role="img" aria-label="Média de pessoas por culto nos últimos 12 meses"><defs><linearGradient id="crA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FB3B8" stop-opacity=".45"/><stop offset="1" stop-color="#7FB3B8" stop-opacity="0"/></linearGradient></defs>' +
         '<path class="cr-area" d="' + area + '" fill="url(#crA)"/><path class="cr-l" d="' + linha + '" pathLength="1"/>' +
-        pts.map(function (p, i) { return '<circle class="cr-p" style="--i:' + i + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (p === ul ? 4.2 : 2.6) + '"/>'; }).join("") +
-        '<text class="cr-vl" x="' + Math.min(ul[0], W - 16).toFixed(1) + '" y="' + (ul[1] - 9).toFixed(1) + '" text-anchor="middle">' + ulv + "</text>" +
+        pts.map(function (p, i) { return '<circle class="cr-p' + (p === ul ? " on" : "") + '" style="--i:' + i + '" data-m="' + p[2] + '" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.8"/>'; }).join("") +
+        '<text class="cr-vl" x="' + Math.min(ul[0], W - 16).toFixed(1) + '" y="' + (ul[1] - 12).toFixed(1) + '" text-anchor="middle">' + ul[3] + "</text>" +
+        pts.map(function (p) { return '<rect class="cr-hit" data-crl="' + p[2] + '" data-v="' + p[3] + '" data-x="' + Math.min(Math.max(p[0], 16), W - 16).toFixed(1) + '" data-y="' + (p[1] - 12).toFixed(1) + '" x="' + (p[0] - cw / 2).toFixed(1) + '" y="0" width="' + cw.toFixed(1) + '" height="' + H + '"/>'; }).join("") +
         ult.map(function (u, i) { return '<text class="cr-x" x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + u.rot + "</text>"; }).join("") + "</svg></div>";
     }
     // colheita: novo nascimento, batismo no Espírito e orações por cura
     var bs = ult.map(function (u) { var x = mapa[u.ch] || {}; return [x.n || 0, x.e || 0, x.k || 0]; });
     var tmx = Math.max.apply(0, bs.map(function (b) { return b[0] + b[1] + b[2]; }));
     if (tmx) {
-      var bw = (W - 28) / 12 * 0.56, base = H - 20, esc_ = (H - 36) / tmx;
-      h += '<div class="cr-g"><p class="cr-gt">Colheita <small>por mês</small></p><svg viewBox="0 0 ' + W + " " + H + '" class="cr-barras" role="img" aria-label="Novos nascimentos, batismos no Espírito e orações por cura nos últimos 12 meses">' +
+      var bw = (W - 28) / 12 * 0.56, base = H - 20, esc_ = (H - 36) / tmx, cw2 = (W - 28) / 11;
+      var NOME = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+      var leg = function (b, i) { var u = ult[i], t = cap(NOME[+u.ch.slice(5) - 1]) + " de " + u.ch.slice(0, 4) + ": "; return t + (b[0] + b[1] + b[2] ? [[b[0], "novo nascimento", "novos nascimentos"], [b[1], "batismo no Espírito", "batismos no Espírito"], [b[2], "oração por cura", "orações por cura"]].map(function (x) { return "<b>" + N(x[0]) + "</b> " + (x[0] == 1 ? x[1] : x[2]); }).join(" · ") : "nenhum registro"); };
+      h += '<div class="cr-g"><p class="cr-gt">Colheita <small>por mês · toque nas barras</small></p><svg viewBox="0 0 ' + W + " " + H + '" class="cr-barras" role="img" aria-label="Novos nascimentos, batismos no Espírito e orações por cura nos últimos 12 meses">' +
         bs.map(function (b, i) {
           var y = base, out = "", cx = X(i);
           [["cr-n", b[0]], ["cr-e", b[1]], ["cr-k", b[2]]].forEach(function (s) { if (!s[1]) return; var hh = Math.max(2, s[1] * esc_); y -= hh; out += '<rect class="' + s[0] + '" x="' + (cx - bw / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="2"/>'; });
           var tot = b[0] + b[1] + b[2];
           return '<g class="cr-b" style="--i:' + i + '">' + out + (tot ? '<text class="cr-bv" x="' + cx.toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle">' + tot + "</text>" : "") + "</g>";
         }).join("") +
-        ult.map(function (u, i) { return '<text class="cr-x" x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + u.rot + "</text>"; }).join("") + "</svg>" +
-        '<p class="cr-leg"><span><i class="cr-n"></i>Novo nascimento</span><span><i class="cr-e"></i>Batismo no Espírito</span><span><i class="cr-k"></i>Oração por cura</span></p></div>';
+        ult.map(function (u, i) { return '<text class="cr-x" x="' + X(i).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="middle">' + u.rot + "</text>"; }).join("") +
+        bs.map(function (b, i) { return '<rect class="cr-hit" data-crb="' + i + '" data-t="' + esc(leg(b, i)) + '" x="' + (X(i) - cw2 / 2).toFixed(1) + '" y="0" width="' + cw2.toFixed(1) + '" height="' + H + '"/>'; }).join("") + "</svg>" +
+        '<p class="cr-bsel">Toque em um mês para ver os números.</p><p class="cr-leg"><span><i class="cr-n"></i>Novo nascimento</span><span><i class="cr-e"></i>Batismo no Espírito</span><span><i class="cr-k"></i>Oração por cura</span></p></div>';
     }
     // por ano
     var anos = {}; M.forEach(function (x) { var a = x.m.slice(0, 4); (anos[a] = anos[a] || []).push(x.m); });
@@ -103,7 +107,7 @@
       var pmx = Math.max.apply(0, la.map(function (x) { return x[1].p; }));
       h += '<div class="cr-g"><p class="cr-gt">Ano a ano</p><div class="cr-anos">' + la.map(function (x) { var s = x[1]; return '<div class="cr-ano"><span class="cr-an">' + x[0] + '</span><span class="cr-ab"><i style="--w:' + Math.round(s.p / pmx * 100) + '%"></i><b>' + N(s.p) + ' <small>por culto</small></b></span><small class="cr-ai">' + N(s.c) + " cultos · " + N(s.n) + " novos nascimentos · " + N(s.v) + " visitantes</small></div>"; }).join("") + "</div></div>";
     }
-    h += '<p class="cr-av">' + I('<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>') + "<span>Os números vêm dos relatórios de culto. " + (cr.ult_acolhe ? "" : "O Acolhe ficou um período sem ser preenchido, então o acompanhamento dos visitantes pode estar abaixo do real. ") + "Quanto mais os formulários forem preenchidos, mais fiel fica este retrato.</span></p>";
+    h += '<p class="cr-av">' + I('<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>') + "<span>Os números deste painel vêm dos relatórios de culto. Quanto mais completos e em dia estiverem os registros do culto e do Acolhe, mais fiel e real fica este retrato da igreja.</span></p>";
     return h + "</section>";
   }
   async function buscarTudo(ctx) {
@@ -257,6 +261,18 @@
     d.innerHTML = '<div class="dh"><div><small class="mu">Verbo da Vida Marcolândia</small><h2>Como a igreja está crescendo</h2></div><button class="x" type="button" aria-label="Fechar">✕</button></div>' + crescimento(cr, true);
     var fechar = function () { removeEventListener("popstate", fechar); d.remove(); };
     d.querySelector(".x").onclick = function () { history.back(); };
+    d.addEventListener("click", function (ev) {
+      var t = ev.target.closest(".cr-hit"); if (!t) return;
+      var svg = t.ownerSVGElement;
+      if (t.dataset.crl != null) {
+        var vl = svg.querySelector(".cr-vl"); vl.setAttribute("x", t.dataset.x); vl.setAttribute("y", t.dataset.y); vl.textContent = t.dataset.v;
+        svg.querySelectorAll(".cr-p").forEach(function (c) { c.classList.toggle("on", c.dataset.m == t.dataset.crl); });
+      } else {
+        svg.classList.add("sel");
+        svg.querySelectorAll(".cr-b").forEach(function (g, i) { g.classList.toggle("on", i == t.dataset.crb); });
+        svg.parentNode.querySelector(".cr-bsel").innerHTML = t.dataset.t;
+      }
+    });
     document.body.appendChild(d); d.scrollTop = 0;
     history.pushState(Object.assign({}, history.state, { cres: 1 }), "", location.hash);
     addEventListener("popstate", fechar);
