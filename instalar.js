@@ -33,7 +33,7 @@
     el.className = "inst"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Instalar o aplicativo");
     el.innerHTML = '<div class="inst-c"><img class="inst-ic" src="icone-192.png" alt="">' +
       '<h1>Adicione o VerboMarcolândia à sua tela de início</h1>' +
-      '<p class="inst-tx">Leve a igreja com você! Adicione o app à sua tela de início: é rápido, gratuito e você recebe a agenda, o Maná Diário e os avisos da igreja direto no celular.</p>' +
+      '<p class="inst-tx">Leve a igreja com você! Adicione o app à sua tela de início: é rápido, gratuito e você recebe a agenda, o Maná Diário e os avisos da igreja direto no celular.</p><p class="inst-tx"><b>Depois de instalar, abra pelo ícone e ative as notificações</b>, para não perder nenhum aviso.</p>' +
       '<button class="btn inst-bt" id="in-bt" type="button" hidden>Instalar app</button>' +
       '<ol class="inst-ps">' + passos.map(function (p, i) { return '<li><span>' + (i + 1) + "</span><p>" + p + "</p></li>"; }).join("") + "</ol>" +
       '<button class="inst-nav" id="in-x" type="button">Continuar no navegador</button>' +
