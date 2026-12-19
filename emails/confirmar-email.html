@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>Confirme seu e-mail</title></head>
 <body style="margin:0;padding:0;background:#0A0F14;-webkit-text-size-adjust:100%">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0A0F14">Falta só um passo para pedir seu acesso ao VerboMarcolândia.</div>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#0A0F14">Seu código para entrar no VerboMarcolândia: {{ .Token }}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0A0F14"><tr><td align="center" style="padding:28px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;border-radius:22px;overflow:hidden;background:#0F1E22;border:1px solid #1E3338">
 <tr><td align="center" style="padding:30px 24px 22px;background:#0F3D3E;background-image:linear-gradient(150deg,#2E6F73 0%,#0F3D3E 55%,#0A1F22 100%)">
@@ -11,13 +11,10 @@
 <tr><td style="padding:30px 28px 8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#EADCC8">
 <h1 style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:24px;line-height:1.25;color:#F4EADB">Confirme seu e-mail</h1>
 <p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#D9CCB8">Olá{{ if .Data.nome }}, {{ .Data.nome }}{{ end }}! Que bom ter você com a gente.</p>
-<p style="margin:0 0 24px;font-size:15px;line-height:1.6;color:#D9CCB8">Recebemos seu pedido de acesso ao <b style="color:#F4EADB">VerboMarcolândia</b>, o app da liderança. Para continuar, confirme que este e-mail é seu:</p>
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 24px"><tr><td align="center" bgcolor="#C6601F" style="border-radius:999px">
-<a href="{{ .ConfirmationURL }}" target="_blank" style="display:inline-block;padding:14px 30px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:999px">Confirmar meu e-mail</a>
-</td></tr></table>
+<p style="margin:0 0 20px;font-size:15px;line-height:1.6;color:#D9CCB8">Recebemos seu cadastro no <b style="color:#F4EADB">VerboMarcolândia</b>. Digite este código no app para confirmar seu e-mail:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 24px"><tr><td align="center" style="padding:16px 28px;border-radius:16px;background:#13282D;border:1px solid #C6601F;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:32px;font-weight:700;letter-spacing:8px;color:#F4EADB">{{ .Token }}</td></tr></table>
 <p style="margin:0 0 20px;font-size:13.5px;line-height:1.6;color:#B9AC99">Depois de confirmar, você já entra no app e vê a agenda, o Maná Diário e os avisos da igreja. Os formulários são liberados depois por um administrador.</p>
-<p style="margin:0 0 6px;font-size:12px;line-height:1.5;color:#8E8576">Se o botão não funcionar, copie e cole este endereço no navegador:</p>
-<p style="margin:0 0 24px;font-size:12px;line-height:1.5;word-break:break-all"><a href="{{ .ConfirmationURL }}" style="color:#7FB3B8;text-decoration:underline">{{ .ConfirmationURL }}</a></p>
+<p style="margin:0 0 24px;font-size:12px;line-height:1.5;color:#8E8576">O código vale por 1 hora. Se vencer, toque em “Reenviar código” no app.</p>
 </td></tr>
 <tr><td style="padding:0 28px 26px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:14px 16px;border-radius:14px;background:#13282D;border:1px solid #1E3338;font-size:12.5px;line-height:1.55;color:#B9AC99">Não pediu acesso? Pode ignorar este e-mail com tranquilidade: nenhuma conta será liberada sem a confirmação.</td></tr></table>
