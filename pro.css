@@ -502,3 +502,6 @@
 .inst-cp{width:100%;margin:26px 0 0}
 .inst-nav{margin:auto auto 0;padding:26px 12px 6px;background:none;border:0;font:inherit;font-size:15px;font-weight:600;color:#7FB3B8;cursor:pointer}
 .inst-rod{text-align:center;font-size:11.5px;color:#7B7468;margin:10px 0 0}
+.ag-gg{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(127,179,184,.16);color:#A9D3D7}
+.in-wrap .ag-gg{font-size:10px;padding:1px 7px}
+.ag-gnota{font-size:12px;margin-top:10px}

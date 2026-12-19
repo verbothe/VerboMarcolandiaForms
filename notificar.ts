@@ -65,6 +65,14 @@ async function aniversarios() {
       cas.push((c ? primeiro(nome) + " e " + primeiro(c) : nome) + (anos > 0 ? " (" + anos + " anos)" : ""));
     }
   }
+  // Também os aniversários cadastrados no Google Agenda da igreja (sincronizados em agenda_eventos)
+  const hojeS = agora.toISOString().slice(0, 10);
+  const { data: gs } = await sb.from("agenda_eventos").select("titulo, tipo").eq("origem", "google").eq("data", hojeS).in("tipo", ["aniversario", "casamento"]);
+  const ja = (lista, n) => lista.some((x) => x.toLowerCase().includes(primeiro(n).toLowerCase()) || n.toLowerCase().includes(primeiro(x).toLowerCase()));
+  for (const g of gs ?? []) {
+    const n = String(g.titulo).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "").replace(/^\s*(anivers[aá]rio( de casamento)?|niver|bodas|birthday)\s*(d[aeo]s?\s+)?/i, "").replace(/[-–:]\s*$/, "").trim() || g.titulo;
+    if (g.tipo === "casamento") { if (!ja(cas, n)) cas.push(n); } else if (!ja(nasc, n)) nasc.push(n);
+  }
   let enviados = 0;
   if (nasc.length) {
     enviados += await enviar(FORM_ANIV, (s) => ({
@@ -100,9 +108,10 @@ const hh = (h) => (h ? String(h).slice(0, 5).replace(":00", "h").replace(":", "h
 
 async function agenda(modo) {
   const agora = new Date(Date.now() - 3 * 3600 * 1000), hoje = agora.toISOString().slice(0, 10);
-  const { data: evs } = await sb.from("agenda_eventos").select("id, igreja, titulo, data, hora, data_fim, local, conjunto, lembrete_em")
+  const { data: evs } = await sb.from("agenda_eventos").select("id, igreja, titulo, data, hora, data_fim, local, conjunto, lembrete_em, tipo")
     .or("igreja.eq.marcolandia,conjunto.eq.true").lte("data", hoje).gte("data", new Date(agora.getTime() - 60 * 864e5).toISOString().slice(0, 10)).order("hora", { nullsFirst: true });
-  const doDia = (evs ?? []).filter((e) => (e.data_fim || e.data) >= hoje);
+  // Aniversários têm aviso próprio (modo aniversarios); aqui só eventos.
+  const doDia = (evs ?? []).filter((e) => (e.data_fim || e.data) >= hoje && (!e.tipo || e.tipo === "evento"));
   if (modo === "dia") {
     if (!doDia.length) return { enviados: 0 };
     const linhas = doDia.map((e) => (e.hora && e.data === hoje ? hh(e.hora) + " " : "") + e.titulo + (e.igreja !== "marcolandia" ? " (" + IG[e.igreja] + ")" : ""));

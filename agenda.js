@@ -61,19 +61,19 @@
   function item(e, comData) {
     var ig = IGREJAS[e.igreja] || { n: e.igreja, c: "#fff" };
     var quando = (comData ? dataCurta(e.data) + (e.data_fim && e.data_fim != e.data ? " – " + dataCurta(e.data_fim) : "") : "") + (e.hora ? (comData ? " · " : "") + hora(e.hora) + (e.hora_fim ? " às " + hora(e.hora_fim) : "") : (comData ? "" : "Dia todo"));
-    return '<button type="button" class="ag-ev" data-ag-ev="' + e.id + '" style="--c:' + ig.c + '"><span class="ag-barra"></span><span class="ag-tx"><strong>' + esc(e.titulo) + "</strong><small>" + esc(quando) + (e.local ? " · " + esc(e.local) : "") + '</small><span class="ag-tags"><span class="ag-ig">' + esc(nomeIgreja(e.igreja)) + "</span>" + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + "</span></span></button>";
+    return '<button type="button" class="ag-ev" data-ag-ev="' + e.id + '" style="--c:' + ig.c + '"><span class="ag-barra"></span><span class="ag-tx"><strong>' + (e.tipo == "aniversario" ? "🎂 " : e.tipo == "casamento" ? "💍 " : "") + esc(e.titulo) + "</strong><small>" + esc(quando) + (e.local ? " · " + esc(e.local) : "") + '</small><span class="ag-tags"><span class="ag-ig">' + esc(nomeIgreja(e.igreja)) + "</span>" + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + (e.origem == "google" ? '<span class="ag-gg">Google Agenda</span>' : "") + "</span></span></button>";
   }
 
   // ---------- Detalhe / edição (folha que sobe) ----------
   function folha(ctx, e, aoSalvar) {
-    var novo = !e || !e.id, ed = podeEditar();
+    var novo = !e || !e.id, ed = podeEditar() && !(e && e.origem == "google");
     e = e || { igreja: "marcolandia", data: hoje(), conjunto: false };
     var fundo = document.createElement("div");
     fundo.className = "ep-folha-fundo";
     var campo = function (id, rot, html) { return '<div class="f"><label class="q" for="' + id + '">' + rot + "</label>" + html + "</div>"; };
     var ro = ed ? "" : " disabled";
     fundo.innerHTML = '<div class="ep-folha ag-folha" role="dialog" aria-label="Evento"><div class="ep-folha-cab"><h3>' + (novo ? "Novo evento" : ed ? "Editar evento" : esc(e.titulo)) + '</h3><button type="button" class="x" aria-label="Fechar">✕</button></div>' +
-      (ed ? "" : '<p class="ag-ver"><span class="ag-ig" style="--c:' + (IGREJAS[e.igreja] || {}).c + '">' + esc((IGREJAS[e.igreja] || {}).n || e.igreja) + "</span>" + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + "</p><p><b>" + esc(dataLonga(e.data)) + (e.data_fim && e.data_fim != e.data ? " até " + esc(dataLonga(e.data_fim)) : "") + "</b>" + (e.hora ? "<br>" + hora(e.hora) + (e.hora_fim ? " às " + hora(e.hora_fim) : "") : "") + (e.local ? "<br>" + esc(e.local) : "") + "</p>" + (e.descricao ? '<p class="mu">' + esc(e.descricao).replace(/\n/g, "<br>") + "</p>" : "")) +
+      (ed ? "" : '<p class="ag-ver"><span class="ag-ig" style="--c:' + (IGREJAS[e.igreja] || {}).c + '">' + esc((IGREJAS[e.igreja] || {}).n || e.igreja) + "</span>" + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + (e.origem == "google" ? '<span class="ag-gg">Google Agenda</span>' : "") + "</p><p><b>" + esc(dataLonga(e.data)) + (e.data_fim && e.data_fim != e.data ? " até " + esc(dataLonga(e.data_fim)) : "") + "</b>" + (e.hora ? "<br>" + hora(e.hora) + (e.hora_fim ? " às " + hora(e.hora_fim) : "") : "") + (e.local ? "<br>" + esc(e.local) : "") + "</p>" + (e.descricao ? '<p class="mu">' + esc(e.descricao).replace(/\n/g, "<br>") + "</p>" : "") + (e.origem == "google" ? '<p class="mu ag-gnota">Este evento vem do Google Agenda. Para alterar, edite por lá: o app atualiza sozinho em até 15 minutos.</p>' : "")) +
       (ed ? '<form class="ag-form">' +
         campo("ag-ig", "Agenda de", '<select id="ag-ig">' + Object.keys(IGREJAS).map(function (k) { return '<option value="' + k + '"' + (e.igreja == k ? " selected" : "") + ">" + IGREJAS[k].n + "</option>"; }).join("") + "</select>") +
         campo("ag-t", "Nome do evento", '<input id="ag-t" maxlength="160" required value="' + esc(e.titulo || "") + '" placeholder="Ex.: Congresso de Jovens">') +
@@ -171,7 +171,7 @@
     };
     var conferir = async function (novos, obs) {
       var existentes = [];
-      try { existentes = (await ctx.sb.from("agenda_eventos").select("*").eq("igreja", igreja).order("data")).data || []; } catch (e) {}
+      try { existentes = (await ctx.sb.from("agenda_eventos").select("*").eq("igreja", igreja).neq("origem", "google").order("data")).data || []; } catch (e) {}
       var meses = {}; novos.forEach(function (e) { meses[e.data.slice(0, 7)] = 1; });
       novos.forEach(function (e) {
         var igual = existentes.find(function (x) { return x.data == e.data && nz(x.titulo) == nz(e.titulo); });

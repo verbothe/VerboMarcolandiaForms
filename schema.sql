@@ -342,3 +342,10 @@ select cron.schedule('aniversarios-do-dia', '0 11 * * *', 'select public.avisar_
 -- Migração "agenda_notificacoes": coluna agenda_eventos.lembrete_em, função avisar_agenda(modo)
 -- e agendamentos pg_cron: 'agenda-do-dia' (0 10 * * * = 7h Fortaleza) e 'agenda-lembretes' (*/10 * * * *).
 -- Vale para eventos da Marcolândia e eventos "todas as igrejas"; destinatários: admin, diretoria e liderança.
+
+-- ============ Google Agenda → app (dez/2026) ============
+-- Migração "agenda_google_ics": agenda_eventos ganha origem 'google', ext_id (único) e tipo
+-- (evento|aniversario|casamento); eventos do Google são só leitura no app (RLS).
+-- Edge Function sync-google (sync-google.ts, leitor em ics.js, teste: node ics.test.js) lê o
+-- "endereço secreto no formato iCal" do segredo GOOGLE_AGENDA_ICS; pg_cron 'agenda-google' a cada 15 min.
+-- notificar: aniversários do Google entram no aviso diário de aniversários (quem vê registro-membros).
