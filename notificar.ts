@@ -70,7 +70,7 @@ async function aniversarios() {
   const { data: gs } = await sb.from("agenda_eventos").select("titulo, tipo").eq("origem", "google").eq("data", hojeS).in("tipo", ["aniversario", "casamento"]);
   const ja = (lista, n) => lista.some((x) => x.toLowerCase().includes(primeiro(n).toLowerCase()) || n.toLowerCase().includes(primeiro(x).toLowerCase()));
   for (const g of gs ?? []) {
-    const n = String(g.titulo).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "").replace(/^\s*(anivers[aá]rio( de casamento)?|niver|bodas|birthday)\s*(d[aeo]s?\s+)?/i, "").replace(/[-–:]\s*$/, "").trim() || g.titulo;
+    const n = String(g.titulo).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "").replace(/^\s*(anivers[aá]rio( de casamento)?|niver|bodas|birthday|casamento)\s*[-–:]?\s*(d[aeo]s?\s+)?/i, "").replace(/[-–:]\s*$/, "").trim() || g.titulo;
     if (g.tipo === "casamento") { if (!ja(cas, n)) cas.push(n); } else if (!ja(nasc, n)) nasc.push(n);
   }
   let enviados = 0;

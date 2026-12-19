@@ -39,6 +39,17 @@ DTSTART;VALUE=DATE:20150620
 RRULE:FREQ=YEARLY
 SUMMARY:Aniversário de casamento Ana e Pedro
 END:VEVENT
+BEGIN:VEVENT
+UID:nome@google.com
+DTSTART;VALUE=DATE:19850301
+RRULE:FREQ=YEARLY
+SUMMARY:Maria das Dores Silva
+END:VEVENT
+BEGIN:VEVENT
+UID:velho@google.com
+DTSTART;VALUE=DATE:20240314
+SUMMARY:Evento antigo
+END:VEVENT
 END:VCALENDAR`;
 const r = ler(ics, "2026-12-19", "2027-12-31");
 const ach = (t, d) => r.find((e) => e.titulo.startsWith(t) && (!d || e.data === d));
@@ -50,4 +61,6 @@ assert(!quartas.includes("2026-12-23") && quartas.includes("2026-12-30") && quar
 assert(ach("Niver do João", "2027-02-28"));
 assert.strictEqual(ach("Aniversário de casamento").tipo, "casamento");
 assert.strictEqual(new Set(r.map((e) => e.ext_id)).size, r.length);
+assert.strictEqual(ach("Maria das Dores").tipo, "aniversario");
+assert(!ach("Evento antigo"));
 console.log("ok", r.length, "ocorrências");

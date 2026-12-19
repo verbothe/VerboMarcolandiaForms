@@ -52,7 +52,7 @@ function eventos(txt) {
 const DIAS = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 };
 // Datas de início das ocorrências dentro de [de, ate]
 function ocorrencias(ini, rrule, de, ate, exdates) {
-  if (!rrule) return ini <= ate ? [ini] : [];
+  if (!rrule) return ini >= de && ini <= ate ? [ini] : [];
   const r = Object.fromEntries(rrule.split(";").map((x) => x.split("=")));
   const freq = r.FREQ, int = +(r.INTERVAL || 1), max = r.COUNT ? +r.COUNT : Infinity;
   const ate2 = r.UNTIL ? (r.UNTIL.slice(0, 4) + "-" + r.UNTIL.slice(4, 6) + "-" + r.UNTIL.slice(6, 8) < ate ? r.UNTIL.slice(0, 4) + "-" + r.UNTIL.slice(4, 6) + "-" + r.UNTIL.slice(6, 8) : ate) : ate;
@@ -102,7 +102,8 @@ function ler(txt, de, ate) {
         ext_id: "g:" + (e.UID ? e.UID.v : titulo + a.data) + ":" + d,
         titulo, data: d, data_fim: dur ? somaDias(d, dur) : null, hora: a.hora, hora_fim: b && b.hora && !dur ? b.hora : null,
         local: valor((e.LOCATION || { v: "" }).v).slice(0, 160), descricao: valor((e.DESCRIPTION || { v: "" }).v).replace(/<[^>]+>/g, "").slice(0, 2000),
-        tipo: tipoDe(titulo),
+        // Aniversário cadastrado só com o nome da pessoa: evento de dia inteiro que repete todo ano
+        tipo: tipoDe(titulo) === "evento" && a.hora == null && e.RRULE && /FREQ=YEARLY/i.test(e.RRULE.v) ? "aniversario" : tipoDe(titulo),
       });
     }
   }
