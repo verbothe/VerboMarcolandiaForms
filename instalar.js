@@ -31,7 +31,7 @@
   function montar() {
     el = document.createElement("div");
     el.className = "inst"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Instalar o aplicativo");
-    el.innerHTML = '<div class="inst-c"><img class="inst-ic" src="icon-192.png" alt="">' +
+    el.innerHTML = '<div class="inst-c"><img class="inst-ic" src="icone-192.png" alt="">' +
       '<h1>Adicione o VerboMarcolândia à sua tela de início</h1>' +
       '<p class="inst-tx">Leve a igreja com você! Adicione o app à sua tela de início: é rápido, gratuito e você recebe a agenda, o Maná Diário e os avisos da igreja direto no celular.</p>' +
       '<button class="btn inst-bt" id="in-bt" type="button" hidden>Instalar app</button>' +
