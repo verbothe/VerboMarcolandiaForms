@@ -419,3 +419,6 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 
 -- novo_membro(): quem entra pelo Google (e-mail já confirmado) vira Liderança e os administradores
 -- são avisados. Versão atual aplicada pela migração novo_membro_google.
+
+-- criar_meu_acesso(): quem tem login mas foi excluído da lista volta como primeiro acesso
+-- (Liderança se o e-mail é confirmado; avisa os administradores). Migração criar_meu_acesso.
