@@ -40,12 +40,12 @@
   var pronto = function () { var m = document.getElementById("main"); if (m) rolagem(m); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pronto); else pronto();
 
-  var memo = {}, anosAbertos = false;
+  var memo = {};
 
   // "Como a igreja está crescendo": totais dos relatórios de culto (só números, vindos de crescimento())
   var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   var pad = function (n) { return String(n).padStart(2, "0"); };
-  function crescimento(cr) {
+  function crescimento(cr, completo) {
     var M = (cr && cr.meses) || []; if (!M.some(function (x) { return x.c; })) return "";
     var mapa = {}; M.forEach(function (x) { mapa[x.m] = x; });
     var hoje = new Date(), ano = hoje.getFullYear(), mesAt = hoje.getMonth() + 1;
@@ -59,11 +59,11 @@
     if (!at.c) { ano--; mesAt = 12; at = junta(periodo(ano)); pa = junta(periodo(ano - 1)); }
     var var_ = function (a, b) { if (!b) return ""; var d = Math.round((a - b) / b * 100); return d ? '<em class="' + (d > 0 ? "sobe" : "desce") + '">' + (d > 0 ? "▲ " : "▼ ") + Math.abs(d) + "%</em>" : '<em>= igual</em>'; };
     var tile = function (n, t, a, b, cls) { return '<div class="cr-t ' + cls + '"><b>' + N(n) + "</b><small>" + t + "</small>" + var_(a, b) + "</div>"; };
-    var h = '<div class="in-tit"><h3>' + I(IC.grafico, "in-raio ver") + "Como a igreja está crescendo</h3></div>";
-    h += '<section class="card cr">';
+    var h = completo ? '<section class="cr cr-full">' : '<div class="in-tit"><h3>' + I(IC.grafico, "in-raio ver") + 'Como a igreja está crescendo</h3><button type="button" class="in-link" data-cr-ver>Ver tudo' + I(IC.dir) + '</button></div><section class="card cr">';
     h += '<p class="cr-sub">' + ano + (mesAt < 12 ? " até " + MES[mesAt - 1] : "") + " · comparado ao mesmo período de " + (ano - 1) + "</p>";
     h += '<div class="cr-ts">' + tile(at.c, "cultos", at.c, pa.c, "") + tile(at.p, "pessoas por culto, em média", at.p, pa.p, "") + tile(at.n, "novos nascimentos", at.n, pa.n, "dest") + tile(at.v, "visitantes", at.v, pa.v, "") + "</div>";
 
+    if (!completo) return h + '<button type="button" class="cr-mais" data-cr-ver>' + I(IC.grafico) + "Ver gráficos completos</button></section>";
     // últimos 12 meses
     var ult = []; for (var i = 11; i >= 0; i--) { var d = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1); ult.push({ ch: d.getFullYear() + "-" + pad(d.getMonth() + 1), rot: MES[d.getMonth()] }); }
     var W = 320, H = 120, X = function (i) { return 14 + i * (W - 28) / 11; };
@@ -101,8 +101,7 @@
     var la = Object.keys(anos).sort().reverse().map(function (a) { return [a, junta(anos[a])]; }).filter(function (x) { return x[1].c; });
     if (la.length > 1) {
       var pmx = Math.max.apply(0, la.map(function (x) { return x[1].p; }));
-      h += '<button type="button" class="cr-mais" data-cr-anos aria-expanded="' + anosAbertos + '">' + (anosAbertos ? "Esconder anos" : "Comparar anos") + I(IC.seta) + "</button>";
-      if (anosAbertos) h += '<div class="cr-anos">' + la.map(function (x) { var s = x[1]; return '<div class="cr-ano"><span class="cr-an">' + x[0] + '</span><span class="cr-ab"><i style="--w:' + Math.round(s.p / pmx * 100) + '%"></i><b>' + N(s.p) + ' <small>por culto</small></b></span><small class="cr-ai">' + N(s.c) + " cultos · " + N(s.n) + " novos nascimentos · " + N(s.v) + " visitantes</small></div>"; }).join("") + "</div>";
+      h += '<div class="cr-g"><p class="cr-gt">Ano a ano</p><div class="cr-anos">' + la.map(function (x) { var s = x[1]; return '<div class="cr-ano"><span class="cr-an">' + x[0] + '</span><span class="cr-ab"><i style="--w:' + Math.round(s.p / pmx * 100) + '%"></i><b>' + N(s.p) + ' <small>por culto</small></b></span><small class="cr-ai">' + N(s.c) + " cultos · " + N(s.n) + " novos nascimentos · " + N(s.v) + " visitantes</small></div>"; }).join("") + "</div></div>";
     }
     h += '<p class="cr-av">' + I('<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>') + "<span>Os números vêm dos relatórios de culto. " + (cr.ult_acolhe ? "" : "O Acolhe ficou um período sem ser preenchido, então o acompanhamento dos visitantes pode estar abaixo do real. ") + "Quanto mais os formulários forem preenchidos, mais fiel fica este retrato.</span></p>";
     return h + "</section>";
@@ -230,7 +229,7 @@
     main.onclick = function (ev) {
       if (!main.querySelector(".in-wrap")) return;
       if (ev.target.closest("[data-in-mana]")) return lerMana(mana);
-      if (ev.target.closest("[data-cr-anos]")) { anosAbertos = !anosAbertos; var y = main.scrollTop; desenha(); main.scrollTop = y; var c = main.querySelector(".cr"); if (c) c.classList.add("sem-an"); return; }
+      if (ev.target.closest("[data-cr-ver]")) return verCrescimento(memo.cr);
       var t = ev.target.closest("[data-ag-dia],[data-ag-ev],.in-exp,[data-in-ir],[data-in-novo]"); if (!t) return;
       if (t.dataset.agDia) { sel = t.dataset.agDia; return desenha(); }
       if (t.classList.contains("in-exp")) { aberto = !aberto; return desenha(); }
@@ -251,6 +250,16 @@
     document.body.appendChild(d); d.scrollTop = 0;
     history.pushState(Object.assign({}, history.state, { mana: 1 }), "", location.hash);
     addEventListener("popstate", volta);
+  }
+  function verCrescimento(cr) {
+    if (!cr || document.querySelector(".cres-ler")) return;
+    var d = document.createElement("div"); d.className = "dr cres-ler"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Crescimento da igreja");
+    d.innerHTML = '<div class="dh"><div><small class="mu">Verbo da Vida Marcolândia</small><h2>Como a igreja está crescendo</h2></div><button class="x" type="button" aria-label="Fechar">✕</button></div>' + crescimento(cr, true);
+    var fechar = function () { removeEventListener("popstate", fechar); d.remove(); };
+    d.querySelector(".x").onclick = function () { history.back(); };
+    document.body.appendChild(d); d.scrollTop = 0;
+    history.pushState(Object.assign({}, history.state, { cres: 1 }), "", location.hash);
+    addEventListener("popstate", fechar);
   }
   self.Inicio = { abrir: abrir };
 })();

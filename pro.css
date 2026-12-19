@@ -560,7 +560,8 @@
 .cr-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;font-size:11.5px;color:var(--mudo)}
 .cr-leg span{display:inline-flex;align-items:center;gap:5px}.cr-leg i{width:9px;height:9px;border-radius:3px;display:inline-block}
 .cr-mais{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;padding:10px;border-radius:12px;border:1px solid var(--linha);background:rgba(234,220,200,.04);color:var(--creme);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
-.cr-mais svg{width:15px;height:15px;transform:rotate(90deg);transition:transform .2s}.cr-mais[aria-expanded="true"] svg{transform:rotate(-90deg)}
+.cr-mais svg{width:16px;height:16px;color:#7FB3B8}
+.cres-ler .dh small{display:block;margin-bottom:2px;font-size:12.5px}.cr-full{padding:4px 0 24px}.cr-full .cr-g:first-of-type{margin-top:18px}
 .cr-anos{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 .cr-ano{display:grid;grid-template-columns:42px 1fr;gap:2px 10px;align-items:center}
 .cr-an{font-weight:700;color:var(--petala);font-size:14px}
