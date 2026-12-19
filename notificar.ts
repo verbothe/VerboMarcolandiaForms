@@ -6,6 +6,7 @@
 //  3) { agenda: "dia" }      → 7h: eventos de hoje (Marcolândia e "todas as igrejas") para a gestão;
 //     { agenda: "lembrete" } → cerca de 1 hora antes de cada evento com horário.
 //  4) { novo: user_id }  → avisa os administradores que alguém confirmou o e-mail e entrou no app.
+//  5) { aviso: { title, body } } → aviso geral para toda a gestão (enviado manualmente).
 // As chaves (VAPID e segredo) ficam no Vault do banco e são lidas por config_push().
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -141,6 +142,7 @@ Deno.serve(async (req) => {
   const corpo = await req.json().catch(() => ({}));
   if (corpo.aniversarios) return Response.json(await aniversarios());
   if (corpo.agenda) return Response.json(await agenda(corpo.agenda));
+  if (corpo.aviso?.title) return Response.json({ enviados: await enviarGestao((s) => ({ title: String(corpo.aviso.title).slice(0, 80), body: String(corpo.aviso.body || "").slice(0, 240), tag: "aviso-" + Date.now(), url: s.pagina + "#inicio" })) });
   if (corpo.novo) {
     const { data: m } = await sb.from("members").select("user_id, nome, email").eq("user_id", corpo.novo).maybeSingle();
     if (!m) return new Response("ignorado");
