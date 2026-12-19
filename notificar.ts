@@ -7,6 +7,8 @@
 //     { agenda: "lembrete" } → cerca de 1 hora antes de cada evento com horário.
 //  4) { novo: user_id }  → avisa os administradores que alguém confirmou o e-mail e entrou no app.
 //  5) { aviso: { title, body } } → aviso geral para toda a gestão (enviado manualmente).
+//  6) { agenda_imp: id } → agenda importada e confirmada: avisa todos e avisa quem vai ministrar
+//                          (nome depois do " - " no título, ex.: "Culto da Família - Pr Nino").
 // As chaves (VAPID e segredo) ficam no Vault do banco e são lidas por config_push().
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -136,12 +138,69 @@ async function agenda(modo) {
   return { lembretes: prox.length, enviados };
 }
 
+// ---------- Agenda nova: aviso geral + aviso para quem vai ministrar ----------
+const sem = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const TITULOS = new Set(["pr", "pra", "pastor", "pastora", "ev", "evangelista", "dc", "diacono", "diaconisa", "miss", "missionario", "missionaria", "ap", "apostolo", "bispo", "ir", "irmao", "irma", "prof", "professor", "professora", "ministro", "ministra", "min"]);
+const palavras = (t) => sem(t).replace(/[^a-z\s]/g, " ").split(/\s+/).filter((w) => w.length > 1 && !TITULOS.has(w));
+const MESN = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const SEMN = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
+const quando = (e) => { const d = new Date(e.data + "T12:00:00Z"); return SEMN[d.getUTCDay()] + ", " + d.getUTCDate() + " de " + MESN[d.getUTCMonth()] + (e.hora ? " às " + hh(e.hora) : ""); };
+
+async function enviarPara(userId, msg) {
+  const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina").eq("user_id", userId);
+  let n = 0;
+  for (const s of subs ?? []) {
+    try { await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(msg(s)), { TTL: 24 * 3600, urgency: "high" }); n++; }
+    catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await sb.from("push_subs").delete().eq("endpoint", s.endpoint); }
+  }
+  return n;
+}
+
+async function agendaNova(id) {
+  const { data: imp } = await sb.from("agenda_importacoes").select("id, igreja, status").eq("id", id).maybeSingle();
+  if (!imp || imp.status !== "concluido") return { ignorado: true };
+  // eventos salvos na confirmação (gravados segundos antes de a importação virar "concluido")
+  const desde = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  const { data: evs } = await sb.from("agenda_eventos").select("id, titulo, data, hora, local").eq("igreja", imp.igreja).neq("origem", "google").gte("updated_at", desde).order("data");
+  if (!evs?.length) return { eventos: 0 };
+  const meses = [...new Set(evs.map((e) => e.data.slice(0, 7)))].sort().map((m) => MESN[+m.slice(5) - 1] + (m.slice(0, 4) != String(new Date().getUTCFullYear()) ? " de " + m.slice(0, 4) : ""));
+  const IGN = { marcolandia: "da Marcolândia", ministerio: "do Ministério", petrolina: "de Petrolina", araripina: "de Araripina" };
+  const geral = await enviarGestao((s) => ({
+    title: "📅 Agenda atualizada",
+    body: "Agenda " + (IGN[imp.igreja] || "") + " de " + lista(meses) + " no app: " + evs.length + (evs.length === 1 ? " evento" : " eventos") + ". Toque para ver.",
+    tag: "agenda-nova-" + imp.id, url: s.pagina + "#agenda" }));
+
+  // quem vai ministrar: nome depois do último " - " do título, comparado com os nomes de quem tem acesso
+  const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca"]);
+  const pessoas = (ms ?? []).map((m) => ({ id: m.user_id, p: palavras(m.nome) })).filter((m) => m.p.length);
+  const porPessoa = new Map();
+  for (const e of evs) {
+    const partes = String(e.titulo).split(/\s+[-–]\s+/); if (partes.length < 2) continue;
+    const alvo = palavras(partes[partes.length - 1]); if (!alvo.length) continue;
+    const achados = pessoas.filter((m) => alvo.every((w) => m.p.includes(w)));
+    if (achados.length !== 1) continue; // nome ambíguo ou de fora do app: não avisa ninguém
+    const id = achados[0].id; if (!porPessoa.has(id)) porPessoa.set(id, []);
+    porPessoa.get(id).push({ ...e, culto: partes.slice(0, -1).join(" - ") });
+  }
+  let ministros = 0;
+  for (const [uid, lst] of porPessoa) {
+    ministros++;
+    await enviarPara(uid, (s) => ({
+      title: lst.length === 1 ? "🎤 Você vai ministrar: " + lst[0].culto : "🎤 Você vai ministrar em " + lst.length + " cultos",
+      body: lst.length === 1 ? cap1(quando(lst[0])) + (lst[0].local ? " · " + lst[0].local : "") + ". Deus abençoe a sua palavra!" : lst.map((e) => e.culto + " (" + quando(e) + ")").join(" · "),
+      tag: "ministrar-" + imp.id, url: s.pagina + "#agenda" }));
+  }
+  return { eventos: evs.length, geral, ministros };
+}
+const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
 Deno.serve(async (req) => {
   const c = await config();
   if (req.headers.get("x-webhook-secret") !== c.webhook_secret) return new Response("proibido", { status: 403 });
   const corpo = await req.json().catch(() => ({}));
   if (corpo.aniversarios) return Response.json(await aniversarios());
   if (corpo.agenda) return Response.json(await agenda(corpo.agenda));
+  if (corpo.agenda_imp) return Response.json(await agendaNova(corpo.agenda_imp));
   if (corpo.aviso?.title) return Response.json({ enviados: await enviarGestao((s) => ({ title: String(corpo.aviso.title).slice(0, 80), body: String(corpo.aviso.body || "").slice(0, 240), tag: "aviso-" + Date.now(), url: s.pagina + "#inicio" })) });
   if (corpo.novo) {
     const { data: m } = await sb.from("members").select("user_id, nome, email").eq("user_id", corpo.novo).maybeSingle();

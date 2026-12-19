@@ -414,3 +414,24 @@ alter table public.mana_lido enable row level security;
 create policy "mana_lido: ver os seus" on public.mana_lido for select to authenticated using (user_id = (select auth.uid()));
 create policy "mana_lido: marcar os seus" on public.mana_lido for insert to authenticated with check (user_id = (select auth.uid()) and dia between current_date - 7 and current_date + 1);
 create policy "mana_lido: desmarcar os seus" on public.mana_lido for delete to authenticated using (user_id = (select auth.uid()));
+
+-- Agenda confirmada no app (importação "concluido"): avisa todos e avisa quem vai ministrar
+create or replace function public.avisar_agenda_nova() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare v_seg text;
+begin
+  if new.status = 'concluido' and old.status is distinct from 'concluido' then
+    begin
+      select decrypted_secret into v_seg from vault.decrypted_secrets where name = 'webhook_secret';
+      perform net.http_post(url := 'https://SEU-PROJETO.supabase.co/functions/v1/notificar',
+        body := jsonb_build_object('agenda_imp', new.id),
+        headers := jsonb_build_object('Content-Type', 'application/json', 'x-webhook-secret', v_seg),
+        timeout_milliseconds := 20000);
+    exception when others then null;
+    end;
+  end if;
+  return new;
+end $$;
+revoke execute on function public.avisar_agenda_nova() from public, anon, authenticated;
+drop trigger if exists avisar_agenda_nova on public.agenda_importacoes;
+create trigger avisar_agenda_nova after update of status on public.agenda_importacoes for each row execute function public.avisar_agenda_nova();
