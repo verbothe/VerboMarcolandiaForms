@@ -2,7 +2,8 @@
 // Edge Function "notificar":
 //  1) { id }            → avisa quem pode ver o formulário que recebeu uma resposta nova;
 //  2) { aniversarios }  → (todo dia, pelo agendamento) avisa os aniversários de nascimento
-//                          e de casamento do dia, vindos do "registro-membros";
+//                          e de casamento do dia (registro-membros e Google Agenda),
+//                          e manda parabéns para o aniversariante que tem acesso ao app;
 //  3) { agenda: "dia" }      → 7h: eventos de hoje (Marcolândia e "todas as igrejas") para a gestão;
 //     { agenda: "lembrete" } → cerca de 1 hora antes de cada evento com horário.
 //  4) { novo: user_id }  → avisa os administradores que alguém confirmou o e-mail e entrou no app.
@@ -92,7 +93,24 @@ async function aniversarios() {
       tag: "cas-" + ano + mm + dd, url: s.pagina + "#caixa"
     }));
   }
-  return { nascimento: nasc.length, casamento: cas.length, enviados };
+  // Parabéns pessoal para quem faz aniversário e tem acesso ao app
+  // (nome do cadastro com 2+ palavras, todas presentes no nome do aniversariante, e um só membro combinando)
+  let parabens = 0;
+  if (nasc.length) {
+    const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca"]);
+    const pessoas = (ms ?? []).map((m) => ({ id: m.user_id, nome: String(m.nome || "").trim(), p: palavras(m.nome) })).filter((m) => m.p.length >= 2);
+    const feitos = new Set();
+    for (const n of nasc) {
+      const w = palavras(n), achados = pessoas.filter((m) => m.p.every((x) => w.includes(x)));
+      if (achados.length !== 1 || feitos.has(achados[0].id)) continue;
+      const m = achados[0]; feitos.add(m.id);
+      parabens += await enviarPara(m.id, (s) => ({
+        title: "🎉 Feliz aniversário, " + primeiro(m.nome) + "!",
+        body: "Toda a família Verbo da Vida Marcolândia celebra a sua vida hoje. Que Deus te abençoe grandemente neste novo ano!",
+        tag: "parabens-" + ano, url: s.pagina + "#inicio" }));
+    }
+  }
+  return { nascimento: nasc.length, casamento: cas.length, enviados, parabens };
 }
 
 // Todos os aparelhos da gestão (administração, diretoria e liderança)
