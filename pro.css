@@ -610,3 +610,10 @@
 .pf-g-sair{margin-top:20px}.pf-it.perigo{color:#F08A6E;justify-content:center}.pf-it.perigo .pf-ic{color:#F08A6E}.pf-it.perigo .pf-tx{flex:none}
 .pf-bar{display:flex;align-items:center;justify-content:flex-start!important;gap:12px}.pf-volta{flex:none;width:40px;height:40px;padding:9px;border-radius:50%;border:1px solid var(--linha);background:rgba(234,220,200,.05);color:var(--creme);cursor:pointer}
 .pf-sobre{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.pf-sobre img{border-radius:18px;margin-bottom:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}.pf-sobre strong{font:600 1.3rem Fraunces,Georgia,serif}.pf-sobre .mu{margin-top:10px}
+
+/* Bloqueio com Face ID / biometria */
+.bq-tela{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 70% 10%,#1B4A4C,#10292D 55%,#0A1418);animation:npAp .2s}
+.bq-box{width:min(340px,100%);text-align:center;color:var(--creme)}
+.bq-ic{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 18px;border-radius:24px;color:#fff;background:linear-gradient(150deg,#E07A35,var(--laranja));box-shadow:0 12px 30px rgba(198,96,31,.4)}.bq-ic svg{width:34px;height:34px}
+.bq-box h2{margin:0 0 6px;font:700 1.5rem Fraunces,Georgia,serif;color:var(--petala)}.bq-box p{color:var(--mudo);margin:0 0 20px}
+.bq-box .btn{width:100%}.bq-msg{min-height:1.4em;margin:12px 0 4px!important;font-size:13.5px;color:#F0A06E!important}.bq-senha{font-size:14px;opacity:.8}
