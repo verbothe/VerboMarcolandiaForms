@@ -402,3 +402,15 @@ language sql stable security definer set search_path = '' as $$
 $$;
 revoke execute on function public.crescimento() from public, anon;
 grant execute on function public.crescimento() to authenticated;
+
+-- Maná Diário: dias que cada pessoa marcou como lido (só a própria pessoa vê)
+create table if not exists public.mana_lido (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  dia date not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, dia)
+);
+alter table public.mana_lido enable row level security;
+create policy "mana_lido: ver os seus" on public.mana_lido for select to authenticated using (user_id = (select auth.uid()));
+create policy "mana_lido: marcar os seus" on public.mana_lido for insert to authenticated with check (user_id = (select auth.uid()) and dia between current_date - 7 and current_date + 1);
+create policy "mana_lido: desmarcar os seus" on public.mana_lido for delete to authenticated using (user_id = (select auth.uid()));

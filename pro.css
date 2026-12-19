@@ -507,7 +507,8 @@
 .ag-gnota{font-size:12px;margin-top:10px}
 
 /* Maná Diário no Início */
-.in-mana{width:100%;text-align:left;font:inherit;cursor:pointer;display:flex;align-items:flex-start;gap:11px;margin-top:10px;padding:11px 12px;border-radius:16px;border:1px solid rgba(227,185,90,.28);background:linear-gradient(140deg,rgba(227,185,90,.16),rgba(227,185,90,.04));color:var(--creme);text-decoration:none}
+.in-mana-box{margin-top:10px;border-radius:16px;border:1px solid rgba(227,185,90,.28);background:linear-gradient(140deg,rgba(227,185,90,.16),rgba(227,185,90,.04));overflow:hidden}
+.in-mana{width:100%;text-align:left;font:inherit;cursor:pointer;display:flex;align-items:flex-start;gap:11px;padding:11px 12px 8px;border:0;background:none;color:var(--creme);text-decoration:none}
 .in-mana:active{transform:scale(.98)}
 .in-mana-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#E3B95A,#B8862F);color:#1d1408}
 .in-mana-ic svg{width:20px;height:20px}
@@ -533,7 +534,7 @@
 .in-tit::before,.in-dests::before{content:"";position:absolute;left:0;right:0;top:-16px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(234,220,200,.26) 12%,rgba(234,220,200,.26) 88%,transparent)}
 .in-dests::before{left:2px;right:2px}
 .in-hero{margin-bottom:18px}
-.in-mana+.in-prox{margin-top:12px!important}
+.in-mana-box+.in-prox{margin-top:12px!important}
 
 /* Início: "Como a igreja está crescendo" */
 .cr{padding:16px 14px 14px!important}
@@ -583,3 +584,14 @@
 .cr-vl{transition:x .25s,y .25s;paint-order:stroke;stroke:#0F1E22;stroke-width:3px}
 .cr-b{transition:opacity .2s}.cr-barras.sel .cr-b:not(.on){opacity:.3}
 .cr-bsel{margin:6px 0 0;min-height:2.6em;font-size:12.5px;line-height:1.4;color:var(--mudo)}.cr-bsel b{color:var(--petala)}
+
+/* Maná: dias lidos */
+.mn-sem{display:flex;align-items:center;gap:5px;padding:7px 12px 10px;border-top:1px solid rgba(227,185,90,.14)}
+.mn-d{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;padding:0;font:600 11px/1 inherit;color:rgba(234,220,200,.6);background:none;border:1px solid rgba(227,185,90,.3);cursor:pointer;transition:background .2s,transform .15s}
+.mn-d:active{transform:scale(.88)}.mn-d:disabled{opacity:.35;cursor:default;border-style:dashed}
+.mn-d.hj{border-color:#E3B95A;color:#E3B95A;box-shadow:0 0 0 2px rgba(227,185,90,.18)}
+.mn-d.ok{background:#E3B95A;border-color:#E3B95A;color:#1d1408;animation:mnOk .3s}.mn-d svg{width:13px;height:13px}
+.mn-seq{margin-left:auto;font-size:11.5px;color:var(--mudo);white-space:nowrap}
+.mn-lido{display:block;margin:6px auto 28px;padding:10px 18px;border-radius:999px;border:1px solid rgba(227,185,90,.45);background:none;color:#E3B95A;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.mn-lido.ok{background:rgba(227,185,90,.16);border-color:transparent}
+@keyframes mnOk{50%{transform:scale(1.18)}}

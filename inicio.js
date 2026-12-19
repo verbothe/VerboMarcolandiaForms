@@ -42,6 +42,30 @@
 
   var memo = {};
 
+  // Maná: dias lidos (marcação discreta, sincronizada por usuário em mana_lido)
+  var DS = ["D", "S", "T", "Q", "Q", "S", "S"];
+  function semanaMana() {
+    var A = self.Agenda, hj = A.hoje(), d0 = A.deYmd(hj), lid = memo.lidos || [];
+    var ini = new Date(d0); ini.setDate(d0.getDate() - d0.getDay());
+    var h = '<div class="mn-sem" role="group" aria-label="Dias em que li o Maná nesta semana">';
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(ini); d.setDate(ini.getDate() + i); var k = A.ymd(d), fut = k > hj, ok = lid.indexOf(k) >= 0;
+      h += '<button type="button" class="mn-d' + (ok ? " ok" : "") + (k == hj ? " hj" : "") + '" data-mn-dia="' + k + '"' + (fut ? " disabled" : "") + ' aria-pressed="' + ok + '" aria-label="' + (k == hj ? "Hoje" : DS[i]) + (ok ? ", lido" : ", não lido") + '">' + (ok ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : DS[i]) + "</button>";
+    }
+    var seq = 0, c = new Date(d0); if (lid.indexOf(hj) < 0) c.setDate(c.getDate() - 1);
+    while (lid.indexOf(A.ymd(c)) >= 0) { seq++; c.setDate(c.getDate() - 1); }
+    return h + '<span class="mn-seq">' + (seq >= 2 ? "🔥 " + seq + " dias" : lid.indexOf(hj) >= 0 ? "Lido hoje" : "Leu hoje?") + "</span></div>";
+  }
+  async function marcarMana(sb, dia) {
+    var lid = memo.lidos = memo.lidos || [], i = lid.indexOf(dia), tem = i >= 0;
+    if (tem) lid.splice(i, 1); else lid.push(dia);
+    var r = tem ? await sb.from("mana_lido").delete().eq("dia", dia) : await sb.from("mana_lido").insert({ dia: dia });
+    if (r && r.error) { if (tem) lid.push(dia); else lid.splice(lid.indexOf(dia), 1); }
+    document.querySelectorAll(".mn-sem").forEach(function (el) { el.outerHTML = semanaMana(); });
+    var b = document.querySelector(".mn-lido"); if (b) atualizaLido(b);
+  }
+  function atualizaLido(b) { var ok = (memo.lidos || []).indexOf(self.Agenda.hoje()) >= 0; b.classList.toggle("ok", ok); b.setAttribute("aria-pressed", ok); b.innerHTML = ok ? "✓ Você leu o Maná de hoje" : "Marcar como lido"; }
+
   // "Como a igreja está crescendo": totais dos relatórios de culto (só números, vindos de crescimento())
   var MES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
   var pad = function (n) { return String(n).padStart(2, "0"); };
@@ -117,7 +141,8 @@
     r.papel = await A.papel(ctx.sb);
     try { r.evs = await A.dados(ctx.sb); } catch (e) { r.erro = true; }
     try { r.cr = (await ctx.sb.rpc("crescimento")).data || memo.cr; } catch (e) { r.cr = memo.cr; }
-    memo = { eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, cr: r.cr, pronto: true };
+    try { var lid = (await ctx.sb.from("mana_lido").select("dia").gte("dia", A.ymd(new Date(Date.now() - 60 * 864e5)))).data; r.lidos = lid ? lid.map(function (x) { return x.dia; }) : memo.lidos; } catch (e) { r.lidos = memo.lidos; }
+    memo = { eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, cr: r.cr, lidos: r.lidos || [], pronto: true };
     return r;
   }
 
@@ -163,7 +188,7 @@
       if (mana && /^https:\/\/verbodavida\.org\.br\//.test(mana.url)) {
         var mt = String(mana.titulo).split(/\s+[-–]\s+/), mdia = mt.length > 1 ? cap(mt[0].toLowerCase()) : "", mnome = mt.length > 1 ? mt.slice(1).join(" – ") : mana.titulo;
         var mver = (String(mana.resumo || "").match(/^[^)]*\)/) || [""])[0];
-        h += (mana.texto ? '<button type="button" class="in-mana" data-in-mana>' : '<a class="in-mana" href="' + esc(mana.url) + '" target="_blank" rel="noopener">') + '<span class="in-mana-ic">' + I(IC.livro) + '</span><span class="in-mana-tx"><small>Maná Diário' + (mdia ? " · " + esc(mdia) : "") + "</small><strong>" + esc(mnome) + "</strong>" + (mver ? "<em>" + esc(mver) + "</em>" : "") + '<span class="in-mana-ler">Ler devocional' + I(IC.dir) + "</span></span>" + (mana.texto ? "</button>" : "</a>");
+        h += '<div class="in-mana-box">' + (mana.texto ? '<button type="button" class="in-mana" data-in-mana>' : '<a class="in-mana" href="' + esc(mana.url) + '" target="_blank" rel="noopener">') + '<span class="in-mana-ic">' + I(IC.livro) + '</span><span class="in-mana-tx"><small>Maná Diário' + (mdia ? " · " + esc(mdia) : "") + "</small><strong>" + esc(mnome) + "</strong>" + (mver ? "<em>" + esc(mver) + "</em>" : "") + '<span class="in-mana-ler">Ler devocional' + I(IC.dir) + "</span></span>" + (mana.texto ? "</button>" : "</a>") + semanaMana() + "</div>";
       }
 
       h += '<div class="ag-avisos" id="in-avisos"></div>';
@@ -232,7 +257,8 @@
 
     main.onclick = function (ev) {
       if (!main.querySelector(".in-wrap")) return;
-      if (ev.target.closest("[data-in-mana]")) return lerMana(mana);
+      var mn = ev.target.closest("[data-mn-dia]"); if (mn) return marcarMana(ctx.sb, mn.dataset.mnDia);
+      if (ev.target.closest("[data-in-mana]")) return lerMana(mana, ctx.sb);
       if (ev.target.closest("[data-cr-ver]")) return verCrescimento(memo.cr);
       var t = ev.target.closest("[data-ag-dia],[data-ag-ev],.in-exp,[data-in-ir],[data-in-novo]"); if (!t) return;
       if (t.dataset.agDia) { sel = t.dataset.agDia; return desenha(); }
@@ -243,11 +269,12 @@
     };
   }
   // Leitura do Maná Diário dentro do app (texto vem limpo do servidor: só tags de texto, sem atributos)
-  function lerMana(m) {
+  function lerMana(m, sb) {
     if (!m || document.querySelector(".mana-ler")) return;
     var mt = String(m.titulo).split(/\s+[-–]\s+/), dia = mt.length > 1 ? cap(mt[0].toLowerCase()) : "", nome = mt.length > 1 ? mt.slice(1).join(" – ") : m.titulo;
     var d = document.createElement("div"); d.className = "dr mana-ler"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Maná Diário");
-    d.innerHTML = '<div class="dh"><div><small class="mu">Maná Diário' + (dia ? " · " + esc(dia) : "") + "</small><h2>" + esc(nome) + '</h2></div><button class="x" type="button" aria-label="Fechar">✕</button></div><article class="mana-tx">' + m.texto + '</article><p class="mana-fonte">Fonte: Ministério Verbo da Vida · <a href="' + esc(m.url) + '" target="_blank" rel="noopener">ver no site</a></p>';
+    d.innerHTML = '<div class="dh"><div><small class="mu">Maná Diário' + (dia ? " · " + esc(dia) : "") + "</small><h2>" + esc(nome) + '</h2></div><button class="x" type="button" aria-label="Fechar">✕</button></div><article class="mana-tx">' + m.texto + '</article><p class="mana-fonte">Fonte: Ministério Verbo da Vida · <a href="' + esc(m.url) + '" target="_blank" rel="noopener">ver no site</a></p><button type="button" class="mn-lido"></button>';
+    var bl = d.querySelector(".mn-lido"); atualizaLido(bl); bl.onclick = function () { marcarMana(sb, self.Agenda.hoje()); };
     var fechar = function () { removeEventListener("popstate", volta); d.remove(); };
     var volta = function () { fechar(); };
     d.querySelector(".x").onclick = function () { history.back(); };
