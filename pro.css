@@ -507,7 +507,7 @@
 .ag-gnota{font-size:12px;margin-top:10px}
 
 /* Maná Diário no Início */
-.in-mana{display:flex;align-items:flex-start;gap:11px;margin-top:10px;padding:11px 12px;border-radius:16px;border:1px solid rgba(227,185,90,.28);background:linear-gradient(140deg,rgba(227,185,90,.16),rgba(227,185,90,.04));color:var(--creme);text-decoration:none}
+.in-mana{width:100%;text-align:left;font:inherit;cursor:pointer;display:flex;align-items:flex-start;gap:11px;margin-top:10px;padding:11px 12px;border-radius:16px;border:1px solid rgba(227,185,90,.28);background:linear-gradient(140deg,rgba(227,185,90,.16),rgba(227,185,90,.04));color:var(--creme);text-decoration:none}
 .in-mana:active{transform:scale(.98)}
 .in-mana-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(150deg,#E3B95A,#B8862F);color:#1d1408}
 .in-mana-ic svg{width:20px;height:20px}
@@ -517,3 +517,11 @@
 .in-mana-tx em{font-style:italic;font-size:13px;line-height:1.35;color:rgba(234,220,200,.82);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .in-mana-ler{display:inline-flex;align-items:center;gap:3px;margin-top:4px;font-size:13px;font-weight:600;color:#E3B95A}
 .in-mana-ler svg{width:14px;height:14px}
+
+/* Leitura do Maná Diário */
+.mana-ler .dh small{display:block;margin-bottom:2px;font-size:12.5px}
+.mana-tx{font-size:17px;line-height:1.65;color:var(--creme)}
+.mana-tx p{margin:0 0 14px}
+.mana-tx p:first-child em,.mana-tx p:first-child strong{color:#E3B95A}
+.mana-tx blockquote{margin:0 0 14px;padding:10px 14px;border-left:3px solid #E3B95A;background:rgba(227,185,90,.08);border-radius:0 12px 12px 0}
+.mana-fonte{margin-top:22px;font-size:13px;color:var(--mudo)}.mana-fonte a{color:#E3B95A}

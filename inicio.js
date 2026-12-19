@@ -43,7 +43,7 @@
   var memo = {};
   async function buscarTudo(ctx) {
     var A = self.Agenda, r = { eu: memo.eu, papel: memo.papel, evs: memo.evs || [], mana: memo.mana, erro: false };
-    try { r.mana = (await ctx.sb.from("mana").select("url,titulo,resumo").order("created_at", { ascending: false }).limit(1).maybeSingle()).data || r.mana; } catch (e) {}
+    try { r.mana = (await ctx.sb.from("mana").select("url,titulo,resumo,texto").order("created_at", { ascending: false }).limit(1).maybeSingle()).data || r.mana; } catch (e) {}
     try { r.eu = (await ctx.sb.from("members").select("nome,email,role,cargo").eq("user_id", (await ctx.sb.auth.getUser()).data.user.id).maybeSingle()).data || r.eu; } catch (e) {}
     r.papel = await A.papel(ctx.sb);
     try { r.evs = await A.dados(ctx.sb); } catch (e) { r.erro = true; }
@@ -93,7 +93,7 @@
       if (mana && /^https:\/\/verbodavida\.org\.br\//.test(mana.url)) {
         var mt = String(mana.titulo).split(/\s+[-–]\s+/), mdia = mt.length > 1 ? cap(mt[0].toLowerCase()) : "", mnome = mt.length > 1 ? mt.slice(1).join(" – ") : mana.titulo;
         var mver = (String(mana.resumo || "").match(/^[^)]*\)/) || [""])[0];
-        h += '<a class="in-mana" href="' + esc(mana.url) + '" target="_blank" rel="noopener"><span class="in-mana-ic">' + I(IC.livro) + '</span><span class="in-mana-tx"><small>Maná Diário' + (mdia ? " · " + esc(mdia) : "") + "</small><strong>" + esc(mnome) + "</strong>" + (mver ? "<em>" + esc(mver) + "</em>" : "") + '<span class="in-mana-ler">Ler devocional' + I(IC.dir) + "</span></span></a>";
+        h += (mana.texto ? '<button type="button" class="in-mana" data-in-mana>' : '<a class="in-mana" href="' + esc(mana.url) + '" target="_blank" rel="noopener">') + '<span class="in-mana-ic">' + I(IC.livro) + '</span><span class="in-mana-tx"><small>Maná Diário' + (mdia ? " · " + esc(mdia) : "") + "</small><strong>" + esc(mnome) + "</strong>" + (mver ? "<em>" + esc(mver) + "</em>" : "") + '<span class="in-mana-ler">Ler devocional' + I(IC.dir) + "</span></span>" + (mana.texto ? "</button>" : "</a>");
       }
 
       h += '<div class="ag-avisos" id="in-avisos"></div>';
@@ -160,6 +160,7 @@
 
     main.onclick = function (ev) {
       if (!main.querySelector(".in-wrap")) return;
+      if (ev.target.closest("[data-in-mana]")) return lerMana(mana);
       var t = ev.target.closest("[data-ag-dia],[data-ag-ev],.in-exp,[data-in-ir],[data-in-novo]"); if (!t) return;
       if (t.dataset.agDia) { sel = t.dataset.agDia; return desenha(); }
       if (t.classList.contains("in-exp")) { aberto = !aberto; return desenha(); }
@@ -167,6 +168,19 @@
       if (t.hasAttribute("data-in-novo")) return A.folha(ctx, { igreja: "marcolandia", data: sel, conjunto: false }, function () { abrir(ctx); });
       if (t.dataset.inIr) { main.onclick = null; ctx.ir(t.dataset.inIr); }
     };
+  }
+  // Leitura do Maná Diário dentro do app (texto vem limpo do servidor: só tags de texto, sem atributos)
+  function lerMana(m) {
+    if (!m || document.querySelector(".mana-ler")) return;
+    var mt = String(m.titulo).split(/\s+[-–]\s+/), dia = mt.length > 1 ? cap(mt[0].toLowerCase()) : "", nome = mt.length > 1 ? mt.slice(1).join(" – ") : m.titulo;
+    var d = document.createElement("div"); d.className = "dr mana-ler"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Maná Diário");
+    d.innerHTML = '<div class="dh"><div><small class="mu">Maná Diário' + (dia ? " · " + esc(dia) : "") + "</small><h2>" + esc(nome) + '</h2></div><button class="x" type="button" aria-label="Fechar">✕</button></div><article class="mana-tx">' + m.texto + '</article><p class="mana-fonte">Fonte: Ministério Verbo da Vida · <a href="' + esc(m.url) + '" target="_blank" rel="noopener">ver no site</a></p>';
+    var fechar = function () { removeEventListener("popstate", volta); d.remove(); };
+    var volta = function () { fechar(); };
+    d.querySelector(".x").onclick = function () { history.back(); };
+    document.body.appendChild(d); d.scrollTop = 0;
+    history.pushState(Object.assign({}, history.state, { mana: 1 }), "", location.hash);
+    addEventListener("popstate", volta);
   }
   self.Inicio = { abrir: abrir };
 })();
