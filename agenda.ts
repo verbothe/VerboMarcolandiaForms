@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
   const pessoas = new Map();
   for (const r of rs ?? []) {
     const nome = String(r.data?.nome || "").trim();
-    if (!nome) continue;
+    if (!nome || r.data?.origem === "jotform") continue; // importados do Jotform já estão no Google Agenda
     pessoas.set(nome.toLowerCase(), r);
   }
   const carimbo = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z");

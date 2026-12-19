@@ -54,7 +54,7 @@ async function aniversarios() {
   };
   const { data: rs } = await sb.from("responses").select("id, data, created_at").eq("form_slug", FORM_ANIV).order("created_at", { ascending: true });
   const pessoas = new Map();
-  for (const r of rs ?? []) { const n = String(r.data?.nome || "").trim(); if (n) pessoas.set(n.toLowerCase(), r); }
+  for (const r of rs ?? []) { const n = String(r.data?.nome || "").trim(); if (n && r.data?.origem !== "jotform") pessoas.set(n.toLowerCase(), r); } // Jotform: já vêm pelo Google
   const nasc = [], cas = [];
   for (const r of pessoas.values()) {
     const d = r.data, nome = String(d.nome).trim();
