@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var PAPEL = { admin: "Administrador", lideranca: "Liderança", pendente: "Aguardando aprovação", removido: "Acesso removido" };
+  var PAPEL = { admin: "Administrador", lideranca: "Liderança", acolhe: "Equipe do Acolhe", pendente: "Aguardando aprovação", removido: "Acesso removido" };
   var sb = null, eu = null, meuId = null;
   var urlFoto = function (p) { return (self.CFG || {}).url + "/storage/v1/object/public/avatares/" + String(p).split("/").map(encodeURIComponent).join("/"); };
   var inicial = function (m) { return esc(String((m && (m.nome || m.email)) || "?").trim().charAt(0).toUpperCase() || "?"); };

@@ -29,8 +29,8 @@ async function config() {
 
 // Envia uma mensagem para todos os aparelhos de quem pode ver o formulário
 async function enviar(slug, montar) {
-  const { data: ms } = await sb.from("members").select("user_id, role, formularios").in("role", ["admin", "diretoria", "lideranca"]);
-  const permitidos = new Set((ms ?? []).filter((m) => m.role === "admin" || (slug && (m.formularios ?? []).includes(slug))).map((m) => m.user_id));
+  const { data: ms } = await sb.from("members").select("user_id, role, formularios").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
+  const permitidos = new Set((ms ?? []).filter((m) => m.role === "admin" || (slug && ((m.formularios ?? []).includes(slug) || (m.role === "acolhe" && slug === "acolhe")))).map((m) => m.user_id));
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina, user_id");
   let enviados = 0;
   await Promise.all((subs ?? []).filter((s) => permitidos.has(s.user_id)).map(async (s) => {
@@ -97,7 +97,7 @@ async function aniversarios() {
   // (nome do cadastro com 2+ palavras, todas presentes no nome do aniversariante, e um só membro combinando)
   let parabens = 0;
   if (nasc.length) {
-    const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca"]);
+    const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
     const pessoas = (ms ?? []).map((m) => ({ id: m.user_id, nome: String(m.nome || "").trim(), p: palavras(m.nome) })).filter((m) => m.p.length >= 2);
     const feitos = new Set();
     for (const n of nasc) {
@@ -113,9 +113,9 @@ async function aniversarios() {
   return { nascimento: nasc.length, casamento: cas.length, enviados, parabens };
 }
 
-// Todos os aparelhos da gestão (administração, diretoria e liderança)
+// Todos os aparelhos da gestão (administração, diretoria, liderança e equipe do Acolhe)
 async function enviarGestao(montar) {
-  const { data: ms } = await sb.from("members").select("user_id").in("role", ["admin", "diretoria", "lideranca"]);
+  const { data: ms } = await sb.from("members").select("user_id").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
   const ok = new Set((ms ?? []).map((m) => m.user_id));
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina, user_id");
   let enviados = 0;
@@ -189,7 +189,7 @@ async function agendaNova(id) {
     tag: "agenda-nova-" + imp.id, url: s.pagina + "#agenda" }));
 
   // quem vai ministrar: nome depois do último " - " do título, comparado com os nomes de quem tem acesso
-  const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca"]);
+  const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
   const pessoas = (ms ?? []).map((m) => ({ id: m.user_id, p: palavras(m.nome) })).filter((m) => m.p.length);
   const porPessoa = new Map();
   for (const e of evs) {

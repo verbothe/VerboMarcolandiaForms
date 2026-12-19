@@ -412,3 +412,7 @@ end $$;
 revoke execute on function public.avisar_agenda_nova() from public, anon, authenticated;
 drop trigger if exists avisar_agenda_nova on public.agenda_importacoes;
 create trigger avisar_agenda_nova after update of status on public.agenda_importacoes for each row execute function public.avisar_agenda_nova();
+
+-- Papel "acolhe" (equipe do Acolhe): aplicado pela migração papel_acolhe.
+-- Entra como a liderança (e_gestao, salvar_push, crescimento) e já tem o formulário "acolhe" em
+-- meus_formularios() e pode_ver(), sem precisar marcar em Acessos.
