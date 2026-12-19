@@ -56,7 +56,7 @@
     // Volta ao Início sem "piscar": usa o que já foi carregado e atualiza por trás, em silêncio.
     var eu = memo.eu, papel = memo.papel, evs = memo.evs || [], erroAg = false, primeira = !memo.pronto;
     if (primeira) {
-      main.innerHTML = '<div class="in-wrap"><header class="in-hero"><h1>' + saudacao() + '!</h1></header><section class="in-resumo"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
+      main.innerHTML = '<div class="in-wrap"><header class="in-hero"><h1>' + saudacao() + '!</h1></header><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
       var r = await buscarTudo(ctx); eu = r.eu; papel = r.papel; evs = r.evs; erroAg = r.erro;
     }
     var f = A.filtros(), vis = evs.filter(function (e) { return A.visivel(e, f); });
@@ -87,13 +87,7 @@
       var sub = [eu && eu.cargo ? eu.cargo : PAPEL[papel] || "", "Verbo da Vida Marcolândia"].filter(Boolean).join(" • ");
       h += '<header class="in-hero"><h1>' + saudacao() + (nomeCurto(eu) ? ", " + esc(nomeCurto(eu)) : "") + '!</h1><p class="in-sub">' + esc(sub) + '</p><p class="in-hoje">' + I(IC.cal) + esc(cap(A.dataLonga(hj))) + " de " + new Date().getFullYear() + "</p></header>";
 
-      // Resumo do dia
-      var col = function (ic, n, t, cor, ir) { return '<button type="button" class="in-col" data-in-ir="' + ir + '">' + I(ic, "in-ic " + (cor || "")) + "<b>" + N(n) + "</b><small>" + t + "</small></button>"; };
       h += '<div class="ag-avisos" id="in-avisos"></div>';
-      h += '<section class="in-resumo"><h3>Resumo do dia</h3><div class="in-cols">' +
-        col(IC.cal, hojeEvs.length, hojeEvs.length == 1 ? "Evento hoje" : "Eventos hoje", "", "agenda") +
-        (tem("acolhe") ? col(IC.pessoas, aguardando, "Aguardando contato", "lar", "contatos") : col(IC.estrela, cj.length, "Em conjunto", "our", "agenda")) +
-        col(IC.ok, novas, novas == 1 ? "Resposta nova" : "Respostas novas", "ver", "caixa") + "</div></section>";
 
       // Próximo compromisso
       if (proxEv) {
