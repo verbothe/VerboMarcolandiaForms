@@ -534,3 +534,42 @@
 .in-dests::before{left:2px;right:2px}
 .in-hero{margin-bottom:18px}
 .in-mana+.in-prox{margin-top:12px!important}
+
+/* Início: "Como a igreja está crescendo" */
+.cr{padding:16px 14px 14px!important}
+.cr-sub{margin:0 0 12px;font-size:12.5px;color:var(--mudo)}
+.cr-ts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cr-t{padding:11px 12px;border-radius:14px;background:rgba(234,220,200,.05);border:1px solid var(--linha);display:flex;flex-direction:column;gap:2px;animation:crSobe .5s both}
+.cr-t:nth-child(2){animation-delay:.06s}.cr-t:nth-child(3){animation-delay:.12s}.cr-t:nth-child(4){animation-delay:.18s}
+.cr-t b{font-size:24px;line-height:1.1;font-weight:700;color:var(--petala)}
+.cr-t small{font-size:11.5px;color:var(--mudo);line-height:1.25}
+.cr-t em{font-style:normal;font-size:11px;font-weight:600;margin-top:3px;color:var(--mudo)}
+.cr-t em.sobe{color:#8FD3A8}.cr-t em.desce{color:#F0A06E}
+.cr-t.dest{border-color:rgba(227,185,90,.35);background:linear-gradient(140deg,rgba(227,185,90,.16),rgba(227,185,90,.03))}.cr-t.dest b{color:#E3B95A}
+.cr-g{margin-top:16px;padding-top:14px;border-top:1px solid var(--linha)}
+.cr-gt{margin:0 0 6px;font-size:13.5px;font-weight:600;color:var(--creme)}.cr-gt small{font-weight:400;color:var(--mudo);font-size:11.5px;margin-left:4px}
+.cr-g svg{display:block;width:100%;height:auto;overflow:visible}
+.cr-x{font-size:9px;fill:rgba(234,220,200,.55)}
+.cr-l{fill:none;stroke:#7FB3B8;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:crRisca 1.1s .15s ease-out forwards}
+.cr-area{opacity:0;animation:crAp .8s .7s forwards}
+.cr-p{fill:#0F1E22;stroke:#A9D3D7;stroke-width:1.6;opacity:0;animation:crAp .3s calc(.25s + var(--i) * 70ms) forwards}
+.cr-vl,.cr-bv{font-size:10px;font-weight:700;fill:var(--petala)}.cr-vl{opacity:0;animation:crAp .4s 1.1s forwards}
+.cr-n{fill:#E3B95A;background:#E3B95A}.cr-e{fill:#C6601F;background:#C6601F}.cr-k{fill:#7FB3B8;background:#7FB3B8}
+.cr-b rect{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);animation:crCresce .55s calc(.1s + var(--i) * 55ms) cubic-bezier(.3,1.4,.5,1) forwards}
+.cr-b text{opacity:0;animation:crAp .3s calc(.55s + var(--i) * 55ms) forwards}
+.cr-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin:8px 0 0;font-size:11.5px;color:var(--mudo)}
+.cr-leg span{display:inline-flex;align-items:center;gap:5px}.cr-leg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.cr-mais{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:14px;padding:10px;border-radius:12px;border:1px solid var(--linha);background:rgba(234,220,200,.04);color:var(--creme);font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.cr-mais svg{width:15px;height:15px;transform:rotate(90deg);transition:transform .2s}.cr-mais[aria-expanded="true"] svg{transform:rotate(-90deg)}
+.cr-anos{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.cr-ano{display:grid;grid-template-columns:42px 1fr;gap:2px 10px;align-items:center}
+.cr-an{font-weight:700;color:var(--petala);font-size:14px}
+.cr-ab{position:relative;display:flex;align-items:center;height:24px;border-radius:8px;background:rgba(234,220,200,.05);overflow:hidden}
+.cr-ab i{position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:8px;background:linear-gradient(90deg,rgba(46,111,115,.9),#7FB3B8);animation:crLarg .7s both}
+.cr-ab b{position:relative;padding-left:9px;font-size:12.5px;color:#fff}.cr-ab b small{font-weight:400;opacity:.85}
+.cr-ai{grid-column:2;font-size:11.5px;color:var(--mudo)}
+.cr-av{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 11px;border-radius:12px;background:rgba(227,185,90,.08);border:1px solid rgba(227,185,90,.22);font-size:12px;line-height:1.45;color:var(--mudo)}
+.cr-av svg{flex:none;width:16px;height:16px;color:#E3B95A;margin-top:1px}
+.cr.sem-an *{animation:none!important}.cr.sem-an .cr-l{stroke-dashoffset:0}.cr.sem-an .cr-area,.cr.sem-an .cr-p,.cr.sem-an .cr-vl,.cr.sem-an .cr-b text{opacity:1}.cr.sem-an .cr-b rect{transform:none}
+@keyframes crRisca{to{stroke-dashoffset:0}}@keyframes crAp{to{opacity:1}}@keyframes crCresce{to{transform:scaleY(1)}}@keyframes crSobe{from{opacity:0;transform:translateY(8px)}}@keyframes crLarg{from{width:0}}
+@media(prefers-reduced-motion:reduce){.cr *{animation:none!important}.cr .cr-l{stroke-dashoffset:0}.cr .cr-area,.cr .cr-p,.cr .cr-vl,.cr .cr-b text{opacity:1}.cr .cr-b rect{transform:none}}
