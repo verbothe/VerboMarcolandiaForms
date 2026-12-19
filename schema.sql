@@ -349,3 +349,7 @@ select cron.schedule('aniversarios-do-dia', '0 11 * * *', 'select public.avisar_
 -- Edge Function sync-google (sync-google.ts, leitor em ics.js, teste: node ics.test.js) lê o
 -- "endereço secreto no formato iCal" do segredo GOOGLE_AGENDA_ICS; pg_cron 'agenda-google' a cada 15 min.
 -- notificar: aniversários do Google entram no aviso diário de aniversários (quem vê registro-membros).
+
+-- ============ Maná Diário (dez/2026) ============
+-- Migração "mana_diario": tabela public.mana (url, titulo, resumo), leitura pela gestão;
+-- buscar_mana() chama a Edge Function "mana" (mana.ts) de hora em hora das 5h às 12h (cron 'mana-diario').

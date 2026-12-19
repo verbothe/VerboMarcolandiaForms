@@ -6,6 +6,7 @@
   var N = function (n) { return Number(n || 0).toLocaleString("pt-BR"); };
   var I = function (d, cls) { return '<svg class="' + (cls || "") + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
   var IC = {
+    livro: '<path d="M2 4.5h6a4 4 0 0 1 4 4V21a3 3 0 0 0-3-3H2zM22 4.5h-6a4 4 0 0 0-4 4V21a3 3 0 0 1 3-3h7z"/>',
     cal: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M16 2.5v4M8 2.5v4M3 9.5h18M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/>',
     pessoas: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
     ok: '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3"/>',
@@ -41,11 +42,12 @@
 
   var memo = {};
   async function buscarTudo(ctx) {
-    var A = self.Agenda, r = { eu: memo.eu, papel: memo.papel, evs: memo.evs || [], erro: false };
+    var A = self.Agenda, r = { eu: memo.eu, papel: memo.papel, evs: memo.evs || [], mana: memo.mana, erro: false };
+    try { r.mana = (await ctx.sb.from("mana").select("url,titulo,resumo").order("created_at", { ascending: false }).limit(1).maybeSingle()).data || r.mana; } catch (e) {}
     try { r.eu = (await ctx.sb.from("members").select("nome,email,role,cargo").eq("user_id", (await ctx.sb.auth.getUser()).data.user.id).maybeSingle()).data || r.eu; } catch (e) {}
     r.papel = await A.papel(ctx.sb);
     try { r.evs = await A.dados(ctx.sb); } catch (e) { r.erro = true; }
-    memo = { eu: r.eu, papel: r.papel, evs: r.evs, pronto: true };
+    memo = { eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, pronto: true };
     return r;
   }
 
@@ -54,10 +56,10 @@
     sel = sel || hj; rolagem(main);
     var top = document.querySelector("#shell>.top"); if (top) top.style.setProperty("--in-y", "0px");
     // Volta ao Início sem "piscar": usa o que já foi carregado e atualiza por trás, em silêncio.
-    var eu = memo.eu, papel = memo.papel, evs = memo.evs || [], erroAg = false, primeira = !memo.pronto;
+    var eu = memo.eu, papel = memo.papel, evs = memo.evs || [], mana = memo.mana, erroAg = false, primeira = !memo.pronto;
     if (primeira) {
       main.innerHTML = '<div class="in-wrap"><header class="in-hero"><h1>' + saudacao() + '!</h1></header><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
-      var r = await buscarTudo(ctx); eu = r.eu; papel = r.papel; evs = r.evs; erroAg = r.erro;
+      var r = await buscarTudo(ctx); eu = r.eu; papel = r.papel; evs = r.evs; mana = r.mana; erroAg = r.erro;
     }
     var f = A.filtros(), vis = evs.filter(function (e) { return A.visivel(e, f); });
     var resp = ctx.resp ? ctx.resp() : [], forms = ctx.forms();
@@ -86,6 +88,13 @@
       // Cabeçalho em destaque
       var sub = [eu && eu.cargo ? eu.cargo : PAPEL[papel] || "", "Verbo da Vida Marcolândia"].filter(Boolean).join(" • ");
       h += '<header class="in-hero"><h1>' + saudacao() + (nomeCurto(eu) ? ", " + esc(nomeCurto(eu)) : "") + '!</h1><p class="in-sub">' + esc(sub) + '</p><p class="in-hoje">' + I(IC.cal) + esc(cap(A.dataLonga(hj))) + " de " + new Date().getFullYear() + "</p></header>";
+
+      // Maná Diário do Ministério Verbo da Vida (texto completo no site deles)
+      if (mana && /^https:\/\/verbodavida\.org\.br\//.test(mana.url)) {
+        var mt = String(mana.titulo).split(/\s+[-–]\s+/), mdia = mt.length > 1 ? cap(mt[0].toLowerCase()) : "", mnome = mt.length > 1 ? mt.slice(1).join(" – ") : mana.titulo;
+        var mver = (String(mana.resumo || "").match(/^[^)]*\)/) || [""])[0];
+        h += '<a class="in-mana" href="' + esc(mana.url) + '" target="_blank" rel="noopener"><span class="in-mana-ic">' + I(IC.livro) + '</span><span class="in-mana-tx"><small>Maná Diário' + (mdia ? " · " + esc(mdia) : "") + "</small><strong>" + esc(mnome) + "</strong>" + (mver ? "<em>" + esc(mver) + "</em>" : "") + '<span class="in-mana-ler">Ler devocional' + I(IC.dir) + "</span></span></a>";
+      }
 
       h += '<div class="ag-avisos" id="in-avisos"></div>';
 
@@ -144,8 +153,8 @@
     desenha();
     if (!primeira) buscarTudo(ctx).then(function (r) {
       if (!main.querySelector(".in-wrap")) return;
-      var mudou = JSON.stringify([r.eu, r.evs]) !== JSON.stringify([eu, evs]);
-      eu = r.eu; papel = r.papel; evs = r.evs; erroAg = r.erro; vis = evs.filter(function (e) { return A.visivel(e, A.filtros()); });
+      var mudou = JSON.stringify([r.eu, r.evs, r.mana]) !== JSON.stringify([eu, evs, mana]);
+      eu = r.eu; papel = r.papel; evs = r.evs; mana = r.mana; erroAg = r.erro; vis = evs.filter(function (e) { return A.visivel(e, A.filtros()); });
       if (mudou) { var y = main.scrollTop; desenha(); main.scrollTop = y; }
     });
 
