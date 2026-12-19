@@ -4,7 +4,7 @@
   var assinatura = [I.nome, I.unidade].filter(Boolean).join(" | ");
   var valores = { nome: I.nome || "", unidade: I.unidade || "", ministerio: I.ministerio || "", assinatura: assinatura };
 
-  if (I.ministerio) {
+  if (I.ministerio && document.title !== I.app) {
     document.title = document.title ? document.title + " – " + I.ministerio : I.ministerio;
   }
 
