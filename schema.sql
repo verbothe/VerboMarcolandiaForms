@@ -377,31 +377,8 @@ end $$;
 drop trigger if exists ao_confirmar_email on auth.users;
 create trigger ao_confirmar_email after update of email_confirmed_at on auth.users for each row execute function public.liberar_ao_confirmar();
 
--- "Como a igreja está crescendo" (Início): totais por mês dos relatórios de culto, sem nomes
-create or replace function public.crescimento() returns json
-language sql stable security definer set search_path = '' as $$
-  with eu as (select 1 from public.members where user_id = auth.uid() and role in ('admin','diretoria','lideranca')),
-  c as (
-    select to_char((data->>'data')::date, 'YYYY-MM') m,
-      coalesce(nullif(data->>'adultos','')::int,0) + coalesce(nullif(data->>'criancas','')::int,0) p,
-      coalesce(nullif(data->>'visitantes','')::int,0) v, coalesce(nullif(data->>'nascimento','')::int,0) n,
-      coalesce(nullif(data->>'espirito','')::int,0) e, coalesce(nullif(data->>'cura','')::int,0) k
-    from public.responses
-    where form_slug = 'relatorio-culto' and data->>'data' ~ '^\d{4}-\d{2}-\d{2}$'
-      and coalesce(data->>'adultos','') ~ '^\d*$' and coalesce(data->>'criancas','') ~ '^\d*$'
-      and coalesce(data->>'visitantes','') ~ '^\d*$' and coalesce(data->>'nascimento','') ~ '^\d*$'
-      and coalesce(data->>'espirito','') ~ '^\d*$' and coalesce(data->>'cura','') ~ '^\d*$'
-  ),
-  cm as (select m, count(*) c, round(avg(nullif(p,0))) p, sum(v) v, sum(n) n, sum(e) e, sum(k) k from c group by m),
-  mb as (select to_char(created_at,'YYYY-MM') m, count(*) r from public.responses where form_slug = 'registro-membros' group by 1)
-  select case when exists (select 1 from eu) then json_build_object(
-    'meses', (select coalesce(json_agg(json_build_object('m', coalesce(cm.m, mb.m), 'c', coalesce(cm.c,0), 'p', cm.p, 'v', coalesce(cm.v,0), 'n', coalesce(cm.n,0), 'e', coalesce(cm.e,0), 'k', coalesce(cm.k,0), 'r', coalesce(mb.r,0)) order by coalesce(cm.m, mb.m)), '[]')
-              from cm full join mb on mb.m = cm.m),
-    'ult_acolhe', (select max(created_at)::date from public.responses where form_slug = 'acolhe')
-  ) end
-$$;
-revoke execute on function public.crescimento() from public, anon;
-grant execute on function public.crescimento() to authenticated;
+-- "Como a igreja está crescendo" (Início): versão atual aplicada pela migração crescimento_mesmo_dia
+-- (totais por mês + comparação de 1º/jan até hoje contra o mesmo intervalo do ano anterior).
 
 -- Maná Diário: dias que cada pessoa marcou como lido (só a própria pessoa vê)
 create table if not exists public.mana_lido (
