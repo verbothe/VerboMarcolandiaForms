@@ -80,11 +80,14 @@
     };
     var periodo = function (a) { var l = []; for (var i = 1; i <= mesAt; i++) l.push(a + "-" + pad(i)); return l; };
     var at = junta(periodo(ano)), pa = junta(periodo(ano - 1));
-    if (!at.c) { ano--; mesAt = 12; at = junta(periodo(ano)); pa = junta(periodo(ano - 1)); }
+    var ate = "";
+    if (cr.atual && cr.anterior && cr.atual.c) { at = cr.atual; pa = cr.anterior; var hd = String(cr.hoje || ""); ate = " até " + (+hd.slice(8, 10)) + " de " + MES[+hd.slice(5, 7) - 1]; } // mesmo intervalo de dias nos dois anos
+    else if (!at.c) { ano--; mesAt = 12; at = junta(periodo(ano)); pa = junta(periodo(ano - 1)); }
+    else if (mesAt < 12) ate = " até " + MES[mesAt - 1];
     var var_ = function (a, b) { if (!b) return ""; var d = Math.round((a - b) / b * 100); return d ? '<em class="' + (d > 0 ? "sobe" : "desce") + '">' + (d > 0 ? "▲ " : "▼ ") + Math.abs(d) + "%</em>" : '<em>= igual</em>'; };
     var tile = function (n, t, a, b, cls) { return '<div class="cr-t ' + cls + '"><b>' + N(n) + "</b><small>" + t + "</small>" + var_(a, b) + "</div>"; };
     var h = completo ? '<section class="cr cr-full">' : '<div class="in-tit"><h3>' + I(IC.grafico, "in-raio ver") + 'Como a igreja está crescendo</h3><button type="button" class="in-link" data-cr-ver>Ver tudo' + I(IC.dir) + '</button></div><section class="card cr">';
-    h += '<p class="cr-sub">' + ano + (mesAt < 12 ? " até " + MES[mesAt - 1] : "") + " · comparado ao mesmo período de " + (ano - 1) + "</p>";
+    h += '<p class="cr-sub">' + ano + ate + " · comparado ao mesmo período de " + (ano - 1) + "</p>";
     h += '<div class="cr-ts">' + tile(at.c, "cultos", at.c, pa.c, "") + tile(at.p, "pessoas por culto, em média", at.p, pa.p, "") + tile(at.n, "novos nascimentos", at.n, pa.n, "dest") + tile(at.v, "visitantes", at.v, pa.v, "") + "</div>";
 
     if (!completo) return h + '<button type="button" class="cr-mais" data-cr-ver>' + I(IC.grafico) + "Ver gráficos completos</button></section>";
