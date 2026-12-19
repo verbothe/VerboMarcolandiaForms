@@ -1,12 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><rect width="1024" height="1024" fill="#0B1320"/><svg x="142" y="0" width="740" height="1024" viewBox="225 -60 945 600">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs><radialGradient id="fd" cx="62%" cy="30%" r="85%"><stop offset="0" stop-color="#1B4A4C"/><stop offset=".5" stop-color="#10292D"/><stop offset="1" stop-color="#0A1418"/></radialGradient>
+<radialGradient id="la" cx="10%" cy="95%" r="55%"><stop offset="0" stop-color="#C6601F" stop-opacity=".55"/><stop offset="1" stop-color="#C6601F" stop-opacity="0"/></radialGradient></defs>
+<rect width="1024" height="1024" fill="url(#fd)"/><rect width="1024" height="1024" fill="url(#la)"/>
+<svg x="122" y="250" width="780" height="300" viewBox="225 70 945 220">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0.35">
-<stop offset="0" stop-color="#C9963F"/><stop offset=".35" stop-color="#F2D28C"/><stop offset=".7" stop-color="#D9A956"/><stop offset="1" stop-color="#B9873A"/></linearGradient>
+<stop offset="0" stop-color="#E07A3F"/><stop offset=".4" stop-color="#F0CB86"/><stop offset=".75" stop-color="#E3B95A"/><stop offset="1" stop-color="#D0803E"/></linearGradient>
 <g id="asa">
 <path d="M240,207 C330,150 470,124 565,160 C620,192 668,230 697,270 C648,240 588,210 518,196 C430,180 330,184 240,207 Z"/>
 <path d="M360,90 C470,86 560,108 615,150 C645,172 665,198 682,226 C646,202 604,174 552,154 C486,130 418,122 335,118 Z"/>
 </g></defs>
-
-<g fill="url(#g)"><use href="#asa"/><use href="#asa" transform="translate(1394,0) scale(-1,1)"/></g>
-<text x="697" y="350" text-anchor="middle" font-family="Montserrat, Inter, sans-serif" font-weight="500" font-size="33" letter-spacing="20" fill="#D6AA60">MARCOLÂNDIA</text>
-
-</svg></svg>
+<g fill="url(#g)"><use href="#asa"/><use href="#asa" transform="translate(1394,0) scale(-1,1)"/></g></svg>
+<text x="512" y="655" text-anchor="middle" font-family="Montserrat, Inter, sans-serif" font-weight="600" font-size="66" letter-spacing="13" fill="#EADCC8">MARCOLÂNDIA</text>
+</svg>
