@@ -525,3 +525,12 @@
 .mana-tx p:first-child em,.mana-tx p:first-child strong{color:#E3B95A}
 .mana-tx blockquote{margin:0 0 14px;padding:10px 14px;border-left:3px solid #E3B95A;background:rgba(227,185,90,.08);border-radius:0 12px 12px 0}
 .mana-fonte{margin-top:22px;font-size:13px;color:var(--mudo)}.mana-fonte a{color:#E3B95A}
+
+/* Início: respiro e linhas finas separando os blocos */
+.in-tit,.in-dests{position:relative}
+.in-tit{margin:32px 2px 10px!important}
+.in-dests{margin-top:32px!important}
+.in-tit::before,.in-dests::before{content:"";position:absolute;left:0;right:0;top:-16px;height:1px;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(234,220,200,.26) 12%,rgba(234,220,200,.26) 88%,transparent)}
+.in-dests::before{left:2px;right:2px}
+.in-hero{margin-bottom:18px}
+.in-mana+.in-prox{margin-top:12px!important}
