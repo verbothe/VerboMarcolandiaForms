@@ -353,3 +353,26 @@ select cron.schedule('aniversarios-do-dia', '0 11 * * *', 'select public.avisar_
 -- ============ Maná Diário (dez/2026) ============
 -- Migração "mana_diario": tabela public.mana (url, titulo, resumo), leitura pela gestão;
 -- buscar_mana() chama a Edge Function "mana" (mana.ts) de hora em hora das 5h às 12h (cron 'mana-diario').
+
+-- Ao confirmar o e-mail: libera como Liderança (sem formulários) e avisa os administradores
+create or replace function public.liberar_ao_confirmar() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare v_seg text;
+begin
+  if old.email_confirmed_at is null and new.email_confirmed_at is not null then
+    update public.members set role = 'lideranca' where user_id = new.id and role = 'pendente';
+    if found then
+      begin
+        select decrypted_secret into v_seg from vault.decrypted_secrets where name = 'webhook_secret';
+        perform net.http_post(url := 'https://SEU-PROJETO.supabase.co/functions/v1/notificar',
+          body := jsonb_build_object('novo', new.id),
+          headers := jsonb_build_object('Content-Type', 'application/json', 'x-webhook-secret', v_seg),
+          timeout_milliseconds := 5000);
+      exception when others then null;
+      end;
+    end if;
+  end if;
+  return new;
+end $$;
+drop trigger if exists ao_confirmar_email on auth.users;
+create trigger ao_confirmar_email after update of email_confirmed_at on auth.users for each row execute function public.liberar_ao_confirmar();

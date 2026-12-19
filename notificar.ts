@@ -5,6 +5,7 @@
 //                          e de casamento do dia, vindos do "registro-membros";
 //  3) { agenda: "dia" }      → 7h: eventos de hoje (Marcolândia e "todas as igrejas") para a gestão;
 //     { agenda: "lembrete" } → cerca de 1 hora antes de cada evento com horário.
+//  4) { novo: user_id }  → avisa os administradores que alguém confirmou o e-mail e entrou no app.
 // As chaves (VAPID e segredo) ficam no Vault do banco e são lidas por config_push().
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -25,7 +26,7 @@ async function config() {
 // Envia uma mensagem para todos os aparelhos de quem pode ver o formulário
 async function enviar(slug, montar) {
   const { data: ms } = await sb.from("members").select("user_id, role, formularios").in("role", ["admin", "diretoria", "lideranca"]);
-  const permitidos = new Set((ms ?? []).filter((m) => m.role === "admin" || (m.formularios ?? []).includes(slug)).map((m) => m.user_id));
+  const permitidos = new Set((ms ?? []).filter((m) => m.role === "admin" || (slug && (m.formularios ?? []).includes(slug))).map((m) => m.user_id));
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina, user_id");
   let enviados = 0;
   await Promise.all((subs ?? []).filter((s) => permitidos.has(s.user_id)).map(async (s) => {
@@ -140,6 +141,13 @@ Deno.serve(async (req) => {
   const corpo = await req.json().catch(() => ({}));
   if (corpo.aniversarios) return Response.json(await aniversarios());
   if (corpo.agenda) return Response.json(await agenda(corpo.agenda));
+  if (corpo.novo) {
+    const { data: m } = await sb.from("members").select("user_id, nome, email").eq("user_id", corpo.novo).maybeSingle();
+    if (!m) return new Response("ignorado");
+    const nome = String(m.nome || "").trim() || "Alguém";
+    const enviados = await enviar(null, (s) => ({ title: "👤 Novo acesso no app", body: nome + (m.email ? " (" + m.email + ")" : "") + " confirmou o e-mail e entrou. Toque para liberar os formulários.", tag: "novo-" + m.user_id, url: s.pagina + "#acessos" }));
+    return Response.json({ enviados });
+  }
 
   const { data: r } = await sb.from("responses").select("id, form_slug, created_at").eq("id", corpo.id).maybeSingle();
   if (!r || Date.now() - new Date(r.created_at).getTime() > 5 * 60 * 1000) return new Response("ignorado");
