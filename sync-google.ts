@@ -116,6 +116,25 @@ function ler(txt, de, ate) {
   return out;
 }
 
+// Aniversários de quem preencheu o Registro de membros pelo app (os importados do Jotform já estão no Google).
+// Entram com origem "google" porque o mesmo calendário também é assinado pelo Google Agenda (função "agenda").
+async function membros(de, ate) {
+  const { data: rs } = await sb.from("responses").select("id, data").eq("form_slug", "registro-membros").order("created_at", { ascending: true });
+  const pessoas = new Map();
+  for (const r of rs ?? []) { const n = String(r.data?.nome || "").trim(); if (n && r.data?.origem !== "jotform") pessoas.set(n.toLowerCase(), r); }
+  const ok = (x) => /^\d{4}-\d{2}-\d{2}$/.test(String(x || "")), pri = (x) => String(x || "").trim().split(/\s+/)[0];
+  const out = [];
+  for (const r of pessoas.values()) {
+    const d = r.data, nome = String(d.nome).trim();
+    const add = (ini, id, titulo, tipo) => { for (const dia of ocorrencias(ini, "FREQ=YEARLY", de, ate, [])) out.push({ ext_id: "m:" + id + ":" + r.id + ":" + dia, titulo, data: dia, data_fim: null, hora: null, hora_fim: null, local: "", descricao: "Registro de membros", tipo }); };
+    if (ok(d.nascimento)) add(d.nascimento, "nasc", "🎂 Aniversário de " + nome, "aniversario");
+    if (ok(d.data_casamento) && (!d.estado_civil || /casad/i.test(d.estado_civil))) {
+      const c = String(d.conjuge_nome || "").trim();
+      add(d.data_casamento, "cas", "💍 Aniversário de casamento de " + (c ? pri(nome) + " e " + pri(c) : nome), "casamento");
+    }
+  }
+  return out;
+}
 
 Deno.serve(async (req) => {
   const { data: c } = await sb.rpc("config_push");
@@ -130,6 +149,7 @@ Deno.serve(async (req) => {
     if (!r.ok) return Response.json({ ok: false, erro: "Google respondeu " + r.status });
     todos.push(...ler(await r.text(), de, ate));
   }
+  todos.push(...await membros(de, ate));
   const linhas = todos.map((e) => ({ ...e, igreja: "marcolandia", origem: "google", conjunto: false }));
   for (let i = 0; i < linhas.length; i += 500) {
     const { error } = await sb.from("agenda_eventos").upsert(linhas.slice(i, i + 500), { onConflict: "ext_id" });
