@@ -574,3 +574,7 @@
 .cr.sem-an *{animation:none!important}.cr.sem-an .cr-l{stroke-dashoffset:0}.cr.sem-an .cr-area,.cr.sem-an .cr-p,.cr.sem-an .cr-vl,.cr.sem-an .cr-b text{opacity:1}.cr.sem-an .cr-b rect{transform:none}
 @keyframes crRisca{to{stroke-dashoffset:0}}@keyframes crAp{to{opacity:1}}@keyframes crCresce{to{transform:scaleY(1)}}@keyframes crSobe{from{opacity:0;transform:translateY(8px)}}@keyframes crLarg{from{width:0}}
 @media(prefers-reduced-motion:reduce){.cr *{animation:none!important}.cr .cr-l{stroke-dashoffset:0}.cr .cr-area,.cr .cr-p,.cr .cr-vl,.cr .cr-b text{opacity:1}.cr .cr-b rect{transform:none}}
+.cr-atalho{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 4px;padding:13px 14px;border-radius:16px;border:1px solid rgba(127,179,184,.35);background:linear-gradient(140deg,rgba(46,111,115,.45),rgba(46,111,115,.12));color:var(--creme);font:inherit;text-align:left;cursor:pointer}
+.cr-atalho-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(127,179,184,.2);color:#A9D3D7}.cr-atalho-ic svg{width:22px;height:22px}
+.cr-atalho strong{display:block;font-size:15px}.cr-atalho small{display:block;font-size:12.5px;color:var(--mudo);margin-top:2px}
+.cr-atalho>span:nth-child(2){flex:1}.cr-atalho-seta{flex:none;width:18px;height:18px;opacity:.7}

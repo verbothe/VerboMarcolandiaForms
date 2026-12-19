@@ -179,7 +179,7 @@
         (aberto ? '<section class="card in-mescard">' + A.mes(vis, dSel.getFullYear(), dSel.getMonth(), sel) + "</section>" : A.semana(vis, sel)) +
         '<div class="in-dia">' + (erroAg ? '<p class="mu">Não foi possível carregar a agenda.</p>' : doDia.length ? '<div class="ag-lista">' + doDia.map(function (e) { return A.item(e, false); }).join("") + "</div>" : '<p class="mu in-nada">' + esc(cap(A.dataLonga(sel))) + ": nada marcado." + (A.podeEditar() ? ' <button type="button" class="in-link" data-in-novo>+ Criar evento</button>' : "") + "</p>") + "</div>";
 
-      h += crescimento(memo.cr);
+      if (!forms.length) h += crescimento(memo.cr); // quem tem formulários vê no Painel de cultos
 
       // Cartões destacados (só aparecem para quem tem acesso a esses formulários)
       var cartao = function (cls, ic, t, n, legenda, ir, pct) { return '<button type="button" class="in-dest ' + cls + '" data-in-ir="' + ir + '"><span class="in-dest-cab">' + I(ic, "in-dest-ic") + "<span>" + t + "</span>" + I(IC.seta, "in-chev") + "</span><b>" + N(n) + "</b><small>" + legenda + '</small><i style="--p:' + Math.round(Math.max(6, Math.min(100, pct || 0))) + '%"></i></button>'; };
@@ -261,5 +261,8 @@
     history.pushState(Object.assign({}, history.state, { cres: 1 }), "", location.hash);
     addEventListener("popstate", fechar);
   }
-  self.Inicio = { abrir: abrir };
+  self.Inicio = { abrir: abrir, crescimento: async function (sb) {
+    if (!memo.cr) try { memo.cr = (await sb.rpc("crescimento")).data; } catch (e) {}
+    verCrescimento(memo.cr);
+  } };
 })();
