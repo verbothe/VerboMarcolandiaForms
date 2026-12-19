@@ -1,9 +1,10 @@
-// Meu perfil: foto, nome, dados de acesso (só leitura) e troca de senha. Também o avatar no topo.
+// Perfil: menu de ajustes (editar perfil, senha, notificações, formulários, acessos, sobre, sair) e o avatar no topo.
 (function () {
   "use strict";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var PAPEL = { admin: "Administrador", lideranca: "Liderança", acolhe: "Equipe do Acolhe", pendente: "Aguardando aprovação", removido: "Acesso removido" };
-  var sb = null, eu = null, meuId = null;
+  var sb = null, eu = null, meuId = null, pfVolta = null;
+  addEventListener("popstate", function () { if (pfVolta) pfVolta(); }); // botão voltar do celular fecha a tela interna do Perfil
   var urlFoto = function (p) { return (self.CFG || {}).url + "/storage/v1/object/public/avatares/" + String(p).split("/").map(encodeURIComponent).join("/"); };
   var inicial = function (m) { return esc(String((m && (m.nome || m.email)) || "?").trim().charAt(0).toUpperCase() || "?"); };
   function av(m, cls) {
@@ -32,70 +33,138 @@
     topo();
   }
 
-  // ---------- Página ----------
+  // ---------- Página: lista de opções (como um menu de ajustes) e telas internas ----------
+  var I = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+  var IC = {
+    perfil: I('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'),
+    senha: I('<rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+    sino: I('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'),
+    acessos: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.9.7 3 2.4 3 5.2"/>'),
+    form: I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+    sobre: I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
+    sair: I('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>'),
+    seta: I('<path d="m9 6 6 6-6 6"/>'),
+    volta: I('<path d="m15 6-6 6 6 6"/>')
+  };
+  var sinoOn = function () { var b = document.getElementById("sino"); return !!(b && b.classList.contains("on")); };
+  var item = function (id, ic, t, v, cls) { return '<button type="button" class="pf-it' + (cls ? " " + cls : "") + '" data-pf="' + id + '"><span class="pf-ic">' + ic + '</span><span class="pf-tx">' + t + "</span>" + (v != null ? '<span class="pf-v" data-pfv="' + id + '">' + v + "</span>" : "") + (cls == "perigo" ? "" : '<span class="pf-sta">' + IC.seta + "</span>") + "</button>"; };
+  var grupo = function (t, h) { return '<p class="pf-gt">' + t + '</p><div class="pf-grupo">' + h + "</div>"; };
+
   async function abrir(ctx) {
     sb = ctx.sb; var main = ctx.main;
-    main.innerHTML = '<div class="bar"><h1>Meu perfil</h1></div><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section>';
+    main.innerHTML = '<div class="bar"><h1>Perfil</h1></div><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section>';
     try { await carregaEu(); } catch (e) {}
     var papel = "";
     try { papel = (await sb.rpc("meu_acesso")).data || ""; } catch (e) {}
-    var m = eu || {}, fs = ctx.forms();
-    var forms = papel == "admin" ? '<span class="pf-chip">Todos os formulários</span>' : (fs.length ? fs.map(function (f) { return '<span class="pf-chip">' + esc(f.title) + "</span>"; }).join("") : '<span class="mu">Nenhum formulário liberado ainda.</span>');
-    main.innerHTML =
-      '<div class="bar"><h1>Meu perfil</h1></div>' +
-      '<section class="card pf-cab"><label class="pf-foto" title="Alterar foto">' + av(m, "grande") + '<span class="pf-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><input type="file" accept="image/*" id="pf-arq" hidden aria-label="Alterar foto"></label>' +
-      '<div class="pf-id"><strong id="pf-nm">' + esc(m.nome || "Sem nome") + "</strong><small>" + esc(m.email || "") + '</small><span class="pf-papel ' + esc(papel) + '">' + esc(PAPEL[papel] || papel) + "</span></div></section>" +
-      '<section class="card pf-sec"><h3 class="pf-h">Dados pessoais</h3>' +
-      '<div class="f"><label class="q" for="pf-nome">Nome</label><div class="pf-linha"><input id="pf-nome" maxlength="80" value="' + esc(m.nome || "") + '" autocomplete="name"><button class="btn sm" id="pf-salvar" type="button">Salvar</button></div></div>' +
-      '<div class="pf-ver"><span>E-mail</span><b>' + esc(m.email || "—") + "</b></div>" +
-      '<div class="pf-ver"><span>Função</span><b>' + esc(m.cargo || "—") + "</b></div>" +
-      '<div class="pf-ver"><span>Acesso</span><b>' + esc(PAPEL[papel] || "—") + "</b></div>" +
-      '<div class="pf-ver col"><span>Formulários</span><div class="pf-chips">' + forms + "</div></div>" +
-      '<p class="mu pf-nota">Função, acesso e formulários são definidos por um administrador.</p></section>' +
-      '<section class="card pf-sec"><h3 class="pf-h">Segurança</h3>' +
-      '<div class="f"><label class="q" for="pf-s1">Nova senha</label><input id="pf-s1" type="password" autocomplete="new-password" minlength="8"></div>' +
-      '<div class="f"><label class="q" for="pf-s2">Repita a nova senha</label><input id="pf-s2" type="password" autocomplete="new-password" minlength="8"></div>' +
-      '<button class="btn sec" id="pf-senha" type="button">Alterar senha</button></section>' +
-      '<button class="btn sec pf-sair" id="pf-sair" type="button">Sair da conta</button>' +
-      '<p class="msg" id="pf-msg" role="status"></p>';
-    var msg = main.querySelector("#pf-msg");
-    var aviso = function (t, ruim) { msg.textContent = t; msg.className = "msg" + (ruim ? "" : " ok"); msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
-    main.querySelector("#pf-salvar").onclick = async function () {
-      var n = main.querySelector("#pf-nome").value.trim();
-      if (n.length < 2) return aviso("Digite seu nome.", 1);
-      var r = await sb.rpc("atualizar_perfil", { p_nome: n, p_foto: null });
-      if (r.error) return aviso("Não foi possível salvar o nome.", 1);
-      eu = Object.assign(eu || {}, { nome: n }); main.querySelector("#pf-nm").textContent = n; topo(); aviso("Nome atualizado.");
+    var m = eu || {}, fs = ctx.forms(), pend = 0;
+    if (papel == "admin") { try { pend = (await sb.from("members").select("user_id", { count: "exact", head: true }).eq("role", "pendente")).count || 0; } catch (e) {} }
+    var sub = null;
+
+    function lista() {
+      sub = null;
+      main.innerHTML =
+        '<div class="bar"><h1>Perfil</h1></div>' +
+        '<button type="button" class="pf-topo-card" data-pf="editar">' + av(m, "grande") + '<span class="pf-id"><strong id="pf-nm">' + esc(m.nome || "Sem nome") + "</strong><small>" + esc(m.email || "") + '</small><span class="pf-papel ' + esc(papel) + '">' + esc(PAPEL[papel] || papel) + '</span></span><span class="pf-sta">' + IC.seta + "</span></button>" +
+        grupo("Conta",
+          item("editar", IC.perfil, "Editar perfil") +
+          item("senha", IC.senha, "Senha e segurança") +
+          (document.getElementById("sino") ? item("avisos", IC.sino, "Notificações", sinoOn() ? "Ativadas" : "Desligadas") : "") +
+          item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length))) +
+        (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "")) : "") +
+        grupo("App", item("sobre", IC.sobre, "Sobre o app")) +
+        '<div class="pf-grupo pf-g-sair">' + item("sair", IC.sair, "Sair da conta", null, "perigo") + "</div>";
+    }
+    function tela(id, titulo, corpo) {
+      sub = id;
+      if (!(history.state && history.state.pf)) history.pushState(Object.assign({}, history.state, { t: "perfil", pf: id }), "", "#perfil");
+      main.innerHTML = '<div class="bar pf-bar"><button type="button" class="pf-volta" data-pf="voltar" aria-label="Voltar">' + IC.volta + "</button><h1>" + titulo + "</h1></div>" + corpo + '<p class="msg" id="pf-msg" role="status"></p>';
+      window.scrollTo(0, 0);
+    }
+    var aviso = function (t, ruim) { var msg = main.querySelector("#pf-msg"); if (!msg) return; msg.textContent = t; msg.className = "msg" + (ruim ? "" : " ok"); msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+    var formsHtml = function () { return papel == "admin" ? '<span class="pf-chip">Todos os formulários</span>' : (fs.length ? fs.map(function (f) { return '<span class="pf-chip">' + esc(f.title) + "</span>"; }).join("") : '<span class="mu">Nenhum formulário liberado ainda.</span>'); };
+
+    function editar() {
+      tela("editar", "Editar perfil",
+        '<section class="card pf-cab"><label class="pf-foto" title="Alterar foto">' + av(m, "grande") + '<span class="pf-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><input type="file" id="pf-arq" accept="image/*" hidden></label>' +
+        '<div class="pf-id"><strong>' + esc(m.nome || "Sem nome") + '</strong><small>Toque na foto para trocar</small></div></section>' +
+        '<section class="card pf-sec"><div class="f"><label class="q" for="pf-nome">Nome</label><div class="pf-linha"><input id="pf-nome" maxlength="80" value="' + esc(m.nome || "") + '" autocomplete="name"><button class="btn sm" id="pf-salvar" type="button">Salvar</button></div></div>' +
+        '<div class="pf-ver"><span>E-mail</span><b>' + esc(m.email || "—") + "</b></div>" +
+        '<div class="pf-ver"><span>Função</span><b>' + esc(m.cargo || "—") + "</b></div>" +
+        '<div class="pf-ver"><span>Acesso</span><b>' + esc(PAPEL[papel] || "—") + "</b></div>" +
+        '<p class="mu pf-nota">Função e acesso são definidos por um administrador.</p></section>');
+      main.querySelector("#pf-salvar").onclick = async function () {
+        var n = main.querySelector("#pf-nome").value.trim();
+        if (n.length < 2) return aviso("Digite seu nome.", 1);
+        var r = await sb.rpc("atualizar_perfil", { p_nome: n, p_foto: null });
+        if (r.error) return aviso("Não foi possível salvar o nome.", 1);
+        eu = Object.assign(eu || {}, { nome: n }); m = eu; main.querySelector(".pf-id strong").textContent = n; topo(); aviso("Nome atualizado.");
+      };
+      main.querySelector("#pf-arq").onchange = async function (e) {
+        var file = e.target.files[0]; if (!file) return;
+        aviso("Enviando foto…");
+        try {
+          var blob = await quadrado(file, 400);
+          var p = meuId + "/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)) + ".jpg";
+          var up = await sb.storage.from("avatares").upload(p, blob, { contentType: "image/jpeg", upsert: false });
+          if (up.error) throw up.error;
+          var r = await sb.rpc("atualizar_perfil", { p_nome: null, p_foto: p });
+          if (r.error) throw r.error;
+          var antiga = eu && eu.foto;
+          eu = Object.assign(eu || {}, { foto: p }); m = eu;
+          if (antiga) sb.storage.from("avatares").remove([antiga]).catch(function () {});
+          main.querySelector(".pf-foto .pf-av").outerHTML = av(eu, "grande"); topo(); aviso("Foto atualizada.");
+        } catch (x) { aviso("Não foi possível trocar a foto. Tente outra imagem.", 1); }
+        e.target.value = "";
+      };
+    }
+    function senha() {
+      tela("senha", "Senha e segurança",
+        '<section class="card pf-sec"><p class="mu" style="margin-bottom:14px">Se você entra com o Google, pode criar uma senha aqui para entrar também com e-mail e senha.</p>' +
+        '<div class="f"><label class="q" for="pf-s1">Nova senha</label><input id="pf-s1" type="password" autocomplete="new-password" minlength="8"></div>' +
+        '<div class="f"><label class="q" for="pf-s2">Repita a nova senha</label><input id="pf-s2" type="password" autocomplete="new-password" minlength="8"></div>' +
+        '<button class="btn" id="pf-senha" type="button">Alterar senha</button></section>');
+      main.querySelector("#pf-senha").onclick = async function () {
+        var a = main.querySelector("#pf-s1").value, b = main.querySelector("#pf-s2").value;
+        if (a.length < 8) return aviso("A senha precisa ter pelo menos 8 caracteres.", 1);
+        if (a != b) return aviso("As duas senhas não são iguais.", 1);
+        var bt = main.querySelector("#pf-senha"); bt.disabled = true;
+        var r = await sb.auth.updateUser({ password: a });
+        bt.disabled = false;
+        if (r.error) return aviso(/same|igual|different/i.test(r.error.message || "") ? "A nova senha precisa ser diferente da atual." : /weak|fraca|character/i.test(r.error.message || "") ? "Escolha uma senha mais forte: letras e números." : "Não foi possível alterar a senha. Saia e entre de novo, e tente outra vez.", 1);
+        main.querySelector("#pf-s1").value = main.querySelector("#pf-s2").value = "";
+        aviso("Senha alterada.");
+      };
+    }
+    function meusForms() {
+      tela("forms", "Meus formulários", '<section class="card pf-sec"><div class="pf-chips">' + formsHtml() + '</div><p class="mu pf-nota">Os formulários são liberados por um administrador.</p></section>');
+    }
+    async function sobre() {
+      var v = "";
+      try { v = ((await caches.keys()).find(function (k) { return /^forms-v\d+/.test(k); }) || "").replace("forms-v", ""); } catch (e) {}
+      tela("sobre", "Sobre o app",
+        '<section class="card pf-sobre"><img src="icone-192.png" alt="" width="72" height="72"><strong>VerboMarcolândia</strong><small>Verbo da Vida Marcolândia</small>' + (v ? '<span class="pf-chip">Versão ' + esc(v) + "</span>" : "") +
+        '<p class="mu">Agenda, Maná Diário, avisos e formulários da igreja num só lugar. O app se atualiza sozinho.</p></section>');
+    }
+    function avisos() {
+      var b = document.getElementById("sino"); if (!b) return;
+      b.click();
+      [1200, 3500].forEach(function (t) { setTimeout(function () { var el = main.querySelector('[data-pfv="avisos"]'); if (el) el.textContent = sinoOn() ? "Ativadas" : "Desligadas"; }, t); });
+    }
+
+    main.onclick = function (e) {
+      var t = e.target.closest("[data-pf]"); if (!t || !main.contains(t)) return;
+      var k = t.dataset.pf;
+      if (k == "voltar") return history.back();
+      if (k == "editar") return editar();
+      if (k == "senha") return senha();
+      if (k == "forms") return meusForms();
+      if (k == "sobre") return sobre();
+      if (k == "avisos") return avisos();
+      if (k == "acessos") { var n = document.querySelector('nav [data-t="acessos"]'); if (n) n.click(); return; }
+      if (k == "sair") { var s = document.getElementById("sair"); if (s) s.click(); }
     };
-    main.querySelector("#pf-arq").onchange = async function (e) {
-      var file = e.target.files[0]; if (!file) return;
-      aviso("Enviando foto…");
-      try {
-        var blob = await quadrado(file, 400);
-        var p = meuId + "/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)) + ".jpg";
-        var up = await sb.storage.from("avatares").upload(p, blob, { contentType: "image/jpeg", upsert: false });
-        if (up.error) throw up.error;
-        var r = await sb.rpc("atualizar_perfil", { p_nome: null, p_foto: p });
-        if (r.error) throw r.error;
-        var antiga = eu && eu.foto;
-        eu = Object.assign(eu || {}, { foto: p });
-        if (antiga) sb.storage.from("avatares").remove([antiga]).catch(function () {});
-        main.querySelector(".pf-foto .pf-av").outerHTML = av(eu, "grande"); topo(); aviso("Foto atualizada.");
-      } catch (x) { aviso("Não foi possível trocar a foto. Tente outra imagem.", 1); }
-      e.target.value = "";
-    };
-    main.querySelector("#pf-senha").onclick = async function () {
-      var a = main.querySelector("#pf-s1").value, b = main.querySelector("#pf-s2").value;
-      if (a.length < 8) return aviso("A senha precisa ter pelo menos 8 caracteres.", 1);
-      if (a != b) return aviso("As duas senhas não são iguais.", 1);
-      var bt = main.querySelector("#pf-senha"); bt.disabled = true;
-      var r = await sb.auth.updateUser({ password: a });
-      bt.disabled = false;
-      if (r.error) return aviso(/same|igual|different/i.test(r.error.message || "") ? "A nova senha precisa ser diferente da atual." : /weak|fraca|character/i.test(r.error.message || "") ? "Escolha uma senha mais forte: letras e números." : "Não foi possível alterar a senha. Saia e entre de novo, e tente outra vez.", 1);
-      main.querySelector("#pf-s1").value = main.querySelector("#pf-s2").value = "";
-      aviso("Senha alterada.");
-    };
-    main.querySelector("#pf-sair").onclick = function () { var s = document.getElementById("sair"); if (s) s.click(); };
+    pfVolta = function () { if (main.querySelector(".pf-bar") && sub && !(history.state && history.state.pf) && (history.state || {}).t == "perfil") lista(); };
+    lista();
   }
   function quadrado(file, lado) {
     return new Promise(function (ok, falha) {
