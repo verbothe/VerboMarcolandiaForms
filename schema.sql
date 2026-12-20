@@ -423,3 +423,7 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 
 -- criar_meu_acesso(): quem tem login mas foi excluído da lista volta como primeiro acesso
 -- (Liderança se o e-mail é confirmado; avisa os administradores). Migração criar_meu_acesso.
+
+-- agenda_eventos.ministro + gatilho avisar_ministro (migração agenda_ministro): ao preencher/trocar o
+-- ministro (ou a data/hora) de um evento futuro, avisa essa pessoa se ela tem acesso ao app.
+-- avisar_mudanca_agenda(p_msg) (migração avisar_mudanca_agenda): botão do administrador no Perfil.

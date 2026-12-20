@@ -76,10 +76,11 @@
     var campo = function (id, rot, html) { return '<div class="f"><label class="q" for="' + id + '">' + rot + "</label>" + html + "</div>"; };
     var ro = ed ? "" : " disabled";
     fundo.innerHTML = '<div class="ep-folha ag-folha" role="dialog" aria-label="Evento"><div class="ep-folha-cab"><h3>' + (novo ? "Novo evento" : ed ? "Editar evento" : esc(e.titulo)) + '</h3><button type="button" class="x" aria-label="Fechar">✕</button></div>' +
-      (ed ? "" : '<p class="ag-ver"><span class="ag-ig" style="--c:' + (IGREJAS[e.igreja] || {}).c + '">' + esc((IGREJAS[e.igreja] || {}).n || e.igreja) + "</span>" + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + (e.origem == "google" ? '<span class="ag-gg">Google Agenda</span>' : "") + "</p><p><b>" + esc(dataLonga(e.data)) + (e.data_fim && e.data_fim != e.data ? " até " + esc(dataLonga(e.data_fim)) : "") + "</b>" + (e.hora ? "<br>" + hora(e.hora) + (e.hora_fim ? " às " + hora(e.hora_fim) : "") : "") + (e.local ? "<br>" + esc(e.local) : "") + "</p>" + (e.descricao ? '<p class="mu">' + esc(e.descricao).replace(/\n/g, "<br>") + "</p>" : "") + (e.origem == "google" ? '<p class="mu ag-gnota">Este evento vem do Google Agenda. Para alterar, edite por lá: o app atualiza sozinho em até 15 minutos.</p>' : "")) +
+      (ed ? "" : '<p class="ag-ver"><span class="ag-ig" style="--c:' + (IGREJAS[e.igreja] || {}).c + '">' + esc((IGREJAS[e.igreja] || {}).n || e.igreja) + "</span>" + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + (e.origem == "google" ? '<span class="ag-gg">Google Agenda</span>' : "") + "</p><p><b>" + esc(dataLonga(e.data)) + (e.data_fim && e.data_fim != e.data ? " até " + esc(dataLonga(e.data_fim)) : "") + "</b>" + (e.hora ? "<br>" + hora(e.hora) + (e.hora_fim ? " às " + hora(e.hora_fim) : "") : "") + (e.local ? "<br>" + esc(e.local) : "") + (e.ministro ? "<br>🎤 Ministro: " + esc(e.ministro) : "") + "</p>" + (e.descricao ? '<p class="mu">' + esc(e.descricao).replace(/\n/g, "<br>") + "</p>" : "") + (e.origem == "google" ? '<p class="mu ag-gnota">Este evento vem do Google Agenda. Para alterar, edite por lá: o app atualiza sozinho em até 15 minutos.</p>' : "")) +
       (ed ? '<form class="ag-form">' +
         campo("ag-ig", "Agenda de", '<select id="ag-ig">' + Object.keys(IGREJAS).map(function (k) { return '<option value="' + k + '"' + (e.igreja == k ? " selected" : "") + ">" + IGREJAS[k].n + "</option>"; }).join("") + "</select>") +
         campo("ag-t", "Nome do evento", '<input id="ag-t" maxlength="160" required value="' + esc(e.titulo || "") + '" placeholder="Ex.: Congresso de Jovens">') +
+        campo("ag-mi", "Ministro (opcional)", '<input id="ag-mi" maxlength="120" list="ag-mil" autocomplete="off" value="' + esc(e.ministro || "") + '" placeholder="Ex.: Pr Nino"><datalist id="ag-mil"></datalist><small class="mu ag-dica">Se a pessoa usa o app, ela recebe um aviso de que vai ministrar.</small>') +
         '<div class="g2">' + campo("ag-d", "Data", '<input id="ag-d" type="date" required value="' + esc(e.data || "") + '">') + campo("ag-h", "Horário (opcional)", '<input id="ag-h" type="time" value="' + esc((e.hora || "").slice(0, 5)) + '">') + "</div>" +
         '<div class="g2">' + campo("ag-df", "Termina em (opcional)", '<input id="ag-df" type="date" value="' + esc(e.data_fim || "") + '">') + campo("ag-hf", "Até (opcional)", '<input id="ag-hf" type="time" value="' + esc((e.hora_fim || "").slice(0, 5)) + '">') + "</div>" +
         campo("ag-l", "Local (opcional)", '<input id="ag-l" maxlength="160" value="' + esc(e.local || "") + '" placeholder="Ex.: Verbo da Vida Petrolina">') +
@@ -91,9 +92,14 @@
     fundo.onclick = function (ev) { if (ev.target == fundo || ev.target.closest(".x")) fecha(); };
     if (!ed) return;
     var $ = function (s) { return fundo.querySelector(s); };
+    try { // sugestões: quem tem acesso ao app
+      ctx.sb.from("members").select("nome").in("role", ["admin", "diretoria", "lideranca", "acolhe"]).then(function (r) {
+        (r.data || []).forEach(function (m) { if (m.nome) { var o = document.createElement("option"); o.value = m.nome; $("#ag-mil").appendChild(o); } });
+      }, function () {});
+    } catch (x) {}
     $(".ag-form").onsubmit = async function (ev) {
       ev.preventDefault();
-      var corpo = { igreja: $("#ag-ig").value, titulo: $("#ag-t").value.trim(), data: $("#ag-d").value, hora: $("#ag-h").value || null, data_fim: $("#ag-df").value || null, hora_fim: $("#ag-hf").value || null, local: $("#ag-l").value.trim(), descricao: $("#ag-ds").value.trim(), conjunto: $("#ag-cj").checked };
+      var corpo = { igreja: $("#ag-ig").value, titulo: $("#ag-t").value.trim(), data: $("#ag-d").value, hora: $("#ag-h").value || null, data_fim: $("#ag-df").value || null, hora_fim: $("#ag-hf").value || null, local: $("#ag-l").value.trim(), ministro: $("#ag-mi").value.trim() || null, descricao: $("#ag-ds").value.trim(), conjunto: $("#ag-cj").checked };
       if (!corpo.titulo || !corpo.data) return ($("#ag-msg").textContent = "Preencha o nome e a data.");
       if (corpo.data_fim && corpo.data_fim < corpo.data) return ($("#ag-msg").textContent = "A data final não pode ser antes do início.");
       if (corpo.data_fim == corpo.data) corpo.data_fim = null;

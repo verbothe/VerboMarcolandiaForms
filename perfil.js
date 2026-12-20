@@ -41,6 +41,7 @@
     sino: I('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'),
     acessos: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.9.7 3 2.4 3 5.2"/>'),
     form: I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
+    agenda: I('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M12 13.5v3M10.5 15h3"/>'),
     sobre: I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
     sair: I('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>'),
     seta: I('<path d="m9 6 6 6-6 6"/>'),
@@ -70,7 +71,7 @@
           item("senha", IC.senha, "Senha e segurança") +
           (document.getElementById("sino") ? item("avisos", IC.sino, "Notificações", sinoOn() ? "Ativadas" : "Desligadas") : "") +
           item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length))) +
-        (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "")) : "") +
+        (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + item("avag", IC.agenda, "Avisar mudança na agenda")) : "") +
         grupo("App", item("sobre", IC.sobre, "Sobre o app")) +
         '<div class="pf-grupo pf-g-sair">' + item("sair", IC.sair, "Sair da conta", null, "perigo") + "</div>";
     }
@@ -135,6 +136,23 @@
         aviso("Senha alterada.");
       };
     }
+    function avisarAgenda() {
+      tela("avag", "Avisar mudança na agenda",
+        '<section class="card pf-sec"><p class="mu" style="margin-bottom:14px">Manda uma notificação para todos que usam o app. Ao tocar, abre a Agenda.</p>' +
+        '<div class="f"><label class="q" for="pf-avm">Mensagem (opcional)</label><textarea id="pf-avm" rows="3" maxlength="200" placeholder="Houve mudança na agenda da igreja. Toque para conferir."></textarea></div>' +
+        '<div class="pf-prev"><b>📅 Agenda atualizada</b><span id="pf-avp">Houve mudança na agenda da igreja. Toque para conferir.</span></div>' +
+        '<button class="btn" id="pf-avok" type="button">Enviar para todos</button></section>');
+      var tx = main.querySelector("#pf-avm"), pv = main.querySelector("#pf-avp"), bt = main.querySelector("#pf-avok");
+      tx.oninput = function () { pv.textContent = tx.value.trim() || tx.placeholder; };
+      bt.onclick = async function () {
+        if (!confirm("Enviar o aviso de mudança na agenda para todos do app?")) return;
+        bt.disabled = true;
+        var r = await sb.rpc("avisar_mudanca_agenda", { p_msg: tx.value.trim() || null });
+        bt.disabled = false;
+        if (r.error) return aviso("Não foi possível enviar o aviso agora.", 1);
+        tx.value = ""; pv.textContent = tx.placeholder; aviso("Aviso enviado! Quem tem as notificações ativadas vai receber.");
+      };
+    }
     function meusForms() {
       tela("forms", "Meus formulários", '<section class="card pf-sec"><div class="pf-chips">' + formsHtml() + '</div><p class="mu pf-nota">Os formulários são liberados por um administrador.</p></section>');
     }
@@ -159,6 +177,7 @@
       if (k == "senha") return senha();
       if (k == "forms") return meusForms();
       if (k == "sobre") return sobre();
+      if (k == "avag") return avisarAgenda();
       if (k == "avisos") return avisos();
       if (k == "acessos") { var n = document.querySelector('nav [data-t="acessos"]'); if (n) n.click(); return; }
       if (k == "sair") { var s = document.getElementById("sair"); if (s) s.click(); }

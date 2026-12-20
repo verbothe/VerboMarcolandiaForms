@@ -9,7 +9,8 @@
 //  4) { novo: user_id }  → avisa os administradores que alguém confirmou o e-mail e entrou no app.
 //  5) { aviso: { title, body } } → aviso geral para toda a gestão (enviado manualmente).
 //  6) { agenda_imp: id } → agenda importada e confirmada: avisa todos e avisa quem vai ministrar
-//                          (nome depois do " - " no título, ex.: "Culto da Família - Pr Nino").
+//                          (campo "Ministro" do evento ou nome depois do " - " no título, ex.: "Culto da Família - Pr Nino").
+//  7) { ministro_ev: id } → o campo "Ministro" de um evento foi preenchido/trocado: avisa essa pessoa.
 // As chaves (VAPID e segredo) ficam no Vault do banco e são lidas por config_push().
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -179,7 +180,7 @@ async function agendaNova(id) {
   if (!imp || imp.status !== "concluido") return { ignorado: true };
   // eventos salvos na confirmação (gravados segundos antes de a importação virar "concluido")
   const desde = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-  const { data: evs } = await sb.from("agenda_eventos").select("id, titulo, data, hora, local").eq("igreja", imp.igreja).neq("origem", "google").gte("updated_at", desde).order("data");
+  const { data: evs } = await sb.from("agenda_eventos").select("id, titulo, data, hora, local, ministro").eq("igreja", imp.igreja).neq("origem", "google").gte("updated_at", desde).order("data");
   if (!evs?.length) return { eventos: 0 };
   const meses = [...new Set(evs.map((e) => e.data.slice(0, 7)))].sort().map((m) => MESN[+m.slice(5) - 1] + (m.slice(0, 4) != String(new Date().getUTCFullYear()) ? " de " + m.slice(0, 4) : ""));
   const IGN = { marcolandia: "da Marcolândia", ministerio: "do Ministério", petrolina: "de Petrolina", araripina: "de Araripina" };
@@ -193,11 +194,10 @@ async function agendaNova(id) {
   const pessoas = (ms ?? []).map((m) => ({ id: m.user_id, p: palavras(m.nome) })).filter((m) => m.p.length);
   const porPessoa = new Map();
   for (const e of evs) {
+    if (e.ministro) continue; // quem tem o campo "Ministro" já foi avisado na hora de salvar
     const partes = String(e.titulo).split(/\s+[-–]\s+/); if (partes.length < 2) continue;
-    const alvo = palavras(partes[partes.length - 1]); if (!alvo.length) continue;
-    const achados = pessoas.filter((m) => alvo.every((w) => m.p.includes(w)));
-    if (achados.length !== 1) continue; // nome ambíguo ou de fora do app: não avisa ninguém
-    const id = achados[0].id; if (!porPessoa.has(id)) porPessoa.set(id, []);
+    const id = acharMembro(pessoas, partes[partes.length - 1]); if (!id) continue;
+    if (!porPessoa.has(id)) porPessoa.set(id, []);
     porPessoa.get(id).push({ ...e, culto: partes.slice(0, -1).join(" - ") });
   }
   let ministros = 0;
@@ -211,6 +211,22 @@ async function agendaNova(id) {
   return { eventos: evs.length, geral, ministros };
 }
 const cap1 = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+// Um só membro cujo nome tem todas as palavras do nome escrito (sem Pr, Pra, Ev…); ambíguo ou de fora do app: ninguém
+function acharMembro(pessoas, nome) {
+  const alvo = palavras(nome); if (!alvo.length) return null;
+  const achados = pessoas.filter((m) => alvo.every((w) => m.p.includes(w)));
+  return achados.length === 1 ? achados[0].id : null;
+}
+async function ministroEv(id) {
+  const { data: e } = await sb.from("agenda_eventos").select("id, titulo, data, hora, local, ministro").eq("id", id).maybeSingle();
+  if (!e || !e.ministro) return { ignorado: true };
+  const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
+  const uid = acharMembro((ms ?? []).map((m) => ({ id: m.user_id, p: palavras(m.nome) })).filter((m) => m.p.length), e.ministro);
+  if (!uid) return { achou: false };
+  const culto = String(e.titulo).split(/\s+[-–]\s+/)[0];
+  const enviados = await enviarPara(uid, (s) => ({ title: "🎤 Você vai ministrar: " + culto, body: cap1(quando(e)) + (e.local ? " · " + e.local : "") + ". Deus abençoe a sua palavra!", tag: "ministrar-ev-" + e.id, url: s.pagina + "#agenda" }));
+  return { achou: true, enviados };
+}
 
 Deno.serve(async (req) => {
   const c = await config();
@@ -219,7 +235,8 @@ Deno.serve(async (req) => {
   if (corpo.aniversarios) return Response.json(await aniversarios());
   if (corpo.agenda) return Response.json(await agenda(corpo.agenda));
   if (corpo.agenda_imp) return Response.json(await agendaNova(corpo.agenda_imp));
-  if (corpo.aviso?.title) return Response.json({ enviados: await enviarGestao((s) => ({ title: String(corpo.aviso.title).slice(0, 80), body: String(corpo.aviso.body || "").slice(0, 240), tag: "aviso-" + Date.now(), url: s.pagina + "#inicio" })) });
+  if (corpo.ministro_ev) return Response.json(await ministroEv(corpo.ministro_ev));
+  if (corpo.aviso?.title) return Response.json({ enviados: await enviarGestao((s) => ({ title: String(corpo.aviso.title).slice(0, 80), body: String(corpo.aviso.body || "").slice(0, 240), tag: "aviso-" + Date.now(), url: s.pagina + (corpo.aviso.ir === "agenda" ? "#agenda" : "#inicio") })) });
   if (corpo.novo) {
     const { data: m } = await sb.from("members").select("user_id, nome, email").eq("user_id", corpo.novo).maybeSingle();
     if (!m) return new Response("ignorado");

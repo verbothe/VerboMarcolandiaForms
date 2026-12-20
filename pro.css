@@ -611,3 +611,5 @@
 .pf-bar{display:flex;align-items:center;justify-content:flex-start!important;gap:12px}.pf-volta{flex:none;width:40px;height:40px;padding:9px;border-radius:50%;border:1px solid var(--linha);background:rgba(234,220,200,.05);color:var(--creme);cursor:pointer}
 .pf-sobre{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.pf-sobre img{border-radius:18px;margin-bottom:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}.pf-sobre strong{font:600 1.3rem Fraunces,Georgia,serif}.pf-sobre .mu{margin-top:10px}
 
+.pf-prev{display:flex;flex-direction:column;gap:3px;margin:4px 0 16px;padding:12px 14px;border-radius:16px;background:rgba(234,220,200,.07);border:1px solid var(--linha);font-size:14px}.pf-prev span{color:var(--mudo)}
+.ag-dica{display:block;margin-top:6px;font-size:12.5px}
