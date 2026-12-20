@@ -1,5 +1,5 @@
 // @ts-nocheck
-// Edge Function "mana": de hora em hora pela manhã (pg_cron buscar_mana) lê o Maná Diário do
+// Edge Function "mana": a cada 30 minutos (pg_cron buscar_mana) lê o Maná Diário do
 // Ministério Verbo da Vida pela API do site (WordPress); quando sai um devocional novo, guarda
 // título, resumo e texto (HTML limpo) em public.mana e avisa por notificação todos os aparelhos do app.
 // { silencioso: true } guarda sem notificar (para testes).
@@ -39,14 +39,18 @@ Deno.serve(async (req) => {
   if (!p || !/^https:\/\/verbodavida\.org\.br\//.test(p.link || "")) return Response.json({ ok: false, erro: "nenhum devocional encontrado" });
   const url = p.link.replace(/\/$/, ""), titulo = texto(p.title && p.title.rendered).slice(0, 160);
   const row = { url, titulo, resumo: texto(p.excerpt && p.excerpt.rendered).slice(0, 240), texto: limpa(p.content && p.content.rendered).slice(0, 20000) };
-  const { data: ja } = await sb.from("mana").select("url, texto").eq("url", url).maybeSingle();
-  if (ja) {
-    if (!ja.texto) await sb.from("mana").update({ texto: row.texto, resumo: row.resumo }).eq("url", url);
-    return Response.json({ ok: true, novo: false, url });
+  const { data: ja } = await sb.from("mana").select("url, texto, notificado_em").eq("url", url).maybeSingle();
+  if (ja) { if (!ja.texto) await sb.from("mana").update({ texto: row.texto, resumo: row.resumo }).eq("url", url); }
+  else {
+    const { error } = await sb.from("mana").insert(corpo.silencioso ? { ...row, notificado_em: new Date().toISOString() } : row);
+    if (error) return Response.json({ ok: false, erro: error.message });
   }
-  const { error } = await sb.from("mana").insert(row);
-  if (error) return Response.json({ ok: false, erro: error.message });
-  if (corpo.silencioso) return Response.json({ ok: true, novo: true, titulo, notificados: 0 });
+  // O devocional entra no app na hora; a notificação só sai entre 6h e 21h (Fortaleza).
+  // Se chegou de madrugada, avisa na primeira busca a partir das 6h.
+  const hora = new Date(Date.now() - 3 * 3600 * 1000).getUTCHours();
+  if (corpo.silencioso || (ja && ja.notificado_em) || hora < 6 || hora >= 21) return Response.json({ ok: true, novo: !ja, titulo, notificados: 0 });
+  const { data: marcou } = await sb.from("mana").update({ notificado_em: new Date().toISOString() }).eq("url", url).is("notificado_em", null).select("url");
+  if (!marcou || !marcou.length) return Response.json({ ok: true, novo: !ja, titulo, notificados: 0 }); // outra busca já avisou
 
   const { data: ms } = await sb.from("members").select("user_id");
   const ok = new Set((ms ?? []).map((m) => m.user_id));
@@ -59,5 +63,5 @@ Deno.serve(async (req) => {
       enviados++;
     } catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await sb.from("push_subs").delete().eq("endpoint", s.endpoint); }
   }));
-  return Response.json({ ok: true, novo: true, titulo, notificados: enviados });
+  return Response.json({ ok: true, novo: !ja, titulo, notificados: enviados });
 });

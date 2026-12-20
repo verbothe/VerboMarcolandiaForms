@@ -352,7 +352,8 @@ select cron.schedule('aniversarios-do-dia', '0 11 * * *', 'select public.avisar_
 
 -- ============ Maná Diário (dez/2026) ============
 -- Migração "mana_diario": tabela public.mana (url, titulo, resumo), leitura pela gestão;
--- buscar_mana() chama a Edge Function "mana" (mana.ts) de hora em hora das 5h às 12h (cron 'mana-diario').
+-- buscar_mana() chama a Edge Function "mana" (mana.ts) a cada 30 minutos (cron 'mana-diario', '5,35 * * * *').
+-- Coluna notificado_em: o devocional entra no app na hora, a notificação só sai entre 6h e 21h.
 
 -- Ao confirmar o e-mail: libera como Liderança (sem formulários) e avisa os administradores
 create or replace function public.liberar_ao_confirmar() returns trigger
