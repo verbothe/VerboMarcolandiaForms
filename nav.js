@@ -49,6 +49,28 @@
     main.addEventListener("scroll", rola, { passive: true });
     new MutationObserver(function () { requestAnimationFrame(rola); }).observe(main, { childList: true });
   }
-  function tudo() { iniciar(); topo(); }
+  // Só no Início e na Caixa de entrada (celular): a barra desce ao rolar a página e volta assim que rola de volta
+  function esconderAoRolar() {
+    var top = document.querySelector("#shell>.top"), main = document.getElementById("main");
+    if (!top || !main) return;
+    var tela = function () { return main.querySelector(":scope>.in-wrap") ? "inicio" : top.querySelector('nav button.on[data-t="caixa"]') ? "caixa" : ""; };
+    var ultimo = 0, era = tela(), trocou = 0;
+    var ocultar = function (sim) { top.classList.toggle("nav-oculta", sim); };
+    main.addEventListener("scroll", function () {
+      // Limita ao conteúdo: o "elástico" do iPhone no topo e no fim não conta como rolagem
+      var y = Math.max(0, Math.min(main.scrollTop, main.scrollHeight - main.clientHeight));
+      if (y > 8 && Math.abs(y - ultimo) < 5) return;
+      // Ao trocar de tela a posição é restaurada pelo app, não pelo dedo: não esconde
+      ocultar(y > 8 && y > ultimo && tela() && Date.now() - trocou > 400);
+      ultimo = y;
+    }, { passive: true });
+    new MutationObserver(function () {
+      var agora = tela();
+      if (agora === era) return;
+      era = agora; trocou = Date.now(); ultimo = main.scrollTop; ocultar(false);
+    }).observe(main, { childList: true });
+    top.querySelector("nav").addEventListener("focusin", function () { ocultar(false); });
+  }
+  function tudo() { iniciar(); topo(); esconderAoRolar(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tudo); else tudo();
 })();

@@ -399,6 +399,8 @@
 /* Menu inferior mais compacto (celular) */
 @media(max-width:760px){
 #shell>.top>nav{left:16px!important;right:16px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 8px)!important;padding:4px!important;border-radius:24px!important}
+#shell>.top>nav{transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+#shell>.top.nav-oculta>nav{transform:translateY(calc(100% + env(safe-area-inset-bottom,0px) + 28px));opacity:0;transition:transform .55s cubic-bezier(.4,0,.2,1),opacity .5s ease}
 #shell>.top>nav button{font-size:10.5px!important;gap:2px!important;padding:5px 2px!important;border-radius:19px!important}
 #shell>.top>nav svg{width:20px!important;height:20px!important}
 .main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 92px)!important}
