@@ -40,7 +40,10 @@
 @keyframes lgAsa{from{transform:rotate(28deg) scale(.4);opacity:0}}@keyframes lgAsaD{from{transform:rotate(-28deg) scale(.4);opacity:0}}
 .lg-nome{font:600 13px/1.5 Montserrat,Inter,system-ui,sans-serif;letter-spacing:.32em;padding-left:.32em;color:#EADCC8;clip-path:inset(-4px 50% -4px 50%);animation:lgNome .6s .55s cubic-bezier(.6,0,.2,1) forwards}
 @keyframes lgNome{to{clip-path:inset(-4px 0 -4px 0)}}
-.lg-folha{position:relative;z-index:3;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:calc(env(safe-area-inset-top,0px) + 150px)}
+.lg-folha{position:relative;z-index:3;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:max(calc(env(safe-area-inset-top,0px) + 150px),calc(var(--ceu) * .78))}
+/* telas mais baixas (comum no Android): ondas menores e o formulário sempre começa abaixo delas; se faltar espaço, a tela rola */
+.lg-tela{--ceu:min(50vh,460px)}.lg-ceu{height:var(--ceu)}
+@media(max-height:780px){.lg-tela{--ceu:max(210px,40vh)}}
 .lg-folha form{width:min(460px,100%);margin:0 auto;padding:0 24px calc(env(safe-area-inset-bottom,0px) + 26px);transition:transform .8s cubic-bezier(.6,0,.2,1) .15s,opacity .5s .15s}
 .intro .lg-folha form{transform:translateY(60px);opacity:0}
 .lg-cab{margin-bottom:18px}.lg-cab h1{margin:0 0 6px;font:700 clamp(2rem,8.5vw,2.6rem)/1.05 Fraunces,Georgia,serif;color:var(--petala);text-shadow:0 2px 18px rgba(0,0,0,.35)}
