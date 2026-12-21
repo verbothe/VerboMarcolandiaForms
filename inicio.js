@@ -145,7 +145,8 @@
     try { r.evs = await A.dados(ctx.sb); } catch (e) { r.erro = true; }
     try { r.cr = (await ctx.sb.rpc("crescimento")).data || memo.cr; } catch (e) { r.cr = memo.cr; }
     try { var lid = (await ctx.sb.from("mana_lido").select("dia").gte("dia", A.ymd(new Date(Date.now() - 60 * 864e5)))).data; r.lidos = lid ? lid.map(function (x) { return x.dia; }) : memo.lidos; } catch (e) { r.lidos = memo.lidos; }
-    memo = { eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, cr: r.cr, lidos: r.lidos || [], pronto: true };
+    try { r.ped = ((await ctx.sb.rpc("meus_pedidos")).data || []).filter(function (p) { return p.status == "novo"; }).length; } catch (e) { r.ped = memo.ped || 0; }
+    memo = { eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, cr: r.cr, lidos: r.lidos || [], ped: r.ped || 0, pronto: true };
     return r;
   }
 
@@ -186,6 +187,9 @@
       // Cabeçalho em destaque
       var sub = [eu && eu.cargo ? eu.cargo : PAPEL[papel] || "", "Verbo da Vida Marcolândia"].filter(Boolean).join(" • ");
       h += '<header class="in-hero"><h1>' + saudacao() + (nomeCurto(eu) ? ", " + esc(nomeCurto(eu)) : "") + '!</h1><p class="in-sub">' + esc(sub) + '</p><p class="in-hoje">' + I(IC.cal) + esc(cap(A.dataLonga(hj))) + " de " + new Date().getFullYear() + "</p></header>";
+
+      // Pedidos encaminhados para mim ainda não marcados
+      if (memo.ped) h += '<button type="button" class="in-ped" data-in-ir="pedidos"><span>🙏</span><span><strong>' + (memo.ped == 1 ? "1 pedido novo para você" : memo.ped + " pedidos novos para você") + '</strong><small>Toque para ver e marcar quando orar ou atender</small></span>' + I(IC.seta, "in-chev") + "</button>";
 
       // Maná Diário do Ministério Verbo da Vida (texto completo no site deles)
       if (mana && /^https:\/\/verbodavida\.org\.br\//.test(mana.url)) {

@@ -11,6 +11,7 @@
 //  6) { agenda_imp: id } → agenda importada e confirmada: avisa todos e avisa quem vai ministrar
 //                          (campo "Ministro" do evento ou nome depois do " - " no título, ex.: "Culto da Família - Pr Nino").
 //  7) { ministro_ev: id } → o campo "Ministro" de um evento foi preenchido/trocado: avisa essa pessoa.
+//  8) { enc: id }        → pedido do Acolhe encaminhado (oração, gabinete/visita ou manual): avisa o destinatário.
 // As chaves (VAPID e segredo) ficam no Vault do banco e são lidas por config_push().
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -217,6 +218,17 @@ function acharMembro(pessoas, nome) {
   const achados = pessoas.filter((m) => alvo.every((w) => m.p.includes(w)));
   return achados.length === 1 ? achados[0].id : null;
 }
+async function encaminhado(id) {
+  const { data: e } = await sb.from("encaminhamentos").select("id, para, de, tipo, recado, response_id").eq("id", id).maybeSingle();
+  if (!e) return { ignorado: true };
+  const { data: r } = await sb.from("responses").select("data").eq("id", e.response_id).maybeSingle();
+  const nome = primeiro(r?.data?.nome) || "Alguém";
+  let de = "";
+  if (e.de) { const { data: m } = await sb.from("members").select("nome").eq("user_id", e.de).maybeSingle(); de = primeiro(m?.nome); }
+  const T = { oracao: ["🙏 Pedido de oração", nome + " pediu oração."], gabinete: ["⛪ Pedido de atendimento", nome + " quer ser visitado(a) ou conversar com o pastor."], manual: ["📨 Encaminhado para você", (de ? de + " encaminhou o pedido de " : "Pedido de ") + nome + "."] }[e.tipo];
+  const enviados = await enviarPara(e.para, (s) => ({ title: T[0], body: T[1] + (e.recado ? " “" + e.recado + "”" : "") + " Toque para ver.", tag: "enc-" + e.id, url: s.pagina + "#pedidos" }));
+  return { enviados };
+}
 async function ministroEv(id) {
   const { data: e } = await sb.from("agenda_eventos").select("id, titulo, data, hora, local, ministro").eq("id", id).maybeSingle();
   if (!e || !e.ministro) return { ignorado: true };
@@ -236,6 +248,7 @@ Deno.serve(async (req) => {
   if (corpo.agenda) return Response.json(await agenda(corpo.agenda));
   if (corpo.agenda_imp) return Response.json(await agendaNova(corpo.agenda_imp));
   if (corpo.ministro_ev) return Response.json(await ministroEv(corpo.ministro_ev));
+  if (corpo.enc) return Response.json(await encaminhado(corpo.enc));
   if (corpo.aviso?.title) return Response.json({ enviados: await enviarGestao((s) => ({ title: String(corpo.aviso.title).slice(0, 80), body: String(corpo.aviso.body || "").slice(0, 240), tag: "aviso-" + Date.now(), url: s.pagina + (corpo.aviso.ir === "agenda" ? "#agenda" : "#inicio") })) });
   if (corpo.novo) {
     const { data: m } = await sb.from("members").select("user_id, nome, email").eq("user_id", corpo.novo).maybeSingle();

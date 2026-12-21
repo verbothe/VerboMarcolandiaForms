@@ -59,7 +59,9 @@
     try { papel = (await sb.rpc("meu_acesso")).data || ""; } catch (e) {}
     var m = eu || {}, fs = ctx.forms(), pend = 0;
     if (papel == "admin") { try { pend = (await sb.from("members").select("user_id", { count: "exact", head: true }).eq("role", "pendente")).count || 0; } catch (e) {} }
-    var sub = null;
+    var sub = null, ped = null;
+    try { ped = (await sb.rpc("meus_pedidos")).data || []; } catch (e) {}
+    var pedNovos = (ped || []).filter(function (p) { return p.status == "novo"; }).length;
 
     function lista() {
       sub = null;
@@ -70,7 +72,8 @@
           item("editar", IC.perfil, "Editar perfil") +
           item("senha", IC.senha, "Senha e segurança") +
           (document.getElementById("sino") ? item("avisos", IC.sino, "Notificações", sinoOn() ? "Ativadas" : "Desligadas") : "") +
-          item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length))) +
+          item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length)) +
+          (ped && ped.length ? item("pedidos", IC.sino, "Pedidos para mim", pedNovos ? '<b class="pf-bolha">' + pedNovos + "</b>" : String(ped.length)) : "")) +
         (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + item("avag", IC.sino, "Enviar notificação")) : "") +
         grupo("App", item("sobre", IC.sobre, "Sobre o app")) +
         '<div class="pf-grupo pf-g-sair">' + item("sair", IC.sair, "Sair da conta", null, "perigo") + "</div>";
@@ -192,6 +195,7 @@
       if (k == "sobre") return sobre();
       if (k == "avag") return avisarAgenda();
       if (k == "avisos") return avisos();
+      if (k == "pedidos") { var np = document.querySelector('nav [data-t="pedidos"]'); if (np) np.click(); return; }
       if (k == "acessos") { var n = document.querySelector('nav [data-t="acessos"]'); if (n) n.click(); return; }
       if (k == "sair") { var s = document.getElementById("sair"); if (s) s.click(); }
     };

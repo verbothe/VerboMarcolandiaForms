@@ -428,3 +428,9 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 -- ministro (ou a data/hora) de um evento futuro, avisa essa pessoa se ela tem acesso ao app.
 -- enviar_aviso(titulo, msg, ir) e editar_resposta(id, data) (migração editar_resposta_e_aviso_geral):
 -- notificação geral do administrador (Perfil → Gestão) e correção de respostas já enviadas (só admin).
+
+-- Encaminhamentos do Acolhe (migração encaminhamentos): members.recebe_oracao/recebe_gabinete,
+-- tabela encaminhamentos, funções pessoas_app, definir_recebe, encaminhar, encaminhamentos_da_ficha,
+-- meus_pedidos, marcar_pedido; gatilhos encaminhar_auto (ficha nova com pedido de oração/visita/gabinete)
+-- e avisar_encaminhamento (notifica o destinatário pela Edge Function notificar, { enc: id }).
+-- Formulário Acolhe: opção "Conversar com o pastor (gabinete)" em "Como você gostaria de ser procurado?".
