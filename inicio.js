@@ -138,18 +138,26 @@
     return h + "</section>";
   }
   async function buscarTudo(ctx) {
-    var A = self.Agenda, r = { eu: memo.eu, papel: memo.papel, evs: memo.evs || [], mana: memo.mana, erro: false };
-    try { r.mana = (await ctx.sb.from("mana").select("url,titulo,resumo,texto").order("created_at", { ascending: false }).limit(1).maybeSingle()).data || r.mana; } catch (e) {}
-    try { r.eu = (await ctx.sb.from("members").select("nome,email,role,cargo,recebe_oracao,recebe_gabinete").eq("user_id", (await ctx.sb.auth.getUser()).data.user.id).maybeSingle()).data || r.eu; } catch (e) {}
-    r.papel = await A.papel(ctx.sb);
-    try { r.evs = await A.dados(ctx.sb); } catch (e) { r.erro = true; }
-    try { r.cr = (await ctx.sb.rpc("crescimento")).data || memo.cr; } catch (e) { r.cr = memo.cr; }
-    try { var lid = (await ctx.sb.from("mana_lido").select("dia").gte("dia", A.ymd(new Date(Date.now() - 60 * 864e5)))).data; r.lidos = lid ? lid.map(function (x) { return x.dia; }) : memo.lidos; } catch (e) { r.lidos = memo.lidos; }
-    try { var pd = (await ctx.sb.rpc("meus_pedidos")).data || []; r.ped = pd.filter(function (p) { return p.status == "novo"; }).length; r.pedt = pd.length; } catch (e) { r.ped = memo.ped || 0; r.pedt = memo.pedt || 0; }
+    var A = self.Agenda, r = { eu: memo.eu, papel: memo.papel, evs: memo.evs || [], mana: memo.mana, erro: false }, sb = ctx.sb;
+    var q = function (p, f) { return Promise.resolve().then(p).then(f, function () {}); };
+    // tudo ao mesmo tempo: a abertura espera só a busca mais lenta, não a soma de todas
+    await Promise.all([
+      q(function () { return sb.from("mana").select("url,titulo,resumo,texto").order("created_at", { ascending: false }).limit(1).maybeSingle(); }, function (x) { r.mana = x.data || r.mana; }),
+      q(function () { return sb.auth.getUser().then(function (u) { return sb.from("members").select("nome,email,role,cargo,recebe_oracao,recebe_gabinete").eq("user_id", u.data.user.id).maybeSingle(); }); }, function (x) { r.eu = x.data || r.eu; }),
+      q(function () { return A.papel(sb); }, function (x) { r.papel = x; }),
+      Promise.resolve().then(function () { return A.dados(sb); }).then(function (x) { r.evs = x; }, function () { r.erro = true; }),
+      q(function () { return sb.rpc("crescimento"); }, function (x) { r.cr = x.data || memo.cr; }),
+      q(function () { return sb.from("mana_lido").select("dia").gte("dia", A.ymd(new Date(Date.now() - 60 * 864e5))); }, function (x) { r.lidos = x.data ? x.data.map(function (y) { return y.dia; }) : memo.lidos; }),
+      q(function () { return sb.rpc("meus_pedidos"); }, function (x) { var pd = x.data || []; r.ped = pd.filter(function (p) { return p.status == "novo"; }).length; r.pedt = pd.length; })
+    ]);
+    if (r.cr === undefined) r.cr = memo.cr; if (r.lidos === undefined) r.lidos = memo.lidos; if (r.ped === undefined) { r.ped = memo.ped || 0; r.pedt = memo.pedt || 0; }
     memo = { eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, cr: r.cr, lidos: r.lidos || [], ped: r.ped || 0, pedt: r.pedt || 0, pronto: true };
     return r;
   }
 
+  // Começa a buscar o Início enquanto o app ainda carrega os formulários
+  var adiantado = null;
+  function adiantar(sb) { if (!memo.pronto && !adiantado) adiantado = buscarTudo({ sb: sb }).catch(function () { adiantado = null; return buscarTudo({ sb: sb }); }); }
   // Esqueleto do Início: mesmo desenho da tela pronta, para o conteúdo "assentar" no lugar sem pulo
   function esqueleto() {
     var l = function (w, h, m) { return '<span class="sk" style="width:' + w + ';height:' + h + 'px;margin-bottom:' + (m == null ? 10 : m) + 'px"></span>'; };
@@ -158,13 +166,15 @@
       '<div class="esq-duo"><section class="card">' + l("50%", 11) + l("30%", 22) + l("80%", 11, 0) + '</section><section class="card">' + l("50%", 11) + l("30%", 22) + l("80%", 11, 0) + '</section></div>' +
       l("38%", 16, 12) + '<section class="card">' + l("64%", 13) + l("46%", 11, 14) + '<div class="esq-grid">' + "<i></i>".repeat(6) + "</div></section></div>";
   }
-  // Conteúdo chegando: esmaece o esqueleto e os blocos sobem de leve, um após o outro
-  function chegar(main) {
-    if (!main.animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-    var w = main.querySelector(".in-wrap"); if (!w) return;
-    Array.prototype.forEach.call(w.children, function (el, i) {
-      el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: Math.min(i, 6) * 55, easing: "cubic-bezier(.22,.8,.24,1)", fill: "backwards" });
-    });
+  // Conteúdo chegando: o esqueleto se desfaz por cima enquanto o conteúdo aparece no mesmo lugar (sem pulo)
+  function chegar(main, esq, pos) {
+    if (!esq || !main.animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    if (getComputedStyle(main).position == "static") main.style.position = "relative";
+    esq.style.cssText = "position:absolute;left:" + pos.l + "px;top:" + pos.t + "px;width:" + pos.w + "px;margin:0;pointer-events:none;z-index:2";
+    main.appendChild(esq);
+    var w = main.querySelector(".in-wrap:not(.in-esq)");
+    if (w) w.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
+    esq.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: "ease-out" }).finished.then(function () { esq.remove(); }, function () { esq.remove(); });
   }
 
   async function abrir(ctx) {
@@ -175,7 +185,7 @@
     var eu = memo.eu, papel = memo.papel, evs = memo.evs || [], mana = memo.mana, cr0 = memo.cr, erroAg = false, primeira = !memo.pronto;
     if (primeira) {
       if (!main.querySelector(".in-esq")) main.innerHTML = esqueleto();
-      var r = await buscarTudo(ctx); eu = r.eu; papel = r.papel; evs = r.evs; mana = r.mana; erroAg = r.erro;
+      var r = await (adiantado || buscarTudo(ctx)); adiantado = null; eu = r.eu; papel = r.papel; evs = r.evs; mana = r.mana; erroAg = r.erro;
     }
     var f = A.filtros(), vis = evs.filter(function (e) { return A.visivel(e, f); });
     var resp = ctx.resp ? ctx.resp() : [], forms = ctx.forms();
@@ -272,8 +282,10 @@
       if (self.Culto) Culto.estado().then(function (e) { var hero = main.querySelector(".in-hero"); if (hero && e && !hero.querySelector(".cv-faixa")) hero.insertAdjacentHTML("beforeend", Culto.faixa(e)); });
       var av = main.querySelector("#in-avisos"); if (av && A.podeEditar()) A.ligarAvisos(ctx, av, function () { abrir(ctx); });
     };
+    var esq = primeira && main.querySelector(".in-esq"), pos = null;
+    if (esq) { var mr = main.getBoundingClientRect(), er = esq.getBoundingClientRect(); pos = { l: er.left - mr.left + main.scrollLeft, t: er.top - mr.top + main.scrollTop, w: er.width }; }
     desenha();
-    if (primeira) chegar(main);
+    if (esq) chegar(main, esq, pos);
     if (!primeira) buscarTudo(ctx).then(function (r) {
       if (!main.querySelector(".in-wrap")) return;
       var mudou = JSON.stringify([r.eu, r.evs, r.mana, r.cr]) !== JSON.stringify([eu, evs, mana, cr0]);
@@ -330,7 +342,7 @@
     history.pushState(Object.assign({}, history.state, { cres: 1 }), "", location.hash);
     addEventListener("popstate", fechar);
   }
-  self.Inicio = { abrir: abrir, esqueleto: esqueleto, crescimento: async function (sb) {
+  self.Inicio = { abrir: abrir, esqueleto: esqueleto, adiantar: adiantar, crescimento: async function (sb) {
     if (!memo.cr) try { memo.cr = (await sb.rpc("crescimento")).data; } catch (e) {}
     verCrescimento(memo.cr);
   } };
