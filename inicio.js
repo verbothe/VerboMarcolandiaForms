@@ -150,6 +150,23 @@
     return r;
   }
 
+  // Esqueleto do Início: mesmo desenho da tela pronta, para o conteúdo "assentar" no lugar sem pulo
+  function esqueleto() {
+    var l = function (w, h, m) { return '<span class="sk" style="width:' + w + ';height:' + h + 'px;margin-bottom:' + (m == null ? 10 : m) + 'px"></span>'; };
+    return '<div class="in-wrap in-esq" aria-hidden="true"><header class="in-hero">' + l("62%", 30, 12) + l("78%", 13) + l("54%", 13, 0) + '</header>' +
+      '<section class="card">' + l("34%", 11) + l("70%", 16) + l("30%", 12, 16) + '<div class="esq-dots">' + "<i></i>".repeat(7) + '</div></section>' +
+      '<div class="esq-duo"><section class="card">' + l("50%", 11) + l("30%", 22) + l("80%", 11, 0) + '</section><section class="card">' + l("50%", 11) + l("30%", 22) + l("80%", 11, 0) + '</section></div>' +
+      l("38%", 16, 12) + '<section class="card">' + l("64%", 13) + l("46%", 11, 14) + '<div class="esq-grid">' + "<i></i>".repeat(6) + "</div></section></div>";
+  }
+  // Conteúdo chegando: esmaece o esqueleto e os blocos sobem de leve, um após o outro
+  function chegar(main) {
+    if (!main.animate || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    var w = main.querySelector(".in-wrap"); if (!w) return;
+    Array.prototype.forEach.call(w.children, function (el, i) {
+      el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: Math.min(i, 6) * 55, easing: "cubic-bezier(.22,.8,.24,1)", fill: "backwards" });
+    });
+  }
+
   async function abrir(ctx) {
     var A = self.Agenda, main = ctx.main, hj = A.hoje();
     sel = sel || hj; rolagem(main);
@@ -157,7 +174,7 @@
     // Volta ao Início sem "piscar": usa o que já foi carregado e atualiza por trás, em silêncio.
     var eu = memo.eu, papel = memo.papel, evs = memo.evs || [], mana = memo.mana, cr0 = memo.cr, erroAg = false, primeira = !memo.pronto;
     if (primeira) {
-      main.innerHTML = '<div class="in-wrap"><header class="in-hero"><h1>' + saudacao() + '!</h1></header><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
+      if (!main.querySelector(".in-esq")) main.innerHTML = esqueleto();
       var r = await buscarTudo(ctx); eu = r.eu; papel = r.papel; evs = r.evs; mana = r.mana; erroAg = r.erro;
     }
     var f = A.filtros(), vis = evs.filter(function (e) { return A.visivel(e, f); });
@@ -256,6 +273,7 @@
       var av = main.querySelector("#in-avisos"); if (av && A.podeEditar()) A.ligarAvisos(ctx, av, function () { abrir(ctx); });
     };
     desenha();
+    if (primeira) chegar(main);
     if (!primeira) buscarTudo(ctx).then(function (r) {
       if (!main.querySelector(".in-wrap")) return;
       var mudou = JSON.stringify([r.eu, r.evs, r.mana, r.cr]) !== JSON.stringify([eu, evs, mana, cr0]);
@@ -312,7 +330,7 @@
     history.pushState(Object.assign({}, history.state, { cres: 1 }), "", location.hash);
     addEventListener("popstate", fechar);
   }
-  self.Inicio = { abrir: abrir, crescimento: async function (sb) {
+  self.Inicio = { abrir: abrir, esqueleto: esqueleto, crescimento: async function (sb) {
     if (!memo.cr) try { memo.cr = (await sb.rpc("crescimento")).data; } catch (e) {}
     verCrescimento(memo.cr);
   } };
