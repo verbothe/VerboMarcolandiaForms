@@ -93,7 +93,7 @@
     if (!ed) return;
     var $ = function (s) { return fundo.querySelector(s); };
     try { // sugestões: quem tem acesso ao app
-      ctx.sb.from("members").select("nome").in("role", ["admin", "diretoria", "lideranca", "acolhe"]).then(function (r) {
+      ctx.sb.from("members").select("nome").in("role", ["admin", "diretoria", "lideranca", "acolhe", "membro"]).then(function (r) {
         (r.data || []).forEach(function (m) { if (m.nome) { var o = document.createElement("option"); o.value = m.nome; $("#ag-mil").appendChild(o); } });
       }, function () {});
     } catch (x) {}

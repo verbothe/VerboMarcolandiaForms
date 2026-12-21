@@ -37,7 +37,7 @@ async function guardar(ids, m) {
 
 // Envia uma mensagem para todos os aparelhos de quem pode ver o formulário
 async function enviar(slug, montar) {
-  const { data: ms } = await sb.from("members").select("user_id, role, formularios").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
+  const { data: ms } = await sb.from("members").select("user_id, role, formularios").in("role", ["admin", "diretoria", "lideranca", "acolhe", "membro"]);
   const permitidos = new Set((ms ?? []).filter((m) => m.role === "admin" || (slug && ((m.formularios ?? []).includes(slug) || (m.role === "acolhe" && slug === "acolhe")))).map((m) => m.user_id));
   await guardar([...permitidos], montar({ pagina: "" }));
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina, user_id");
@@ -106,7 +106,7 @@ async function aniversarios() {
   // (nome do cadastro com 2+ palavras, todas presentes no nome do aniversariante, e um só membro combinando)
   let parabens = 0;
   if (nasc.length) {
-    const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
+    const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca", "acolhe", "membro"]);
     const pessoas = (ms ?? []).map((m) => ({ id: m.user_id, nome: String(m.nome || "").trim(), p: palavras(m.nome) })).filter((m) => m.p.length >= 2);
     const feitos = new Set();
     for (const n of nasc) {
@@ -124,7 +124,7 @@ async function aniversarios() {
 
 // Todos os aparelhos da gestão (administração, diretoria, liderança e equipe do Acolhe)
 async function enviarGestao(montar) {
-  const { data: ms } = await sb.from("members").select("user_id").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
+  const { data: ms } = await sb.from("members").select("user_id").in("role", ["admin", "diretoria", "lideranca", "acolhe", "membro"]);
   const ok = new Set((ms ?? []).map((m) => m.user_id));
   await guardar([...ok], montar({ pagina: "" }));
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina, user_id");
@@ -200,7 +200,7 @@ async function agendaNova(id) {
     tag: "agenda-nova-" + imp.id, url: s.pagina + "#agenda" }));
 
   // quem vai ministrar: nome depois do último " - " do título, comparado com os nomes de quem tem acesso
-  const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
+  const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca", "acolhe", "membro"]);
   const pessoas = (ms ?? []).map((m) => ({ id: m.user_id, p: palavras(m.nome) })).filter((m) => m.p.length);
   const porPessoa = new Map();
   for (const e of evs) {
@@ -241,7 +241,7 @@ async function encaminhado(id) {
 async function ministroEv(id) {
   const { data: e } = await sb.from("agenda_eventos").select("id, titulo, data, hora, local, ministro").eq("id", id).maybeSingle();
   if (!e || !e.ministro) return { ignorado: true };
-  const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
+  const { data: ms } = await sb.from("members").select("user_id, nome").in("role", ["admin", "diretoria", "lideranca", "acolhe", "membro"]);
   const uid = acharMembro((ms ?? []).map((m) => ({ id: m.user_id, p: palavras(m.nome) })).filter((m) => m.p.length), e.ministro);
   if (!uid) return { achou: false };
   const culto = String(e.titulo).split(/\s+[-–]\s+/)[0];
@@ -263,7 +263,7 @@ Deno.serve(async (req) => {
     const { data: m } = await sb.from("members").select("user_id, nome, email").eq("user_id", corpo.novo).maybeSingle();
     if (!m) return new Response("ignorado");
     const nome = String(m.nome || "").trim() || "Alguém";
-    const enviados = await enviar(null, (s) => ({ title: "👤 Novo acesso no app", body: nome + (m.email ? " (" + m.email + ")" : "") + " confirmou o e-mail e entrou. Toque para liberar os formulários.", tag: "novo-" + m.user_id, url: s.pagina + "#acessos" }));
+    const enviados = await enviar(null, (s) => ({ title: "👤 Novo acesso no app", body: nome + (m.email ? " (" + m.email + ")" : "") + " entrou no app como membro. Toque para mudar o acesso, se precisar.", tag: "novo-" + m.user_id, url: s.pagina + "#acessos" }));
     return Response.json({ enviados });
   }
 

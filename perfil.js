@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var PAPEL = { admin: "Administrador", lideranca: "Liderança", acolhe: "Equipe do Acolhe", pendente: "Aguardando aprovação", removido: "Acesso removido" };
+  var PAPEL = { admin: "Administrador", lideranca: "Liderança", acolhe: "Equipe do Acolhe", membro: "Membro", pendente: "Aguardando aprovação", removido: "Acesso removido" };
   var sb = null, eu = null, meuId = null, pfVolta = null;
   addEventListener("popstate", function () { if (pfVolta) pfVolta(); }); // botão voltar do celular fecha a tela interna do Perfil
   var urlFoto = function (p) { return (self.CFG || {}).url + "/storage/v1/object/public/avatares/" + String(p).split("/").map(encodeURIComponent).join("/"); };
@@ -72,7 +72,7 @@
           item("editar", IC.perfil, "Editar perfil") +
           item("senha", IC.senha, "Senha e segurança") +
           (document.getElementById("sino") ? item("avisos", IC.sino, "Notificações", sinoOn() ? "Ativadas" : "Desligadas") : "") +
-          item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length)) +
+          (papel == "membro" ? "" : item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length))) +
           (ped && ped.length ? item("pedidos", IC.sino, "Pedidos para mim", pedNovos ? '<b class="pf-bolha">' + pedNovos + "</b>" : String(ped.length)) : "")) +
         (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + item("avag", IC.sino, "Enviar notificação")) : "") +
         grupo("App", item("sobre", IC.sobre, "Sobre o app")) +

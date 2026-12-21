@@ -19,7 +19,7 @@
     microfone: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/>',
     coracao: '<path d="M12 20s-7-4.4-9.2-9A5 5 0 0 1 12 6a5 5 0 0 1 9.2 5c-2.2 4.6-9.2 9-9.2 9z"/>'
   };
-  var PAPEL = { admin: "Administração", diretoria: "Diretoria", lideranca: "Liderança", acolhe: "Equipe do Acolhe" };
+  var PAPEL = { admin: "Administração", diretoria: "Diretoria", lideranca: "Liderança", acolhe: "Equipe do Acolhe", membro: "Membro" };
   var sel = null, aberto = false, rolagemPronta = false;
 
   function saudacao() { var h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }

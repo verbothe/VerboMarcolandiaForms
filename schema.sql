@@ -443,3 +443,6 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 -- 2026-12-21: notificações programadas. Tabela avisos_programados (sem acesso direto; só por RPC de admin):
 -- programar_aviso, avisos_programados_lista, cancelar_aviso_programado. Cron "avisos-programados" (a cada minuto)
 -- roda disparar_avisos_programados(): envia pelo notificar {aviso}, repete por dia/semana; atrasos > 2h não são enviados.
+
+-- 2026-12-21: papel "membro" (o básico: Início, Maná, agenda, avisos; sem formulários e sem números de culto).
+-- Quem cria acesso agora entra como membro (liberar_ao_confirmar, novo_membro, criar_meu_acesso). e_gestao e salvar_push incluem membro.
