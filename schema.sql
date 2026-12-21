@@ -439,3 +439,7 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 -- RLS: cada um vê/marca só as suas. Gravada pelas Edge Functions notificar, mana e importar-agenda a cada aviso.
 -- Cron limpar-notificacoes apaga as com mais de 60 dias.
 -- 2026-12-20: políticas de notificacoes com (select auth.uid()) (desempenho).
+
+-- 2026-12-21: notificações programadas. Tabela avisos_programados (sem acesso direto; só por RPC de admin):
+-- programar_aviso, avisos_programados_lista, cancelar_aviso_programado. Cron "avisos-programados" (a cada minuto)
+-- roda disparar_avisos_programados(): envia pelo notificar {aviso}, repete por dia/semana; atrasos > 2h não são enviados.

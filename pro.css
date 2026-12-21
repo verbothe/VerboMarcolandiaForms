@@ -639,3 +639,14 @@
 .nt-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
 .nt-tx strong{font-size:15px}.nt-tx span{font-size:14px;color:var(--mudo);line-height:1.35}.nt-tx small{font-size:12px;color:var(--mudo)}
 .nt-vz{padding:24px 14px;text-align:center}
+
+/* Notificações programadas */
+.pf-prog-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.pf-prog-l>.f{min-width:0}
+.pf-prog input[type=date],.pf-prog input[type=time]{min-width:0;width:100%}
+.pf-h3{margin:0 0 10px;font-size:17px}
+.pf-pg{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}
+.pf-pg:first-child{border-top:0;padding-top:2px}
+.pf-pg>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pf-pg span{color:var(--mudo);font-size:14px;line-height:1.35}
+.pf-pg small{color:#E3B95A;font-size:12.5px}
+.pf-pg .lk{flex:none;color:#e58a6a;font-size:13.5px}

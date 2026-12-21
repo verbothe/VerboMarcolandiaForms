@@ -154,14 +154,54 @@
         '<div class="f"><label class="q" for="pf-avm">Mensagem</label><textarea id="pf-avm" rows="3" maxlength="240"></textarea></div>' +
         '<div class="f"><label class="q" for="pf-avi">Ao tocar, abre</label><select id="pf-avi"><option value="inicio">Início</option><option value="agenda">Agenda</option></select></div>' +
         '<p class="q" style="margin:4px 0 6px">Prévia</p><div class="pf-prev"><span class="pf-prev-app">VerboMarcolândia · agora</span><b id="pf-pvt"></b><span id="pf-pvm"></span></div>' +
-        '<button class="btn" id="pf-avok" type="button">Enviar para todos</button></section>');
+        '<div class="f"><span class="q">Quando enviar</span><div class="pf-mods pf-qd"><button type="button" class="pf-mod on" data-qd="agora">Agora</button><button type="button" class="pf-mod" data-qd="prog">⏰ Programar</button></div></div>' +
+        '<div class="pf-prog" hidden><div class="pf-prog-l"><div class="f"><label class="q" for="pf-avd">Dia</label><input id="pf-avd" type="date"></div><div class="f"><label class="q" for="pf-avh">Hora</label><input id="pf-avh" type="time"></div></div>' +
+        '<div class="f"><label class="q" for="pf-avr">Repetir</label><select id="pf-avr"><option value="nao">Não repetir</option><option value="dia">Todo dia, nesse horário</option><option value="semana">Toda semana, nesse dia e horário</option></select></div></div>' +
+        '<button class="btn" id="pf-avok" type="button">Enviar para todos</button></section>' +
+        '<section class="card pf-sec" id="pf-progs" hidden><h3 class="pf-h3">Programadas</h3><div id="pf-progl"></div></section>');
       var $q = function (x) { return main.querySelector(x); }, t = $q("#pf-avt"), tx = $q("#pf-avm"), ir = $q("#pf-avi"), bt = $q("#pf-avok");
       var prev = function () { $q("#pf-pvt").textContent = t.value.trim() || "Título"; $q("#pf-pvm").textContent = tx.value.trim() || "Mensagem"; };
       var usa = function (i) { var m = MOD[i]; t.value = m[1]; tx.value = m[2]; ir.value = m[3]; main.querySelectorAll(".pf-mod").forEach(function (b) { b.classList.toggle("on", b.dataset.mod == i); }); prev(); if (!m[2]) tx.focus(); };
       main.querySelector(".pf-mods").onclick = function (e) { var b = e.target.closest("[data-mod]"); if (b) usa(+b.dataset.mod); };
       t.oninput = tx.oninput = prev; usa(0);
+      // Programar: escolhe dia/hora (e se repete); o servidor confere a cada minuto e envia na hora certa
+      var prog = false, dd = $q("#pf-avd"), hh = $q("#pf-avh"), rr = $q("#pf-avr"), z = function (n) { return String(n).padStart(2, "0"); };
+      var ag = new Date(Date.now() + 60 * 6e4); dd.value = ag.getFullYear() + "-" + z(ag.getMonth() + 1) + "-" + z(ag.getDate()); hh.value = z(ag.getHours()) + ":00";
+      var hj = new Date(); dd.min = hj.getFullYear() + "-" + z(hj.getMonth() + 1) + "-" + z(hj.getDate());
+      $q(".pf-qd").onclick = function (e) {
+        var b = e.target.closest("[data-qd]"); if (!b) return; prog = b.dataset.qd == "prog";
+        main.querySelectorAll("[data-qd]").forEach(function (x) { x.classList.toggle("on", x == b); });
+        $q(".pf-prog").hidden = !prog; bt.textContent = prog ? "Programar notificação" : "Enviar para todos";
+      };
+      var REP = { nao: "", dia: " · todo dia", semana: " · toda semana" };
+      var quando = function (iso) { var d = new Date(iso); return d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" }) + " às " + z(d.getHours()) + ":" + z(d.getMinutes()); };
+      var lista = async function () {
+        var r = await sb.rpc("avisos_programados_lista"), ls = r.data || [];
+        $q("#pf-progs").hidden = !ls.length;
+        $q("#pf-progl").innerHTML = ls.map(function (a) {
+          return '<div class="pf-pg"><div><b>' + esc(a.titulo) + "</b><span>" + esc(a.msg) + "</span><small>⏰ " + esc(quando(a.enviar_em)) + REP[a.repetir] + '</small></div><button type="button" class="lk" data-cancel="' + a.id + '">Cancelar</button></div>';
+        }).join("");
+      };
+      $q("#pf-progl").onclick = async function (e) {
+        var b = e.target.closest("[data-cancel]"); if (!b || !confirm("Cancelar esta notificação programada?")) return;
+        var r = await sb.rpc("cancelar_aviso_programado", { p_id: +b.dataset.cancel });
+        if (r.error) return aviso("Não foi possível cancelar.", 1);
+        aviso("Notificação cancelada."); lista();
+      };
+      lista();
       bt.onclick = async function () {
         if (!t.value.trim() || !tx.value.trim()) return aviso("Preencha o título e a mensagem.", 1);
+        if (prog) {
+          if (!dd.value || !hh.value) return aviso("Escolha o dia e a hora.", 1);
+          var qd = new Date(dd.value + "T" + hh.value);
+          if (isNaN(qd) || qd < new Date()) return aviso("Escolha um horário que ainda não passou.", 1);
+          bt.disabled = true;
+          var rp = await sb.rpc("programar_aviso", { p_titulo: t.value.trim(), p_msg: tx.value.trim(), p_ir: ir.value, p_quando: qd.toISOString(), p_repetir: rr.value });
+          bt.disabled = false;
+          if (rp.error) return aviso("Não foi possível programar agora.", 1);
+          aviso("Programada para " + quando(qd) + REP[rr.value] + ".");
+          return lista();
+        }
         if (!confirm("Enviar esta notificação para todos do app?")) return;
         bt.disabled = true;
         var r = await sb.rpc("enviar_aviso", { p_titulo: t.value.trim(), p_msg: tx.value.trim(), p_ir: ir.value });
