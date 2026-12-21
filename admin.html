@@ -60,7 +60,7 @@
 .lg-tela .msg:empty{display:none}.lg-tela .msg{margin:12px 0 0}
 @media(min-width:900px){.lg-ceu{height:50vh}.lg-folha{padding-top:200px}}
 @media(prefers-reduced-motion:reduce){.lg-tela *{animation:none!important;transition:none!important}.lg-nome{clip-path:none}}
-</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI=' 'sha256-0cOouxo4kU993PtxV5E7MqbjRFjg0HB+J2A3yXHEKMw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="marca.png"><meta name="theme-color" content="#0D161B"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VerboMarcolândia"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;600&display=swap"><style>[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
+</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI=' 'sha256-EihcgHqjSqaLKIfY3cRlaQSoCGQS+5F4cAOgGMRk0/g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="marca.png"><meta name="theme-color" content="#0D161B"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VerboMarcolândia"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;600&display=swap"><style>[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
 :root{--mata:#0A0F14;--musgo:#2E6F73;--creme:#EADCC8;--petala:#F3EADB;--laranja:#C6601F;--rosa:#7FB3B8;--linha:rgba(234,220,200,.16);--vidro:rgba(234,220,200,.07);--mudo:rgba(234,220,200,.68);--erro:#FFA08F}
 *{box-sizing:border-box;margin:0}html{color-scheme:dark}
 body{font:16px/1.55 Figtree,system-ui,sans-serif;background:var(--mata);color:var(--creme);min-height:100vh;-webkit-font-smoothing:antialiased}
@@ -305,6 +305,7 @@ html,body{overscroll-behavior:none}
 .dnum b{display:block;font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}.dnum small{display:block;margin-top:4px;font-size:12px;line-height:1.25;color:var(--mudo)}
 .dls{margin:0;border-radius:20px;border:1px solid var(--g-borda);background:var(--g-bg),rgba(10,15,20,.25);box-shadow:var(--g-luz);padding:2px 16px}
 .dls>div{padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}.dls>div:first-child{border-top:0}
+.er-form{padding:16px!important}.er-op{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15px}.er-op input{width:20px;height:20px}
 .dr .dls dt{margin:0;font-size:13px}.dr .dls dd{font-size:16px;margin-top:3px}
 .dr .acts{margin-top:18px}.dr .rm{width:100%;color:#F0A39A}
 @media(max-width:760px){.dr{width:100%;border-radius:0;border:0;box-shadow:none;background:linear-gradient(180deg,#14242B,#0C151B)}}
@@ -492,8 +493,29 @@ function rtit(r,f){const N1=f.fields.find(x=>x.id=="nome"),show=x=>x.type=="date
  return N1?(show(N1)||"Sem nome"):(FX.titulares(f.fields).slice(0,2).map(x=>show(x).split(" - ")[0]).filter(Boolean).join(" – ")||"Resposta")}
 function rcard(r,f){const title=rtit(r,f);
   return '<article class="rc" tabindex="0" data-id="'+r.id+'"><header><div><strong>'+esc(title)+"</strong><small>Recebida em "+fdt(r.created_at)+"</small></div>"+badge(r)+'</header></article>'}
-const ESC_ID=["origem","jotform_id"];/* campos internos da importação, não aparecem no detalhe */
+const ESC_ID=["origem","jotform_id","_editado"];/* campos internos da importação, não aparecem no detalhe */
 const lab=(f,r,i)=>(f.fields.find(x=>x.id==i)||{}).label||r.labels[i]||i;
+/* Administrador corrige uma resposta já enviada (ex.: alguém esqueceu um dado) */
+function editarResp(r,f){const qs=FX.campos(f.fields).filter(q=>!["arquivo","consentimento"].includes(q.type)),ids=qs.map(q=>q.id),
+ extra=Object.keys(r.data).filter(i=>!ids.includes(i)&&!ESC_ID.includes(i)&&typeof r.data[i]!="object"),
+ opc=(q,v)=>{const o=q.type=="yesno"?["Sim","Não"]:(q.options||[]);return'<option value=""></option>'+[...o,...(v&&!o.includes(v)?[v]:[])].map(x=>'<option'+(x==v?" selected":"")+">"+esc(x)+"</option>").join("")},
+ cmp=q=>{const v=r.data[q.id],id="er-"+q.id,t=q.type,l='<label class="q" for="'+id+'">'+esc(lab(f,r,q.id))+"</label>";
+  if(t=="multi"){const a=Array.isArray(v)?v:(v?[v]:[]);return'<div class="f"><span class="q">'+esc(lab(f,r,q.id))+'</span>'+(q.options||[]).map(o=>'<label class="er-op"><input type="checkbox" data-er="'+esc(q.id)+'" value="'+esc(o)+'"'+(a.includes(o)?" checked":"")+"> "+esc(o)+"</label>").join("")+"</div>"}
+  const x=val(v),at='id="'+id+'" data-er="'+esc(q.id)+'"';
+  if(t=="select"||t=="radio"||t=="yesno")return'<div class="f">'+l+"<select "+at+">"+opc(q,x)+"</select></div>";
+  if(t=="textarea")return'<div class="f">'+l+"<textarea "+at+' rows="3">'+esc(x)+"</textarea></div>";
+  const ty={date:"date",time:"time",number:"number",tel:"tel",email:"email"}[t]||"text";
+  return'<div class="f">'+l+'<input type="'+ty+'" '+at+(ty=="number"?' inputmode="numeric"':"")+' value="'+esc(x)+'"></div>'};
+ $("#dr").innerHTML='<div class="dh"><div><h2>Editar resposta</h2><small class="mu">'+esc(rtit(r,f))+'</small></div><button class="x" id="erx" aria-label="Cancelar">✕</button></div>'
+  +'<form id="erf" class="card er-form">'+qs.map(cmp).join("")+extra.map(i=>cmp({id:i,type:"text"})).join("")
+  +'<p class="msg" id="erm" role="alert"></p><div class="acts"><button class="btn" id="ers">Salvar alterações</button><button class="btn sec" id="erc" type="button">Cancelar</button></div></form>';
+ $("#dr").scrollTop=0;const volta=()=>abrir(r.id);$("#erx").onclick=$("#erc").onclick=volta;
+ $("#erf").onsubmit=async e=>{e.preventDefault();const d={};
+  $("#erf").querySelectorAll("[data-er]").forEach(el=>{const k=el.dataset.er;if(el.type=="checkbox"){d[k]=d[k]||[];if(el.checked)d[k].push(el.value);return}
+   const q=qs.find(x=>x.id==k);d[k]=q&&q.type=="number"&&el.value!==""?Number(el.value):el.value.trim()});
+  const b=$("#ers");b.disabled=true;const{data,error}=await sb.rpc("editar_resposta",{p_id:r.id,p_data:d});b.disabled=false;
+  if(error){$("#erm").textContent="Não foi possível salvar. "+(error.message||"");return}
+  r.data=data;toast("Resposta atualizada");volta()}}
 function abrir(id){const r=resp.find(x=>x.id==id),f=forms.find(x=>x.slug==r.form_slug),L=FS[f.slug]||["Novo","Concluído"],T=tf(f),N1=nf(f),ph=T?val(r.data[T.id]):"",nm=N1?val(r.data[N1.id]):"",tl=num(ph),hist=cts.filter(c=>c.response_id==r.id).sort((a,b)=>a.created_at<b.created_at?1:-1);
  const fid=FX.campos(f.fields).map(x=>x.id),ids=[...new Set([...fid,...Object.keys(r.labels||{}),...Object.keys(r.data)])].filter(i=>i in r.data&&!ESC_ID.includes(i)&&(fid.includes(i)||val(r.data[i])!=="")),tp=i=>(f.fields.find(x=>x.id==i)||{}).type,nums=ids.filter(i=>tp(i)=="number"),rest=ids.filter(i=>tp(i)!="number");
  const contato=T?'<section class="ct"><h3>Contato</h3>'+(tl?'<div class="cta"><a class="btn wa" href="'+esc(waUrl(ph,nm))+'" target="_blank" rel="noopener">Chamar no WhatsApp</a><a class="btn sec" href="tel:+'+tl+'">Ligar</a></div>':'<p class="mu" style="margin-bottom:14px">Não há um telefone válido nesta ficha.</p>')
@@ -501,10 +523,11 @@ function abrir(id){const r=resp.find(x=>x.id==id),f=forms.find(x=>x.slug==r.form
   +(hist.length?"<h4>Histórico de contatos</h4>"+hist.map(c=>'<div class="hi"><strong>'+esc(cl(c))+'</strong> <span class="mu">'+fdt(c.created_at)+" – por "+esc(c.por)+"</span>"+(c.obs?"<p>"+esc(c.obs)+"</p>":"")+"</div>").join(""):'<p class="mu">Nenhum contato registrado ainda.</p>')+"</section>":"";
  const tg=T||LITE?"":'<button class="btn'+(r.status=="novo"?"":" sec")+'" id="tg" type="button">'+(r.status=="novo"?"Marcar como "+L[1].toLowerCase():"Voltar para "+L[0].toLowerCase())+"</button>";
  const stx=T?'<div class="stt"><div><small class="mu">Situação</small><div>'+badge(r)+"</div></div>"+(r.status=="novo"?"":'<button class="btn sec" id="stb" type="button">Voltar para aguardando contato</button>')+"</div>":'<div class="stt"><div><small class="mu">Situação</small><div>'+badge(r)+"</div></div>"+tg+"</div>";
- $("#dr").innerHTML='<div class="dh"><div><h2>'+esc(rtit(r,f))+'</h2><small class="mu">'+(r.data.origem=="jotform"?"Importado do Jotform":"Recebida em "+fdt(r.created_at))+'</small></div><button class="x" id="fx" aria-label="Fechar">✕</button></div>'+stx+contato
+ $("#dr").innerHTML='<div class="dh"><div><h2>'+esc(rtit(r,f))+'</h2><small class="mu">'+(r.data.origem=="jotform"?"Importado do Jotform":"Recebida em "+fdt(r.created_at))+(r.data._editado?" · editada por "+esc(r.data._editado.por||"administrador")+" em "+fdt(r.data._editado.em):"")+'</small></div><button class="x" id="fx" aria-label="Fechar">✕</button></div>'+stx+contato
   +(nums.length?'<div class="dnum">'+nums.map(i=>'<div><b>'+(esc(val(r.data[i]))||"—")+"</b><small>"+esc(lab(f,r,i))+"</small></div>").join("")+"</div>":"")
-  +'<dl class="dls">'+rest.map(i=>{const t=tp(i),v=t=="date"?dd(r.data[i]):val(r.data[i]);return "<div><dt>"+esc(lab(f,r,i))+"</dt><dd>"+((self.FX&&FX.html(t,r.data[i]))||esc(v)||"—")+"</dd></div>"}).join("")+"</dl>"+(LITE?"":'<div class="acts"><button class="btn sec rm" id="rm" type="button">Excluir resposta</button></div>');
+  +'<dl class="dls">'+rest.map(i=>{const t=tp(i),v=t=="date"?dd(r.data[i]):val(r.data[i]);return "<div><dt>"+esc(lab(f,r,i))+"</dt><dd>"+((self.FX&&FX.html(t,r.data[i]))||esc(v)||"—")+"</dd></div>"}).join("")+"</dl>"+(LITE?"":'<div class="acts"><button class="btn" id="edr" type="button">Editar resposta</button><button class="btn sec rm" id="rm" type="button">Excluir resposta</button></div>');
  if(!(history.state&&history.state.dr))history.pushState({t:tab,dr:1},"","#"+tab);$("#dr").hidden=false;$("#dr").scrollTop=0;$("#fx").onclick=fechar;
+ if($("#edr"))$("#edr").onclick=()=>editarResp(r,f);
  if($("#stb"))$("#stb").onclick=async()=>{
   if(!confirm("Voltar "+(nm||"esta pessoa")+" para aguardando contato? O histórico será mantido."))return;
   const{error}=await sb.rpc("alterar_situacao",{p_resp:r.id,p_status:"novo",p_obs:""});if(error){alert("Não foi possível alterar a situação. "+(error.message||""));return}

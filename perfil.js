@@ -71,7 +71,7 @@
           item("senha", IC.senha, "Senha e segurança") +
           (document.getElementById("sino") ? item("avisos", IC.sino, "Notificações", sinoOn() ? "Ativadas" : "Desligadas") : "") +
           item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length))) +
-        (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + item("avag", IC.agenda, "Avisar mudança na agenda")) : "") +
+        (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + item("avag", IC.sino, "Enviar notificação")) : "") +
         grupo("App", item("sobre", IC.sobre, "Sobre o app")) +
         '<div class="pf-grupo pf-g-sair">' + item("sair", IC.sair, "Sair da conta", null, "perigo") + "</div>";
     }
@@ -137,20 +137,33 @@
       };
     }
     function avisarAgenda() {
-      tela("avag", "Avisar mudança na agenda",
-        '<section class="card pf-sec"><p class="mu" style="margin-bottom:14px">Manda uma notificação para todos que usam o app. Ao tocar, abre a Agenda.</p>' +
-        '<div class="f"><label class="q" for="pf-avm">Mensagem (opcional)</label><textarea id="pf-avm" rows="3" maxlength="200" placeholder="Houve mudança na agenda da igreja. Toque para conferir."></textarea></div>' +
-        '<div class="pf-prev"><b>📅 Agenda atualizada</b><span id="pf-avp">Houve mudança na agenda da igreja. Toque para conferir.</span></div>' +
+      var MOD = [
+        ["📅 Agenda", "📅 Agenda atualizada", "Houve mudança na agenda da igreja. Toque para conferir.", "agenda"],
+        ["✨ App", "✨ App atualizado", "Tem novidade no app. Toque para conferir!", "inicio"],
+        ["📢 Aviso", "📢 Aviso da igreja", "", "inicio"],
+        ["🙏 Oração", "🙏 Pedido de oração", "", "inicio"]
+      ];
+      tela("avag", "Enviar notificação",
+        '<section class="card pf-sec"><p class="mu" style="margin-bottom:12px">Vai para todos que usam o app e ativaram as notificações. Escolha um modelo ou escreva do seu jeito.</p>' +
+        '<div class="pf-mods">' + MOD.map(function (m, i) { return '<button type="button" class="pf-mod' + (i == 0 ? " on" : "") + '" data-mod="' + i + '">' + m[0] + "</button>"; }).join("") + "</div>" +
+        '<div class="f"><label class="q" for="pf-avt">Título</label><input id="pf-avt" maxlength="80"></div>' +
+        '<div class="f"><label class="q" for="pf-avm">Mensagem</label><textarea id="pf-avm" rows="3" maxlength="240"></textarea></div>' +
+        '<div class="f"><label class="q" for="pf-avi">Ao tocar, abre</label><select id="pf-avi"><option value="inicio">Início</option><option value="agenda">Agenda</option></select></div>' +
+        '<p class="q" style="margin:4px 0 6px">Prévia</p><div class="pf-prev"><span class="pf-prev-app">VerboMarcolândia · agora</span><b id="pf-pvt"></b><span id="pf-pvm"></span></div>' +
         '<button class="btn" id="pf-avok" type="button">Enviar para todos</button></section>');
-      var tx = main.querySelector("#pf-avm"), pv = main.querySelector("#pf-avp"), bt = main.querySelector("#pf-avok");
-      tx.oninput = function () { pv.textContent = tx.value.trim() || tx.placeholder; };
+      var $q = function (x) { return main.querySelector(x); }, t = $q("#pf-avt"), tx = $q("#pf-avm"), ir = $q("#pf-avi"), bt = $q("#pf-avok");
+      var prev = function () { $q("#pf-pvt").textContent = t.value.trim() || "Título"; $q("#pf-pvm").textContent = tx.value.trim() || "Mensagem"; };
+      var usa = function (i) { var m = MOD[i]; t.value = m[1]; tx.value = m[2]; ir.value = m[3]; main.querySelectorAll(".pf-mod").forEach(function (b) { b.classList.toggle("on", b.dataset.mod == i); }); prev(); if (!m[2]) tx.focus(); };
+      main.querySelector(".pf-mods").onclick = function (e) { var b = e.target.closest("[data-mod]"); if (b) usa(+b.dataset.mod); };
+      t.oninput = tx.oninput = prev; usa(0);
       bt.onclick = async function () {
-        if (!confirm("Enviar o aviso de mudança na agenda para todos do app?")) return;
+        if (!t.value.trim() || !tx.value.trim()) return aviso("Preencha o título e a mensagem.", 1);
+        if (!confirm("Enviar esta notificação para todos do app?")) return;
         bt.disabled = true;
-        var r = await sb.rpc("avisar_mudanca_agenda", { p_msg: tx.value.trim() || null });
+        var r = await sb.rpc("enviar_aviso", { p_titulo: t.value.trim(), p_msg: tx.value.trim(), p_ir: ir.value });
         bt.disabled = false;
-        if (r.error) return aviso("Não foi possível enviar o aviso agora.", 1);
-        tx.value = ""; pv.textContent = tx.placeholder; aviso("Aviso enviado! Quem tem as notificações ativadas vai receber.");
+        if (r.error) return aviso("Não foi possível enviar agora.", 1);
+        aviso("Notificação enviada! Quem tem as notificações ativadas vai receber.");
       };
     }
     function meusForms() {

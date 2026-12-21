@@ -426,4 +426,5 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 
 -- agenda_eventos.ministro + gatilho avisar_ministro (migração agenda_ministro): ao preencher/trocar o
 -- ministro (ou a data/hora) de um evento futuro, avisa essa pessoa se ela tem acesso ao app.
--- avisar_mudanca_agenda(p_msg) (migração avisar_mudanca_agenda): botão do administrador no Perfil.
+-- enviar_aviso(titulo, msg, ir) e editar_resposta(id, data) (migração editar_resposta_e_aviso_geral):
+-- notificação geral do administrador (Perfil → Gestão) e correção de respostas já enviadas (só admin).
