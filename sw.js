@@ -1,4 +1,4 @@
-const C="forms-v71";
+const C="forms-v72";
 self.addEventListener("install",()=>self.skipWaiting());
 self.addEventListener("activate",e=>e.waitUntil(clients.claim()));
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin||new URL(r.url).pathname.endsWith("/sw.js"))return;
@@ -6,4 +6,4 @@ e.respondWith(fetch(r.mode==="navigate"?r.url:r,{cache:"no-cache"}).then(x=>{if(
 self.addEventListener("push",e=>{let d={};try{d=e.data.json()}catch(_){}
 e.waitUntil(self.registration.showNotification(d.title||"Novo preenchimento",{body:d.body||"Nova resposta recebida. Toque para ver.",icon:"icone-192.png",badge:"badge-96.png",lang:"pt-BR",vibrate:[120,60,120],tag:d.tag,data:{url:d.url||"admin.html#caixa"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();const u=new URL(e.notification.data.url,self.registration.scope).href,base=u.split("#")[0];
-e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>{for(const c of l){if(c.url.split("#")[0]===base&&"focus" in c){c.postMessage({abrir:"caixa"});return c.focus()}}return clients.openWindow(u)}))});
+e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>{for(const c of l){if(c.url.split("#")[0]===base&&"focus" in c){c.postMessage({abrir:u.split("#")[1]||"inicio"});return c.focus()}}return clients.openWindow(u)}))});

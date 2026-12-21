@@ -58,6 +58,7 @@ function b64(buf: ArrayBuffer) {
 
 async function avisar(user: string, titulo: string, corpo: string, tag: string) {
   try {
+    await adm.from("notificacoes").upsert({ user_id: user, titulo, corpo, ir: "agenda", tag }, { onConflict: "user_id,tag", ignoreDuplicates: true });
     const { data: c } = await adm.rpc("config_push");
     if (!c) return;
     webpush.setVapidDetails(c.vapid_subject, c.vapid_public, c.vapid_private);

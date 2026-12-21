@@ -434,3 +434,7 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 -- meus_pedidos, marcar_pedido; gatilhos encaminhar_auto (ficha nova com pedido de oração/visita/gabinete)
 -- e avisar_encaminhamento (notifica o destinatário pela Edge Function notificar, { enc: id }).
 -- Formulário Acolhe: opção "Conversar com o pastor (gabinete)" em "Como você gostaria de ser procurado?".
+
+-- 2026-12-20: caixa de notificações (sino do topo). Tabela notificacoes (user_id, titulo, corpo, ir, tag, lida);
+-- RLS: cada um vê/marca só as suas. Gravada pelas Edge Functions notificar, mana e importar-agenda a cada aviso.
+-- Cron limpar-notificacoes apaga as com mais de 60 dias.

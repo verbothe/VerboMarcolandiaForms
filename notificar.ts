@@ -29,10 +29,17 @@ async function config() {
   return cfg;
 }
 
+// Guarda a notificação na caixa do app (sino), mesmo para quem não ativou os avisos no aparelho
+async function guardar(ids, m) {
+  const rows = [...new Set(ids)].filter(Boolean).map((u) => ({ user_id: u, titulo: m.title, corpo: m.body || null, ir: String(m.url || "").split("#")[1] || "inicio", tag: m.tag || null }));
+  if (rows.length) try { await sb.from("notificacoes").upsert(rows, { onConflict: "user_id,tag", ignoreDuplicates: true }); } catch (_) {}
+}
+
 // Envia uma mensagem para todos os aparelhos de quem pode ver o formulário
 async function enviar(slug, montar) {
   const { data: ms } = await sb.from("members").select("user_id, role, formularios").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
   const permitidos = new Set((ms ?? []).filter((m) => m.role === "admin" || (slug && ((m.formularios ?? []).includes(slug) || (m.role === "acolhe" && slug === "acolhe")))).map((m) => m.user_id));
+  await guardar([...permitidos], montar({ pagina: "" }));
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina, user_id");
   let enviados = 0;
   await Promise.all((subs ?? []).filter((s) => permitidos.has(s.user_id)).map(async (s) => {
@@ -119,6 +126,7 @@ async function aniversarios() {
 async function enviarGestao(montar) {
   const { data: ms } = await sb.from("members").select("user_id").in("role", ["admin", "diretoria", "lideranca", "acolhe"]);
   const ok = new Set((ms ?? []).map((m) => m.user_id));
+  await guardar([...ok], montar({ pagina: "" }));
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina, user_id");
   let enviados = 0;
   await Promise.all((subs ?? []).filter((s) => ok.has(s.user_id)).map(async (s) => {
@@ -167,6 +175,7 @@ const SEMN = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sáb
 const quando = (e) => { const d = new Date(e.data + "T12:00:00Z"); return SEMN[d.getUTCDay()] + ", " + d.getUTCDate() + " de " + MESN[d.getUTCMonth()] + (e.hora ? " às " + hh(e.hora) : ""); };
 
 async function enviarPara(userId, msg) {
+  await guardar([userId], msg({ pagina: "" }));
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina").eq("user_id", userId);
   let n = 0;
   for (const s of subs ?? []) {

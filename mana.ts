@@ -54,6 +54,8 @@ Deno.serve(async (req) => {
 
   const { data: ms } = await sb.from("members").select("user_id");
   const ok = new Set((ms ?? []).map((m) => m.user_id));
+  const tagM = "mana-" + url.split("/").pop();
+  try { await sb.from("notificacoes").upsert([...ok].filter(Boolean).map((u) => ({ user_id: u, titulo: "🍞 Maná Diário", corpo: titulo, ir: "inicio", tag: tagM })), { onConflict: "user_id,tag", ignoreDuplicates: true }); } catch (_) {}
   const { data: subs } = await sb.from("push_subs").select("endpoint, p256dh, auth, pagina, user_id");
   let enviados = 0;
   await Promise.all((subs ?? []).filter((s) => ok.has(s.user_id)).map(async (s) => {
