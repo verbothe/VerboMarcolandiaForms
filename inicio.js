@@ -140,13 +140,13 @@
   async function buscarTudo(ctx) {
     var A = self.Agenda, r = { eu: memo.eu, papel: memo.papel, evs: memo.evs || [], mana: memo.mana, erro: false };
     try { r.mana = (await ctx.sb.from("mana").select("url,titulo,resumo,texto").order("created_at", { ascending: false }).limit(1).maybeSingle()).data || r.mana; } catch (e) {}
-    try { r.eu = (await ctx.sb.from("members").select("nome,email,role,cargo").eq("user_id", (await ctx.sb.auth.getUser()).data.user.id).maybeSingle()).data || r.eu; } catch (e) {}
+    try { r.eu = (await ctx.sb.from("members").select("nome,email,role,cargo,recebe_oracao,recebe_gabinete").eq("user_id", (await ctx.sb.auth.getUser()).data.user.id).maybeSingle()).data || r.eu; } catch (e) {}
     r.papel = await A.papel(ctx.sb);
     try { r.evs = await A.dados(ctx.sb); } catch (e) { r.erro = true; }
     try { r.cr = (await ctx.sb.rpc("crescimento")).data || memo.cr; } catch (e) { r.cr = memo.cr; }
     try { var lid = (await ctx.sb.from("mana_lido").select("dia").gte("dia", A.ymd(new Date(Date.now() - 60 * 864e5)))).data; r.lidos = lid ? lid.map(function (x) { return x.dia; }) : memo.lidos; } catch (e) { r.lidos = memo.lidos; }
-    try { r.ped = ((await ctx.sb.rpc("meus_pedidos")).data || []).filter(function (p) { return p.status == "novo"; }).length; } catch (e) { r.ped = memo.ped || 0; }
-    memo = { eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, cr: r.cr, lidos: r.lidos || [], ped: r.ped || 0, pronto: true };
+    try { var pd = (await ctx.sb.rpc("meus_pedidos")).data || []; r.ped = pd.filter(function (p) { return p.status == "novo"; }).length; r.pedt = pd.length; } catch (e) { r.ped = memo.ped || 0; r.pedt = memo.pedt || 0; }
+    memo = { eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, cr: r.cr, lidos: r.lidos || [], ped: r.ped || 0, pedt: r.pedt || 0, pronto: true };
     return r;
   }
 
@@ -189,7 +189,8 @@
       h += '<header class="in-hero"><h1>' + saudacao() + (nomeCurto(eu) ? ", " + esc(nomeCurto(eu)) : "") + '!</h1><p class="in-sub">' + esc(sub) + '</p><p class="in-hoje">' + I(IC.cal) + esc(cap(A.dataLonga(hj))) + " de " + new Date().getFullYear() + "</p></header>";
 
       // Pedidos encaminhados para mim ainda não marcados
-      if (memo.ped) h += '<button type="button" class="in-ped" data-in-ir="pedidos"><span>🙏</span><span><strong>' + (memo.ped == 1 ? "1 pedido novo para você" : memo.ped + " pedidos novos para você") + '</strong><small>Toque para ver e marcar quando orar ou atender</small></span>' + I(IC.seta, "in-chev") + "</button>";
+      // aparece sempre para quem recebe pedidos (marcado em Acessos) ou já recebeu algum
+      if (memo.ped || memo.pedt || (memo.eu && (memo.eu.recebe_oracao || memo.eu.recebe_gabinete))) h += '<button type="button" class="in-ped' + (memo.ped ? "" : " calmo") + '" data-in-ir="pedidos"><span>🙏</span><span><strong>' + (memo.ped ? (memo.ped == 1 ? "1 pedido novo para você" : memo.ped + " pedidos novos para você") : "Pedidos para mim") + '</strong><small>' + (memo.ped ? "Toque para ver e marcar quando orar ou atender" : memo.pedt ? "Nenhum pedido novo · toque para ver os anteriores" : "Nenhum pedido por enquanto") + '</small></span>' + I(IC.seta, "in-chev") + "</button>";
 
       // Maná Diário do Ministério Verbo da Vida (texto completo no site deles)
       if (mana && /^https:\/\/verbodavida\.org\.br\//.test(mana.url)) {
