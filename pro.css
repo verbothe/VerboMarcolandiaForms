@@ -267,13 +267,13 @@
 .in-hoje{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:12.5px;color:var(--creme);opacity:.9}
 .in-hoje svg{width:15px;height:15px;opacity:.85}
 .in-resumo{border-radius:18px;padding:12px 10px 10px;border:1px solid rgba(234,220,200,.18);background:linear-gradient(150deg,rgba(127,179,184,.18),rgba(46,111,115,.1) 55%,rgba(255,255,255,.03)),rgba(12,28,33,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 28px rgba(0,0,0,.22)}
-.in-resumo h3{margin:0 6px 8px;font-size:13.5px;font-weight:600}
+
 .in-cols{display:grid;grid-template-columns:repeat(3,1fr)}
-.in-col{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--creme);font:inherit;cursor:pointer;padding:2px;min-width:0}
+
 .in-col+.in-col{border-left:1px solid rgba(234,220,200,.16)}
-.in-ic{width:20px;height:20px;color:var(--creme);margin-bottom:2px}
-.in-ic.lar{color:#F0A06E}.in-ic.ver{color:#8FD3A8}.in-ic.our{color:#E3B95A}
-.in-col b{font-size:20px;line-height:1.1;font-weight:700}
+
+.in-ic.lar{color:#F0A06E}.in-ic.our{color:#E3B95A}
+
 .in-col small{font-size:11px;opacity:.8;text-align:center;line-height:1.2}
 .in-prox{display:flex;align-items:center;gap:11px;width:100%;margin-top:10px!important;text-align:left;padding:10px 11px;border-radius:16px;border:1px solid rgba(234,220,200,.18);background:linear-gradient(140deg,rgba(234,220,200,.13),rgba(234,220,200,.05));color:var(--creme);font:inherit;cursor:pointer}
 .in-prox.vazio{cursor:default}
@@ -348,7 +348,7 @@
 .in-tag.ok{background:rgba(143,211,168,.16);color:#9FDDB5}
 .in-tag.dec{background:rgba(227,185,90,.2);color:#EAC873}
 .in-ac,.in-dest,.in-prox,.in-col,.in-bloco,.in-pess{transition:transform .15s,background .2s}
-.in-dest:active,.in-prox:active,.in-col:active,.in-bloco:active,.in-pess:active{transform:scale(.98)}
+.in-dest:active,.in-prox:active,.in-bloco:active,.in-pess:active{transform:scale(.98)}
 @media(max-width:380px){.in-mini{grid-template-columns:repeat(2,1fr)}}
 /* No Início (celular): sem a barra fixa; logo, sino e foto ficam no cabeçalho e sobem com a página */
 @media(max-width:760px){
@@ -572,7 +572,7 @@
 .cr-ai{grid-column:2;font-size:11.5px;color:var(--mudo)}
 .cr-av{display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;padding:10px 11px;border-radius:12px;background:rgba(227,185,90,.08);border:1px solid rgba(227,185,90,.22);font-size:12px;line-height:1.45;color:var(--mudo)}
 .cr-av svg{flex:none;width:16px;height:16px;color:#E3B95A;margin-top:1px}
-.cr.sem-an *{animation:none!important}.cr.sem-an .cr-l{stroke-dashoffset:0}.cr.sem-an .cr-area,.cr.sem-an .cr-p,.cr.sem-an .cr-vl,.cr.sem-an .cr-b text{opacity:1}.cr.sem-an .cr-b rect{transform:none}
+.cr.sem-an *{animation:none!important}.cr.sem-an .cr-area,.cr.sem-an .cr-p,.cr.sem-an .cr-vl,.cr.sem-an .cr-b text{opacity:1}
 @keyframes crRisca{to{stroke-dashoffset:0}}@keyframes crAp{to{opacity:1}}@keyframes crCresce{to{transform:scaleY(1)}}@keyframes crSobe{from{opacity:0;transform:translateY(8px)}}@keyframes crLarg{from{width:0}}
 @media(prefers-reduced-motion:reduce){.cr *{animation:none!important}.cr .cr-l{stroke-dashoffset:0}.cr .cr-area,.cr .cr-p,.cr .cr-vl,.cr .cr-b text{opacity:1}.cr .cr-b rect{transform:none}}
 .cr-atalho{display:flex;align-items:center;gap:12px;width:100%;margin:14px 0 4px;padding:13px 14px;border-radius:16px;border:1px solid rgba(127,179,184,.35);background:linear-gradient(140deg,rgba(46,111,115,.45),rgba(46,111,115,.12));color:var(--creme);font:inherit;text-align:left;cursor:pointer}

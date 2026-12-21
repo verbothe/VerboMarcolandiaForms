@@ -11,7 +11,7 @@ Tudo o que é da igreja agora fica em poucos lugares:
 | Logo grande (topo e tela de login) | `logo.png` (fundo transparente, ~800 px de largura) |
 | Ícone pequeno (aba do navegador, telas vazias, tela de carregamento) | `marca.png` |
 | Foto de fundo do topo | `fundo.jpg` |
-| Ícones do app instalado no celular | `icon-180.png`, `icon-192.png`, `icon-512.png`, `badge-96.png` |
+| Ícones do app instalado no celular | `icone-180.png`, `icone-192.png`, `icone-512.png`, `badge-96.png` |
 | Nome do app instalado | `manifest.webmanifest` e `manifest-lideranca.webmanifest` |
 | Cores | variáveis `--mata`, `--musgo`, `--creme`, `--laranja`, `--rosa` no `<style>` de cada página |
 

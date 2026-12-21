@@ -60,7 +60,7 @@
 .lg-tela .msg:empty{display:none}.lg-tela .msg{margin:12px 0 0}
 @media(min-width:900px){.lg-ceu{height:50vh}.lg-folha{padding-top:200px}}
 @media(prefers-reduced-motion:reduce){.lg-tela *{animation:none!important;transition:none!important}.lg-nome{clip-path:none}}
-</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI=' 'sha256-Rt1lNTi3nEPKLCC76IMWrXFfeDZ4kMOeXbgJmhCCPgQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="marca.png"><meta name="theme-color" content="#0D161B"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VerboMarcolândia"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;600&display=swap"><style>[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
+</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI=' 'sha256-65LI0SPh/Iwoz3beW8pgUf2ch4pKXdbaH3e51hEqivM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><link rel="icon" href="marca.png"><meta name="theme-color" content="#0D161B"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="VerboMarcolândia"><link rel="apple-touch-icon" href="icone-180.png"><link rel="manifest" href="manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;600&display=swap"><style>[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
 :root{--mata:#0A0F14;--musgo:#2E6F73;--creme:#EADCC8;--petala:#F3EADB;--laranja:#C6601F;--rosa:#7FB3B8;--linha:rgba(234,220,200,.16);--vidro:rgba(234,220,200,.07);--mudo:rgba(234,220,200,.68);--erro:#FFA08F}
 *{box-sizing:border-box;margin:0}html{color-scheme:dark}
 body{font:16px/1.55 Figtree,system-ui,sans-serif;background:var(--mata);color:var(--creme);min-height:100vh;-webkit-font-smoothing:antialiased}
@@ -83,7 +83,7 @@ select option{color:#0A0F14;background:#EADCC8}input::placeholder,textarea::plac
 .ok{text-align:center;padding:20px 0}.ok img{width:76px;margin-bottom:16px}.ok p{margin:8px 0 22px;color:var(--mudo)}
 .lista{display:grid;gap:12px;margin-top:20px}.item{display:block;text-decoration:none;padding:18px 20px;border:1px solid var(--linha);border-radius:16px;background:var(--vidro)}
 .item:hover{border-color:var(--laranja)}.item strong{display:block;font:600 1.15rem Fraunces,Georgia,serif}.item span{color:var(--mudo)}
-.pe{text-align:center;margin-top:26px;color:var(--mudo);font-size:14px}
+
 .login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}.login .card{width:min(420px,100%);text-align:left}.login .logo{margin:0 0 22px;width:min(44vw,160px)}.login p{margin-bottom:22px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 12px;border-bottom:1px solid var(--linha);background:var(--mata);position:relative;z-index:5;flex:none}
 .top nav{flex:1;display:flex;gap:4px;overflow-x:auto}.top nav button{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--mudo);font:inherit;font-weight:500;padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
@@ -98,8 +98,8 @@ select option{color:#0A0F14;background:#EADCC8}input::placeholder,textarea::plac
 .hb{display:grid;grid-template-columns:minmax(90px,150px) 1fr 40px;gap:10px;align-items:center;margin:10px 0}.hb b{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--laranja),var(--rosa))}.hb em{font-style:normal;text-align:right}
 .pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.pill{font:inherit;color:var(--creme);background:none;border:1px solid var(--linha);border-radius:999px;padding:8px 16px;cursor:pointer}.pill.on{background:var(--creme);color:var(--mata);font-weight:600}
 .filtros{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px;align-items:center}.filtros input,.filtros select{width:auto;flex:1;min-width:150px}.filtros label{color:var(--mudo);display:flex;gap:8px;align-items:center}
-.tw{overflow-x:auto;border:1px solid var(--linha);border-radius:16px}.tb{width:100%;border-collapse:collapse;min-width:560px}.tb th,.tb td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--linha)}
-.tb th{font-weight:500;color:var(--mudo);font-size:14px}.tb tr[data-id]{cursor:pointer}.tb tr[data-id]:hover{background:var(--vidro)}.tb tr:last-child td{border-bottom:0}
+.tw{overflow-x:auto;border:1px solid var(--linha);border-radius:16px}.tb th,.tb td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--linha)}
+.tb tr[data-id]{cursor:pointer}.tb tr:last-child td{border-bottom:0}
 .bd{display:inline-block;padding:3px 12px;border-radius:999px;font-size:13px;background:rgba(198,96,31,.2);color:var(--laranja)}.bd.fe{background:rgba(46,111,115,.5);color:var(--creme)}
 .vazio{text-align:center;padding:48px 0;color:var(--mudo)}.vazio img{margin-bottom:12px;opacity:.9}
 .dr{position:fixed;inset:0 0 0 auto;width:min(440px,100%);background:#0F1A20;border-left:1px solid var(--linha);padding:24px;overflow:auto;z-index:30;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}.dr[hidden]{display:none}
@@ -163,7 +163,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .rc{padding:16px;border:1px solid var(--linha);border-radius:18px;background:var(--vidro);cursor:pointer}.rc:hover{border-color:rgba(234,220,200,.32)}
 .rc header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
 .rc header strong{display:block;font:600 1.1rem Fraunces,Georgia,serif;overflow-wrap:anywhere}.rc header small{color:var(--mudo)}.rc header .bd{flex:none}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.kv .w{grid-column:1/-1}.kv dt{color:var(--mudo);font-size:13px}.kv dd{margin:1px 0 0;overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.kv dt{color:var(--mudo);font-size:13px}
 .rc a.wa{margin-left:8px;display:inline-block;padding:3px 10px;border-radius:999px;background:var(--musgo);color:var(--creme);font-size:13px;text-decoration:none}
 .mf{grid-column:1/-1;padding-top:12px;border-top:1px solid var(--linha)}.mf .g2{grid-template-columns:1fr 1fr}@media(max-width:560px){.mf .g2{grid-template-columns:1fr}}.mf .op span{padding:8px 14px;font-size:15px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 100px);z-index:50;padding:10px 18px;border-radius:999px;background:var(--creme);color:var(--mata);font-weight:600}
@@ -182,7 +182,7 @@ a.btn{display:inline-flex;align-items:center;justify-content:center;text-decorat
 .acoes{display:flex;gap:8px;align-items:center}
 .ic{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--linha);background:none;color:var(--creme);display:grid;place-items:center;cursor:pointer}.ic svg{width:20px;height:20px}.ic.on{background:var(--musgo);border-color:var(--musgo)}
 @media(max-width:380px){.brand{gap:8px}.top img{height:26px}.ig b,.ig small{font-size:12.5px}.top{padding-left:12px;padding-right:12px}}
-.pwa .bell{width:44px;height:44px;border-radius:50%;background:var(--musgo);display:grid;place-items:center;grid-row:1/3}.pwa .bell svg{width:22px;height:22px}
+.pwa .bell svg{width:22px;height:22px}
 
 /* --- ajustes Marcolândia: barra superior mais baixa e sem rolagem lateral --- */
 html,body{overflow-x:hidden}
@@ -214,7 +214,7 @@ body.in::after{background:linear-gradient(180deg,rgba(10,15,20,.62) 0%,rgba(10,1
 .top{background:rgba(10,15,20,.55)}
 .top::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2)}
 .card{background:rgba(10,15,20,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.kpi,.rc,.mb,.fr,.tw{background:rgba(10,15,20,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.kpi,.rc,.mb,.fr{background:rgba(10,15,20,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .dr{background:rgba(12,28,33,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 .pwa{background:rgba(15,40,45,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 @media(max-width:760px){.top nav{background:rgba(10,15,20,.72);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}}
@@ -222,9 +222,9 @@ body.in::after{background:linear-gradient(180deg,rgba(10,15,20,.62) 0%,rgba(10,1
 /* --- efeito vidro estilo iPhone (Liquid Glass) --- */
 :root{--g-bg:linear-gradient(140deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.05) 42%,rgba(255,255,255,.03) 60%,rgba(255,255,255,.09) 100%);--g-borda:rgba(255,255,255,.20);--g-luz:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.08);--g-sombra:0 10px 34px rgba(0,0,0,.32);--g-blur:blur(26px) saturate(1.8)}
 body.in::after{background:linear-gradient(180deg,rgba(10,15,20,.45) 0%,rgba(10,15,20,.62) 40%,rgba(10,15,20,.76) 100%)}
-.card,.kpi,.rc,.mb,.fr,.tw,.dr,.pwa{background:var(--g-bg),rgba(10,15,20,.28);border:1px solid var(--g-borda);box-shadow:var(--g-luz),var(--g-sombra);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
+.card,.kpi,.rc,.mb,.fr,.dr,.pwa{background:var(--g-bg),rgba(10,15,20,.28);border:1px solid var(--g-borda);box-shadow:var(--g-luz),var(--g-sombra);-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur)}
 .card{border-radius:26px}
-.kpi,.rc,.mb,.fr,.tw{border-radius:22px}
+.kpi,.rc,.mb,.fr{border-radius:22px}
 .rc:hover,.mb[data-id]:hover{border-color:rgba(255,255,255,.34)}
 .dr{border-radius:28px 0 0 28px;background:var(--g-bg),rgba(10,15,20,.62)}
 input,select,textarea{background-color:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 2px rgba(0,0,0,.18)}
@@ -241,7 +241,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(255,255,2
  .main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 112px)}
  body.in .pwa{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.kpi,.rc,.mb,.fr,.tw,.dr,.pwa,.top nav{background:rgba(10,15,20,.9)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.kpi,.rc,.mb,.fr,.dr,.pwa,.top nav{background:rgba(10,15,20,.9)}}
 
 /* topo: sem desfoque (no iPhone o desfoque embaçava o logo e o nome) */
 .top{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(10,15,20,.86)}
@@ -340,7 +340,7 @@ body{background:transparent}
 @supports (-webkit-touch-callout:none){.top{padding-top:calc(env(safe-area-inset-top,0px) + 26px)}}
 @media (display-mode:standalone){@supports (-webkit-touch-callout:none){.top{padding-top:calc(env(safe-area-inset-top,0px) + 22px)}}}
 </style><meta property="og:type" content="website"><meta property="og:site_name" content="VerboMarcolândia"><meta property="og:title" content="VerboMarcolândia"><meta property="og:description" content="App da Verbo da Vida Marcolândia: agenda das igrejas, Maná Diário, culto ao vivo e avisos."><meta property="og:url" content="https://verbothe.github.io/VerboMarcolandiaForms/admin.html"><meta property="og:image" content="https://verbothe.github.io/VerboMarcolandiaForms/og.jpg?v=5"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary_large_image"><meta name="description" content="App da Verbo da Vida Marcolândia: agenda das igrejas, Maná Diário, culto ao vivo e avisos."><title>VerboMarcolândia</title><script src="instalar.js"></script><script src="atualizar.js"></script><script src="config.js"></script><script src="marca.js"></script><script src="form.js"></script><script src="editor.js"></script><script src="perfil.js"></script><script src="inicio.js"></script><script src="agenda.js"></script><script src="culto.js"></script><script src="recuperar.js"></script><link rel="stylesheet" href="pro.css"><script src="puxar.js" defer></script><script src="nav.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.9/dist/umd/supabase.min.js"></script><script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("gesturechange",e=>e.preventDefault())</script></head><body>
+<script src="vendor/supabase-2.110.9.js"></script><script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("gesturechange",e=>e.preventDefault())</script></head><body>
 <div class="splash" id="sp" role="status" aria-label="Carregando"><img class="sp-logo" src="logo.png" alt=""><span class="sp-barra"></span></div>
 <section class="lg-tela intro" id="login" hidden>
 <div class="lg-ceu" aria-hidden="true"><svg class="lg-ondas" viewBox="0 0 400 460" preserveAspectRatio="xMidYMid slice"><defs>
@@ -394,7 +394,6 @@ const CN={whatsapp:"WhatsApp",ligacao:"Ligação",visita:"Visita",sms:"Mensagem 
 const tf=f=>f&&f.fields.find(x=>x.type=="tel"),nf=f=>f.fields.find(x=>x.id=="nome")||f.fields.find(x=>x.type=="text");
 const num=t=>{let d=String(t||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length==10||d.length==11)d="55"+d;return d.length>=12&&d.length<=15?d:""};
 const waUrl=(t,n)=>{const d=num(t),p=String(n||"").trim().split(/\s+/)[0];return d?"https://wa.me/"+d+"?text="+encodeURIComponent(String((self.IGREJA||{}).mensagemWhatsApp||"Olá{nome}!").replace("{nome}",p?", "+p:"")):""};
-const cell=(c,r)=>{const v=c.type=="date"?dd(r.data[c.id]):val(r.data[c.id]);if(c.type!="tel"||!v)return esc(v);const u=waUrl(v,r.data.nome);return esc(v)+(u?' <a class="wa" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">WhatsApp</a>':"")};
 const toast=t=>{const e=$("#ts");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},1800)};
 const cl=c=>c.canal=="situacao"?"Situação alterada":(CN[c.canal]||c.canal);
 const refresh=()=>{if(tab=="caixa")lista();else if(tab=="contatos")clist()};
@@ -458,7 +457,16 @@ $$("nav button").forEach(b=>b.onclick=()=>{if(dirty&&!confirm("Há alterações 
 addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 const NAVOK=t=>({painel:forms.some(f=>["relatorio-culto","acolhe"].includes(f.slug)),contatos:forms.some(f=>f.slug=="acolhe"),caixa:forms.length>0,acessos:!LITE}[t]??true);
 const NOMENU=t=>t=="painel"||t=="contatos"||t=="acessos"||t=="pedidos";/* Acessos fica dentro do Perfil */
-function mostrar(){$("#dr").hidden=true;$$("nav button").forEach(b=>b.hidden=!NAVOK(b.dataset.t)||NOMENU(b.dataset.t));if(!NAVOK(tab))tab="inicio";$("#shell").classList.add("in-modo");if(mostrar.u!==tab){const mm=$("#main"),pos=mostrar.pos||(mostrar.pos={});if(mostrar.u)pos[mostrar.u]=mm.scrollTop;mostrar.u=tab;if(self.__volta){/* gesto de voltar do iPhone: sem animação e na mesma rolagem da "foto" que o iOS mostrou */const y=pos[tab]||0;mm.scrollTop=y;requestAnimationFrame(()=>{mm.scrollTop=y;setTimeout(()=>{if(mostrar.u==tab)mm.scrollTop=y},60)})}else{mm.scrollTop=0;mm.classList.remove("entrando");void mm.offsetWidth;mm.classList.add("entrando");if(mm.animate&&!matchMedia("(prefers-reduced-motion:reduce)").matches)mm.animate([{opacity:0},{opacity:1}],{duration:180,easing:"ease-out"})}clearTimeout(mostrar.t);mostrar.t=setTimeout(()=>mm.classList.remove("entrando"),700)}$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab||(b.dataset.t=="inicio"&&(tab=="painel"||tab=="contatos"))));if(!forms.length&&!["acessos","perfil","inicio","agenda","pedidos"].includes(tab)&&!(LITE&&tab=="editor")){$("#main").innerHTML='<div class="vazio"><img src="marca.png" alt="" width="64"><p>'+(LITE?"Seu acesso ainda não tem formulários liberados. Peça a um administrador.":"Nenhum formulário encontrado. Rode o schema.sql no Supabase.")+"</p></div>";return}
+/* transições de tela: "ir" entra da direita, "volta" da esquerda, "aba" sobe de leve */
+const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),CALMO=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+let toqueVolta=0;document.addEventListener("click",e=>{if(e.target.closest('[aria-label="Voltar"],[aria-label="Fechar"],[data-pf="voltar"]'))toqueVolta=Date.now()},true);
+/* no iPhone o gesto de arrastar já mostra a tela anterior; só anima quando foi um botão do app */
+const voltaAnima=()=>!IOS||Date.now()-toqueVolta<900;
+self.animarTela=(modo,el)=>{el=el||$("#main");if(!el.animate||CALMO())return;el.getAnimations().forEach(a=>a.cancel());
+ const K={ir:[{opacity:0,transform:"translateX(28px)"},{opacity:1,transform:"none"}],volta:[{opacity:0,transform:"translateX(-28px)"},{opacity:1,transform:"none"}],aba:[{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}]};
+ el.animate(K[modo]||K.aba,{duration:modo=="aba"?240:280,easing:"cubic-bezier(.22,.8,.24,1)"})};
+self.voltaAnima=voltaAnima;
+function mostrar(){$("#dr").hidden=true;$$("nav button").forEach(b=>b.hidden=!NAVOK(b.dataset.t)||NOMENU(b.dataset.t));if(!NAVOK(tab))tab="inicio";$("#shell").classList.add("in-modo");if(mostrar.u!==tab){const mm=$("#main"),pos=mostrar.pos||(mostrar.pos={});if(mostrar.u)pos[mostrar.u]=mm.scrollTop;mostrar.de=mostrar.u;mostrar.u=tab;if(self.__volta){/* volta na mesma rolagem; no gesto do iPhone sem animação, para casar com a "foto" que o iOS mostrou */const y=pos[tab]||0;mm.scrollTop=y;if(voltaAnima())self.animarTela("volta",mm);requestAnimationFrame(()=>{mm.scrollTop=y;setTimeout(()=>{if(mostrar.u==tab)mm.scrollTop=y},60)})}else{mm.scrollTop=0;mm.classList.remove("entrando");void mm.offsetWidth;mm.classList.add("entrando");self.animarTela(NOMENU(tab)?"ir":"aba",mm)}clearTimeout(mostrar.t);mostrar.t=setTimeout(()=>mm.classList.remove("entrando"),700)}$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==tab||(b.dataset.t=="inicio"&&(tab=="painel"||tab=="contatos"))));if(!forms.length&&!["acessos","perfil","inicio","agenda","pedidos"].includes(tab)&&!(LITE&&tab=="editor")){$("#main").innerHTML='<div class="vazio"><img src="marca.png" alt="" width="64"><p>'+(LITE?"Seu acesso ainda não tem formulários liberados. Peça a um administrador.":"Nenhum formulário encontrado. Rode o schema.sql no Supabase.")+"</p></div>";return}
 ({painel,caixa,contatos,editor:LITE?()=>EditorPro.soVer({...ctxEd(),forms:()=>fTodos.filter(f=>f.ativo!==false)}):()=>EditorPro.abrir(ctxEd()),acessos,pedidos,perfil:()=>Perfil.abrir(ctxEd()),inicio:()=>Inicio.abrir(ctxEd()),agenda:()=>Agenda.abrir(ctxEd())})[tab]()}
 function painel(){
  const lim=per?Date.now()-per*864e5:0,dt=r=>r.data.data||ld(r),ok=r=>new Date(dt(r)).getTime()>=lim;
@@ -497,7 +505,7 @@ function rcard(r,f){const title=rtit(r,f);
 const ESC_ID=["origem","jotform_id","_editado"];/* campos internos da importação, não aparecem no detalhe */
 const lab=(f,r,i)=>(f.fields.find(x=>x.id==i)||{}).label||r.labels[i]||i;
 /* Pedidos encaminhados para mim (oração, visita/gabinete ou encaminhamento manual) */
-async function pedidos(){const mm=$("#main"),bar='<div class="bar pf-bar"><button type="button" class="pf-volta" id="pdv" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h1>Pedidos para mim</h1></div>',volta=()=>{const b=$('nav [data-t="perfil"]');b&&b.click()};
+async function pedidos(){const mm=$("#main"),bar='<div class="bar pf-bar"><button type="button" class="pf-volta" id="pdv" aria-label="Voltar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button><h1>Pedidos para mim</h1></div>',volta=()=>{/* volta para onde a pessoa estava (Início, Perfil…); aberto direto pela notificação, vai ao Início */if(mostrar.de&&mostrar.de!="pedidos")history.back();else{const b=$('nav [data-t="inicio"]');b&&b.click()}};
  mm.innerHTML=bar+'<section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section>';$("#pdv").onclick=volta;
  const{data,error}=await sb.rpc("meus_pedidos");if(tab!="pedidos")return;const ls=data||[];
  const T={oracao:"🙏 Pedido de oração",gabinete:"⛪ Visita ou gabinete",manual:"📨 Encaminhado para você"},S={novo:"Novo",orei:"🙏 Orei",atendido:"✓ Atendido"};
@@ -563,7 +571,7 @@ function abrir(id){const r=resp.find(x=>x.id==id),f=forms.find(x=>x.slug==r.form
   +(nums.length?'<div class="dnum">'+nums.map(i=>'<div><b>'+(esc(val(r.data[i]))||"—")+"</b><small>"+esc(lab(f,r,i))+"</small></div>").join("")+"</div>":"")
   +'<dl class="dls">'+rest.map(i=>{const t=tp(i),v=t=="date"?dd(r.data[i]):val(r.data[i]);return "<div><dt>"+esc(lab(f,r,i))+"</dt><dd>"+((self.FX&&FX.html(t,r.data[i]))||esc(v)||"—")+"</dd>"+(f.slug=="acolhe"&&i=="pedido"&&v?'<button class="btn sm enc-bt" id="encb" type="button">📨 Encaminhar este pedido</button>':"")+"</div>"}).join("")+"</dl>"
   +(f.slug=="acolhe"?(val(r.data.pedido)?"":'<button class="btn sec enc-bt" id="encb" type="button">📨 Encaminhar esta ficha</button>')+'<div id="encl" class="enc-hist"></div>':"")+(LITE?"":'<div class="acts"><button class="btn" id="edr" type="button">Editar resposta</button><button class="btn sec rm" id="rm" type="button">Excluir resposta</button></div>');
- if(!(history.state&&history.state.dr))history.pushState({t:tab,dr:1},"","#"+tab);$("#dr").hidden=false;$("#dr").scrollTop=0;$("#fx").onclick=fechar;
+ if(!(history.state&&history.state.dr))history.pushState({t:tab,dr:1},"","#"+tab);abrirDr();$("#dr").scrollTop=0;$("#fx").onclick=fechar;
  if($("#edr"))$("#edr").onclick=()=>editarResp(r,f);
  if($("#encb")){$("#encb").onclick=()=>encaminharFicha(r,f);encHist(r)}
  if($("#stb"))$("#stb").onclick=async()=>{
@@ -605,8 +613,10 @@ async function acao(b){const u=b.dataset.u,r=b.dataset.r,m=mem.find(x=>x.user_id
  if(b.dataset.x){if(!confirm("Excluir "+n+" da lista?"))return;q=await sb.from("members").delete().eq("user_id",u)}
  else{if(r=="admin"&&!confirm("Dar acesso TOTAL a "+n+"? Administradores editam formulários, excluem respostas e controlam os acessos."))return;if(r=="removido"&&!confirm("Remover o acesso de "+n+"?"))return;q=await sb.from("members").update({role:r}).eq("user_id",u)}
  if(q.error)alert(q.error.message||"Não foi possível concluir.");acessos()}
-function fechar(){if(history.state&&history.state.dr){history.back();return}$("#dr").hidden=true}
-addEventListener("popstate",e=>{if($("#shell").hidden)return;const s=e.state||{};$("#dr").hidden=!s.dr;
+function abrirDr(){const d=$("#dr");d.getAnimations&&d.getAnimations().forEach(a=>a.cancel());d.hidden=false}
+function fecharDr(){const d=$("#dr");if(d.hidden)return;if(!d.animate||CALMO()||!voltaAnima()){d.hidden=true;return}d.getAnimations().forEach(a=>a.cancel());d.animate([{transform:"none"},{transform:"translateX(100%)"}],{duration:240,easing:"cubic-bezier(.4,0,.8,.4)"}).finished.then(()=>{if(!(history.state&&history.state.dr))d.hidden=true},()=>{})}
+function fechar(){if(history.state&&history.state.dr){history.back();return}fecharDr()}
+addEventListener("popstate",e=>{if($("#shell").hidden)return;const s=e.state||{};if(s.dr)abrirDr();else fecharDr();
  if(s.t&&s.t!=tab&&!s.dr){if(dirty&&tab=="editor"&&!confirm("Há alterações não salvas neste formulário. Sair sem salvar?")){history.pushState({t:tab},"","#"+tab);return}dirty=false;tab=s.t;self.__volta=true;try{mostrar()}finally{self.__volta=false}}});document.addEventListener("keydown",e=>e.key=="Escape"&&fechar());
 function csv(){const f=forms.find(x=>x.slug==cx.slug),rs=filtrar(),ids=[...new Set([...FX.campos(f.fields).map(x=>x.id),...rs.flatMap(r=>Object.keys(r.data))])];
  const q=v=>{let s=String(v??"");if(/^[=@\t\r]/.test(s)||(/^[+-]/.test(s)&&!/^[+-][\d\s().-]+$/.test(s)))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'},lb=i=>(f.fields.find(x=>x.id==i)||{}).label||(rs.find(r=>r.labels[i])||{labels:{}}).labels[i]||i;

@@ -83,6 +83,7 @@
       if (!(history.state && history.state.pf)) history.pushState(Object.assign({}, history.state, { t: "perfil", pf: id }), "", "#perfil");
       main.innerHTML = '<div class="bar pf-bar"><button type="button" class="pf-volta" data-pf="voltar" aria-label="Voltar">' + IC.volta + "</button><h1>" + titulo + "</h1></div>" + corpo + '<p class="msg" id="pf-msg" role="status"></p>';
       window.scrollTo(0, 0);
+      if (self.animarTela) self.animarTela("ir");
     }
     var aviso = function (t, ruim) { var msg = main.querySelector("#pf-msg"); if (!msg) return; msg.textContent = t; msg.className = "msg" + (ruim ? "" : " ok"); msg.scrollIntoView({ behavior: "smooth", block: "nearest" }); };
     var formsHtml = function () { return papel == "admin" ? '<span class="pf-chip">Todos os formulários</span>' : (fs.length ? fs.map(function (f) { return '<span class="pf-chip">' + esc(f.title) + "</span>"; }).join("") : '<span class="mu">Nenhum formulário liberado ainda.</span>'); };
@@ -199,7 +200,7 @@
       if (k == "acessos") { var n = document.querySelector('nav [data-t="acessos"]'); if (n) n.click(); return; }
       if (k == "sair") { var s = document.getElementById("sair"); if (s) s.click(); }
     };
-    pfVolta = function () { if (main.querySelector(".pf-bar") && sub && !(history.state && history.state.pf) && (history.state || {}).t == "perfil") lista(); };
+    pfVolta = function () { if (main.querySelector(".pf-bar") && sub && !(history.state && history.state.pf) && (history.state || {}).t == "perfil") { lista(); if (self.animarTela && self.voltaAnima && self.voltaAnima()) self.animarTela("volta"); } };
     lista();
   }
   function quadrado(file, lado) {

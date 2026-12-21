@@ -438,3 +438,4 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 -- 2026-12-20: caixa de notificações (sino do topo). Tabela notificacoes (user_id, titulo, corpo, ir, tag, lida);
 -- RLS: cada um vê/marca só as suas. Gravada pelas Edge Functions notificar, mana e importar-agenda a cada aviso.
 -- Cron limpar-notificacoes apaga as com mais de 60 dias.
+-- 2026-12-20: políticas de notificacoes com (select auth.uid()) (desempenho).
