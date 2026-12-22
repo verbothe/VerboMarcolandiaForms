@@ -447,3 +447,6 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 -- 2026-12-21: papel "membro" (o básico: Início, Maná, agenda, avisos; sem formulários e sem números de culto).
 -- Quem cria acesso agora entra como membro (liberar_ao_confirmar, novo_membro, criar_meu_acesso). e_gestao e salvar_push incluem membro.
 -- 2026-12-21: membro pode receber formulários (pode_ver e meus_formularios incluem membro); continua sem números de culto.
+
+-- 2026-12-22: painel da urna no app. Tabela urna_acessos (sem acesso direto; só por RPC): meu_nivel_urna,
+-- urna_acessos_lista e urna_definir (admin). Edge Function "urna" (urna.ts) usa o segredo FIREBASE_SA.

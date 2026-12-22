@@ -650,3 +650,29 @@
 .pf-pg span{color:var(--mudo);font-size:14px;line-height:1.35}
 .pf-pg small{color:#E3B95A;font-size:12.5px}
 .pf-pg .lk{flex:none;color:#e58a6a;font-size:13.5px}
+
+/* Acessos da urna */
+.pf-ua{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.pf-ua:first-child{border-top:0;padding-top:0}
+.pf-ua>span{flex:1;min-width:0;display:flex;flex-direction:column}.pf-ua small{color:var(--mudo);font-size:12px}
+.pf-ua select{flex:none;width:auto;min-width:140px}
+
+/* Painel da urna aberto por cima do app */
+.urna-ov{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#111113}
+.urna-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#0b1214;border-bottom:1px solid rgba(255,255,255,.08)}
+.urna-bar h2{margin:0;font-size:17px}
+.urna-ov iframe{flex:1;width:100%;border:0;background:#111113;padding-bottom:env(safe-area-inset-bottom,0px)}
+
+/* Resumo da urna no Início */
+.in-urna [data-urna].card{cursor:pointer}
+.ur-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ur-c{display:flex;flex-direction:column;min-width:0;padding:12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.ur-c small{color:var(--mudo);font-size:11.5px;line-height:1.25}
+.ur-c b{font-size:28px;line-height:1.1;margin-top:6px;color:#E3B95A}
+.ur-s{font-size:12px;color:var(--mudo);margin-bottom:8px}
+.ur-c ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;counter-reset:ur}
+.ur-c li{display:flex;align-items:center;gap:6px;font-size:13px;counter-increment:ur;min-width:0}
+.ur-c li::before{content:counter(ur) "º";color:#E07A35;font-weight:700;font-size:12px;flex:none}
+.ur-c li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ur-c li i{font-style:normal;font-weight:700;font-size:12.5px;color:var(--creme)}
+.ur-c .mu{font-size:12.5px;margin:0}

@@ -45,6 +45,7 @@
     sobre: I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
     sair: I('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>'),
     seta: I('<path d="m9 6 6 6-6 6"/>'),
+    urna: I('<rect x="4" y="9" width="16" height="12" rx="2"/><path d="M8 9V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v4M9 13h6"/>'),
     volta: I('<path d="m15 6-6 6 6 6"/>')
   };
   var sinoOn = function () { var b = document.getElementById("sino"); return !!(b && b.classList.contains("on")); };
@@ -61,6 +62,7 @@
     if (papel == "admin") { try { pend = (await sb.from("members").select("user_id", { count: "exact", head: true }).eq("role", "pendente")).count || 0; } catch (e) {} }
     var sub = null, ped = null;
     try { ped = (await sb.rpc("meus_pedidos")).data || []; } catch (e) {}
+    var urna = null; try { urna = (await sb.rpc("meu_nivel_urna")).data; } catch (e) {}
     var pedNovos = (ped || []).filter(function (p) { return p.status == "novo"; }).length;
 
     function lista() {
@@ -73,8 +75,9 @@
           item("senha", IC.senha, "Senha e segurança") +
           (document.getElementById("sino") ? item("avisos", IC.sino, "Notificações", sinoOn() ? "Ativadas" : "Desligadas") : "") +
           (papel == "membro" && !fs.length ? "" : item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length))) +
+          (urna ? item("urna", IC.urna, "Apuração da urna", urna == "admin" ? "Administrador" : "Leitura") : "") +
           (ped && ped.length ? item("pedidos", IC.sino, "Pedidos para mim", pedNovos ? '<b class="pf-bolha">' + pedNovos + "</b>" : String(ped.length)) : "")) +
-        (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + item("avag", IC.sino, "Enviar notificação")) : "") +
+        (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + item("avag", IC.sino, "Enviar notificação") + item("urnaac", IC.urna, "Acessos da urna")) : "") +
         grupo("App", item("sobre", IC.sobre, "Sobre o app")) +
         '<div class="pf-grupo pf-g-sair">' + item("sair", IC.sair, "Sair da conta", null, "perigo") + "</div>";
     }
@@ -140,6 +143,43 @@
         aviso("Senha alterada.");
       };
     }
+    // Quem pode ver o painel de apuração da urna: leitura (só vê) ou administrador (exclui, importa, tudo)
+    async function urnaAcessos() {
+      tela("urnaac", "Acessos da urna",
+        '<section class="card pf-sec"><p class="mu" style="margin:0 0 12px">Escolha quem pode abrir o painel de apuração da urna. <b>Leitura</b>: só vê. <b>Administrador</b>: também exclui votos e importa dados.</p><div id="pf-ua"><span class="sk sk-s"></span><span class="sk sk-s"></span></div></section>' +
+        '<section class="card pf-sec"><h3 class="pf-h3">Ligação com o painel</h3><p class="mu" id="pf-ust" style="margin:0 0 12px">Conferindo…</p><button class="btn sec" id="pf-ucf" type="button" hidden>Configurar o painel</button></section>');
+      var $q = function (x) { return main.querySelector(x); };
+      var NV = [["", "Sem acesso"], ["leitura", "Leitura"], ["admin", "Administrador"]];
+      var r = await sb.rpc("urna_acessos_lista"), ls = r.data || [];
+      $q("#pf-ua").innerHTML = ls.length ? ls.map(function (p) {
+        var dono = p.papel == "admin";
+        return '<div class="pf-ua"><span>' + esc(p.nome) + (dono ? "<small>Administrador do app</small>" : "") + '</span><select data-ua="' + esc(p.id) + '"' + (dono ? " disabled" : "") + ' aria-label="Acesso de ' + esc(p.nome) + '">' +
+          NV.map(function (n) { return '<option value="' + n[0] + '"' + ((p.nivel || "") == n[0] ? " selected" : "") + ">" + n[1] + "</option>"; }).join("") + "</select></div>";
+      }).join("") : '<p class="mu">Ninguém no app ainda.</p>';
+      $q("#pf-ua").onchange = async function (e) {
+        var sl = e.target.closest("[data-ua]"); if (!sl) return;
+        sl.disabled = true;
+        var q = await sb.rpc("urna_definir", { p_user: sl.dataset.ua, p_nivel: sl.value || null });
+        sl.disabled = false;
+        aviso(q.error ? "Não foi possível salvar." : sl.value ? "Acesso salvo." : "Acesso retirado.", !!q.error);
+      };
+      var st = $q("#pf-ust"), cf = $q("#pf-ucf");
+      var t = await sb.functions.invoke("urna", { body: { acao: "contagem" } }).catch(function () { return {}; });
+      var d = t && t.data;
+      if (d && d.erro == "nao_configurado") { st.innerHTML = "Falta um passo: colocar a chave do Firebase (<b>FIREBASE_SA</b>) nos segredos das Edge Functions do Supabase."; }
+      else if (d && d.lideres) { st.textContent = "Ligado ✓ · " + d.lideres.envios + " votos de liderados e " + d.voluntarios.envios + " de líderes até agora."; cf.hidden = false; cf.textContent = "Atualizar permissões do painel"; }
+      else { st.textContent = "Ainda sem ligação com o painel: " + ((d && d.erro) || "tente de novo em instantes."); cf.hidden = false; }
+      cf.onclick = async function () {
+        cf.disabled = true; cf.textContent = "Configurando…";
+        var c = await sb.functions.invoke("urna", { body: { acao: "configurar" } }).catch(function (e) { return { error: e }; });
+        cf.disabled = false; cf.textContent = "Atualizar permissões do painel";
+        var cd = c && c.data;
+        if (cd && cd.ok && cd.duvida) aviso("Regras publicadas. O login antigo do painel tem mais de uma conta (" + cd.duvida.join(", ") + "), então nenhuma foi mantida. Use o painel por aqui, pelo app.");
+        else if (cd && cd.ok) aviso("Painel configurado: regras de acesso publicadas" + (cd.contas ? " e " + cd.contas + " conta(s) do login antigo mantida(s) como administrador." : "."));
+        else aviso("Não foi possível configurar: " + ((cd && cd.erro) || "erro"), 1);
+      };
+    }
+
     function avisarAgenda() {
       var MOD = [
         ["📅 Agenda", "📅 Agenda atualizada", "Houve mudança na agenda da igreja. Toque para conferir.", "agenda"],
@@ -235,6 +275,8 @@
       if (k == "forms") return meusForms();
       if (k == "sobre") return sobre();
       if (k == "avag") return avisarAgenda();
+      if (k == "urna") return self.abrirUrna && self.abrirUrna();
+      if (k == "urnaac") return urnaAcessos();
       if (k == "avisos") return avisos();
       if (k == "pedidos") { var np = document.querySelector('nav [data-t="pedidos"]'); if (np) np.click(); return; }
       if (k == "acessos") { var n = document.querySelector('nav [data-t="acessos"]'); if (n) n.click(); return; }
