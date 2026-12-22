@@ -450,3 +450,6 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 
 -- 2026-12-22: painel da urna no app. Tabela urna_acessos (sem acesso direto; só por RPC): meu_nivel_urna,
 -- urna_acessos_lista e urna_definir (admin). Edge Function "urna" (urna.ts) usa o segredo FIREBASE_SA.
+
+-- 2026-12-22: removido o encaminhamento automático (gatilho e função encaminhar_auto). Pedidos do Acolhe só vão
+-- para alguém pela RPC encaminhar(); recebe_oracao/recebe_gabinete servem só para listar essas pessoas primeiro.
