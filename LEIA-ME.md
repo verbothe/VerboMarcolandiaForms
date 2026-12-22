@@ -23,3 +23,6 @@ Tudo o que é da igreja agora fica em poucos lugares:
 4. Preencha o `config.js` e troque as imagens.
 
 Páginas: `index.html` (formulário público) e `admin.html` (aplicativo único: o que cada pessoa vê depende do acesso dela). `lideranca.html` só redireciona para o app.
+
+## Modo claro e escuro
+O escuro é o visual base (`admin.html` e `pro.css`). O claro fica em `claro.css`, **gerado** por `python3 gerar-claro.py`: rode sempre que mudar uma cor. Ajustes à mão vão em `claro-ajustes.css`. A escolha (automático, claro ou escuro) fica em Perfil → Aparência e vale por aparelho.

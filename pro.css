@@ -675,3 +675,10 @@
 .ur-t small{flex-basis:100%}
 .ur-t span{white-space:nowrap}
 .ur-t i{font-style:normal;font-weight:700;color:#E07A35}
+
+/* Aparência (Perfil): automático, claro ou escuro */
+.pf-apar{display:flex;align-items:center;gap:6px;margin:14px 0 4px;padding:8px 8px 8px 16px;border-radius:18px;border:1px solid var(--g-borda);background:rgba(234,220,200,.05)}
+.pf-apar span{flex:1;font-weight:500;font-size:15px}
+.pf-apar button{min-height:38px;padding:0 11px;border:1px solid transparent;border-radius:99px;background:none;color:var(--mudo);font:inherit;font-size:13px;cursor:pointer;transition:background .2s,color .2s}
+.pf-apar button[aria-checked=true]{background:var(--creme);color:var(--mata);font-weight:600}
+@media(max-width:350px){.pf-apar{flex-wrap:wrap}.pf-apar span{flex-basis:100%}}

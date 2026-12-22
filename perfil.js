@@ -70,6 +70,7 @@
       main.innerHTML =
         '<div class="bar"><h1>Perfil</h1></div>' +
         '<button type="button" class="pf-topo-card" data-pf="editar">' + av(m, "grande") + '<span class="pf-id"><strong id="pf-nm">' + esc(m.nome || "Sem nome") + "</strong><small>" + esc(m.email || "") + '</small><span class="pf-papel ' + esc(papel) + '">' + esc(PAPEL[papel] || papel) + '</span></span><span class="pf-sta">' + IC.seta + "</span></button>" +
+        '<div class="pf-apar" role="radiogroup" aria-label="Aparência"><span>Aparência</span>' + [["auto", "Automático"], ["claro", "Claro"], ["escuro", "Escuro"]].map(function (x) { return '<button type="button" role="radio" data-apar="' + x[0] + '" aria-checked="' + (self.aparencia.v == x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>" +
         grupo("Conta",
           item("editar", IC.perfil, "Editar perfil") +
           item("senha", IC.senha, "Senha e segurança") +
@@ -267,6 +268,8 @@
     }
 
     main.onclick = function (e) {
+      var ap = e.target.closest("[data-apar]");
+      if (ap) { self.aparencia.muda(ap.dataset.apar); main.querySelectorAll("[data-apar]").forEach(function (x) { x.setAttribute("aria-checked", x == ap); }); return; }
       var t = e.target.closest("[data-pf]"); if (!t || !main.contains(t)) return;
       var k = t.dataset.pf;
       if (k == "voltar") return history.back();

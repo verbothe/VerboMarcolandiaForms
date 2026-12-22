@@ -1,0 +1,34 @@
+/* Modo claro: ajustes à mão por cima do que gerar-claro.py produz */
+html.claro{color-scheme:light;background:#F6EFE3;--mata:#F6EFE3;--musgo:#2E6F73;--creme:#162E33;--petala:#10262A;--laranja:#C6601F;--rosa:#245C60;--linha:rgba(22,46,51,.18);--vidro:rgba(22,46,51,.06);--mudo:rgba(22,46,51,.76);--erro:#A53420;--g-bg:linear-gradient(140deg,rgba(255,255,255,.92),rgba(255,255,255,.66));--g-borda:rgba(22,46,51,.18);--g-luz:inset 0 1px 0 #fff;--g-sombra:0 8px 26px rgba(70,48,28,.13)}
+/* a barra de hora do iPhone é sempre branca: esta faixa escura mantém a hora legível */
+html.claro::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#1B4A4E;z-index:200;pointer-events:none}
+html.claro body::before{background:radial-gradient(70% 36% at 100% 0,rgba(36,92,96,.30),transparent),radial-gradient(65% 42% at 0 42%,rgba(208,100,34,.22),transparent),radial-gradient(75% 42% at 100% 100%,rgba(36,92,96,.24),transparent),#F6EFE3}
+html.claro body::after,html.claro body.in::after{background:none}
+html.claro #shell.in-modo>.main::before{background:radial-gradient(120% 90% at 100% 0%,rgba(36,92,96,.42),transparent 64%),radial-gradient(90% 80% at 0 0,rgba(208,100,34,.20),transparent 65%)}
+html.claro .splash{background:#F6EFE3}
+html.claro img[src="logo.png"]{content:url(logo-claro.png)}
+html.claro .top{background:transparent}
+html.claro .top nav{background:rgba(255,253,249,.94)}
+html.claro #notb{background:rgba(255,255,255,.85)!important;border-color:rgba(36,92,96,.5)!important}
+html.claro .dr{background:#F6EFE3}
+html.claro .dh{background:rgba(246,239,227,.94)}
+html.claro .in-prox{background:rgba(255,255,255,.8);border-color:rgba(22,46,51,.18)}
+html.claro .nt-pain{background:#FFFDF9}
+html.claro .nt-n{color:#fff;box-shadow:0 0 0 2px #F6EFE3}
+/* login */
+html.claro .lg-tela{background:radial-gradient(120% 80% at 70% 10%,#C6DDDB,#EFE8DB 55%,#F6EFE3)}
+html.claro .lg-tela::before{opacity:.5}
+html.claro .lg-ceu .o4,html.claro .lg-ceu .o4 *{fill:#F6EFE3}
+html.claro .lg-google,html.claro .lg-c input{background:#fff!important}
+html.claro .lg-go{border:0}
+html.claro .btn.wa,html.claro a.wa{color:#fff}
+html.claro .dr .ct{background:rgba(255,255,255,.7)}
+html.claro .stt{background:rgba(255,255,255,.7)}
+html.claro #shell>.top .ic#notb{background:rgba(255,255,255,.85)!important;border-color:rgba(36,92,96,.5)!important}
+html.claro .pf-av{color:#fff}
+/* painel da urna */
+html.claro .urna-ov,html.claro .urna-ov iframe{background:#F6EFE3}
+html.claro .urna-bar{background:#FFFDF9}
+/* gráfico de crescimento: barra e legenda com a mesma cor */
+html.claro .cr-n{fill:#C4901F;background:#C4901F}
+html.claro .cr-k{fill:#2E7F84;background:#2E7F84}
