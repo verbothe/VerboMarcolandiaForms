@@ -146,7 +146,7 @@
     // Quem pode ver o painel de apuração da urna: leitura (só vê) ou administrador (exclui, importa, tudo)
     async function urnaAcessos() {
       tela("urnaac", "Acessos da urna",
-        '<section class="card pf-sec"><p class="mu" style="margin:0 0 12px">Escolha quem pode abrir o painel de apuração da urna. <b>Leitura</b>: só vê. <b>Administrador</b>: também exclui votos e importa dados.</p><div id="pf-ua"><span class="sk sk-s"></span><span class="sk sk-s"></span></div></section>' +
+        '<section class="card pf-sec"><p class="mu" style="margin:0 0 12px">Escolha quem pode abrir o painel de apuração da urna. <b>Leitura</b>: só vê os resultados, sem os nomes de quem votou. <b>Administrador</b>: também exclui votos e importa dados.</p><div id="pf-ua"><span class="sk sk-s"></span><span class="sk sk-s"></span></div></section>' +
         '<section class="card pf-sec"><h3 class="pf-h3">Ligação com o painel</h3><p class="mu" id="pf-ust" style="margin:0 0 12px">Conferindo…</p><button class="btn sec" id="pf-ucf" type="button" hidden>Configurar o painel</button></section>');
       var $q = function (x) { return main.querySelector(x); };
       var NV = [["", "Sem acesso"], ["leitura", "Leitura"], ["admin", "Administrador"]];

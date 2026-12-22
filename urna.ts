@@ -1,7 +1,8 @@
 // @ts-nocheck
 // Edge Function "urna": ponte entre o app e o painel de apuração da urna (Firebase "urna-provisiorio").
 // Quem chama precisa estar logado no app; o nível vem de meu_nivel_urna() (admin do app = admin; outros por urna_acessos).
-//   { acao: "token" }       → token do Firebase com o nível ("leitura" ou "admin") para o painel completo
+//   { acao: "token" }       → administrador: token do Firebase para o painel completo; leitura: só o nível
+//   { acao: "votos" }       → votos anônimos e embaralhados, para o painel de quem tem leitura
 //   { acao: "contagem" }    → números para o resumo (sem nomes de quem votou)
 //   { acao: "configurar" }  → só administrador do app: publica as regras do Firestore e marca as contas do painel como admin
 // Precisa do segredo FIREBASE_SA (JSON da conta de serviço do Firebase) nas Edge Functions do Supabase.
@@ -21,9 +22,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['quem','dep','votos','outro','t'])
         && request.resource.data.votos is list && request.resource.data.votos.size() == 3
         && request.resource.data.quem is string && request.resource.data.quem.size() < 100;
-      // Ler: quem o app liberou (leitura ou admin). Apagar, alterar e importar: só admin.
-      allow read: if request.auth != null && request.auth.token.nivel in ['leitura', 'admin'];
-      allow create, update, delete: if request.auth != null && request.auth.token.nivel == 'admin';
+      // Ler, apagar, alterar e importar: só admin. Quem tem leitura recebe os votos pelo app, sem nomes.
+      allow read, create, update, delete: if request.auth != null && request.auth.token.nivel == 'admin';
     }
   }
 }
@@ -88,6 +88,28 @@ async function contagem(sa) {
   return out;
 }
 
+const embaralhar = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// Para o acesso de leitura: votos sem nome nem hora, fora de ordem, e departamentos embaralhados à parte
+// (servem só para contar participação; não dá para ligar um voto a uma pessoa ou departamento)
+async function anonimos(sa) {
+  const base = "https://firestore.googleapis.com/v1/projects/" + sa.project_id + "/databases/(default)/documents/", out = {};
+  for (const [tp, col] of Object.entries(COLS)) {
+    const votos = [], deps = [];
+    let pg = "";
+    do {
+      const j = await g(sa, base + col + "?pageSize=300&mask.fieldPaths=votos&mask.fieldPaths=dep" + (pg ? "&pageToken=" + encodeURIComponent(pg) : ""));
+      for (const d of j.documents || []) {
+        const f = d.fields || {}, vs = (f.votos && f.votos.arrayValue && f.votos.arrayValue.values) || [];
+        votos.push([0, 1, 2].map((i) => codigo(vs[i] && vs[i].stringValue)));
+        deps.push((f.dep && f.dep.stringValue) || "");
+      }
+      pg = j.nextPageToken || "";
+    } while (pg);
+    out[tp] = { votos: embaralhar(votos), deps: embaralhar(deps) };
+  }
+  return out;
+}
+
 async function configurar(sa) {
   const pid = sa.project_id, feito = { regras: false, contas: 0 };
   const rs = await g(sa, "https://firebaserules.googleapis.com/v1/projects/" + pid + "/rulesets", { method: "POST", body: JSON.stringify({ source: { files: [{ name: "firestore.rules", content: REGRAS }] } }) });
@@ -118,7 +140,9 @@ Deno.serve(async (req) => {
     const bruto = Deno.env.get("FIREBASE_SA");
     if (!bruto) return resp({ erro: "nao_configurado", nivel });
     const sa = JSON.parse(bruto);
+    if (corpo.acao == "votos") return resp({ nivel, ...(await anonimos(sa)) });
     if (corpo.acao == "token") {
+      if (nivel != "admin") return resp({ nivel }); // leitura não entra no Firebase
       const agora = Math.floor(Date.now() / 1000);
       const t = await assinar(sa, { iss: sa.client_email, sub: sa.client_email, aud: "https://identitytoolkit.googleapis.com/google.identity.identitytoolkit.v1.IdentityToolkit", iat: agora, exp: agora + 3600, uid: "app-" + u.user.id, claims: { nivel } });
       return resp({ token: t, nivel });
