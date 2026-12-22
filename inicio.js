@@ -159,20 +159,20 @@
   // Começa a buscar o Início enquanto o app ainda carrega os formulários
   var adiantado = null;
   function adiantar(sb) { if (!memo.pronto && !adiantado) adiantado = buscarTudo({ sb: sb }).catch(function () { adiantado = null; return buscarTudo({ sb: sb }); }); }
-  // Resumo da urna (só para quem tem acesso ao painel): participantes e os 3 mais votados de cada votação
+  // Resumo da urna (só para quem tem acesso ao painel): participantes e o mais votado de cada votação
   var URNA = { t: 0, d: null, nomes: null };
   function urnaCard() {
     if (!memo.urna) return "";
     var d = URNA.d, cab = '<div class="in-tit"><h3>🗳️ Apuração da urna</h3><button type="button" class="in-link" data-urna>Abrir painel' + I(IC.seta) + "</button></div>";
     if (d && d.erro) return memo.urna == "admin" ? '<div class="in-urna">' + cab + '<section class="card"><p class="mu" style="margin:0">Para ver os números aqui, ligue o painel em Perfil → Acessos da urna.</p></section></div>' : "";
-    if (!d) return '<div class="in-urna">' + cab + '<section class="card" data-urna><div class="ur-g"><div><span class="sk sk-s"></span><span class="sk sk-s"></span></div><div><span class="sk sk-s"></span><span class="sk sk-s"></span></div></div></section></div>';
+    if (!d) return '<div class="in-urna">' + cab + '<section class="card" data-urna><span class="sk sk-s"></span><span class="sk sk-s"></span></section></div>';
     var bloco = function (t, c, nomes) {
-      var top = Object.keys(c.votos || {}).map(function (k) { return [k, c.votos[k]]; }).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); }).slice(0, 3);
-      return '<div class="ur-c"><small>' + t + '</small><b>' + c.envios + '</b><span class="ur-s">' + (c.envios == 1 ? "pessoa votou" : "pessoas votaram") + "</span>" +
-        (top.length ? "<ol>" + top.map(function (x) { return "<li><span>" + esc((nomes && nomes[x[0]]) || "Nº " + x[0]) + "</span><i>" + x[1] + "</i></li>"; }).join("") + "</ol>" : '<p class="mu">Sem votos ainda.</p>') + "</div>";
+      var top = Object.keys(c.votos || {}).map(function (k) { return [k, c.votos[k]]; }).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); }).slice(0, 1); // o ranking completo fica no painel
+      return '<div class="ur-l"><span class="ur-n"><b>' + c.envios + "</b><small>" + (c.envios == 1 ? "votou" : "votaram") + '</small></span><span class="ur-t"><small>' + t + "</small>" +
+        (top.length ? top.map(function (x, i) { return "<span><i>" + (i + 1) + "º</i> " + esc((nomes && nomes[x[0]]) || "Nº " + x[0]) + " <b>" + x[1] + "</b></span>"; }).join("") : "<span>Sem votos ainda.</span>") + "</span></div>";
     };
     var N = URNA.nomes || {};
-    return '<div class="in-urna">' + cab + '<section class="card" data-urna><div class="ur-g">' + bloco("Liderados → Líderes", d.lideres, N.lideres) + bloco("Líderes → Voluntários", d.voluntarios, N.voluntarios) + "</div></section></div>";
+    return '<div class="in-urna">' + cab + '<section class="card" data-urna>' + bloco("Liderados → Líderes", d.lideres, N.lideres) + bloco("Líderes → Voluntários", d.voluntarios, N.voluntarios) + "</section></div>";
   }
   function atualizarUrna(sb, main) {
     if (Date.now() - URNA.t < 60000) return;
@@ -247,17 +247,16 @@
       var sub = [eu && eu.cargo ? eu.cargo : PAPEL[papel] || "", "Verbo da Vida Marcolândia"].filter(Boolean).join(" • ");
       h += '<header class="in-hero"><h1>' + saudacao() + (nomeCurto(eu) ? ", " + esc(nomeCurto(eu)) : "") + '!</h1><p class="in-sub">' + esc(sub) + '</p><p class="in-hoje">' + I(IC.cal) + esc(cap(A.dataLonga(hj))) + " de " + new Date().getFullYear() + "</p></header>";
 
-      // Pedidos encaminhados para mim ainda não marcados
-      // aparece sempre para quem recebe pedidos (marcado em Acessos) ou já recebeu algum
-      if (memo.ped || memo.pedt || (memo.eu && (memo.eu.recebe_oracao || memo.eu.recebe_gabinete))) h += '<button type="button" class="in-ped' + (memo.ped ? "" : " calmo") + '" data-in-ir="pedidos"><span>🙏</span><span><strong>' + (memo.ped ? (memo.ped == 1 ? "1 pedido novo para você" : memo.ped + " pedidos novos para você") : "Pedidos para mim") + '</strong><small>' + (memo.ped ? "Toque para ver e marcar quando orar ou atender" : memo.pedt ? "Nenhum pedido novo · toque para ver os anteriores" : "Nenhum pedido por enquanto") + '</small></span>' + I(IC.seta, "in-chev") + "</button>";
-      h += urnaCard();
-
       // Maná Diário do Ministério Verbo da Vida (texto completo no site deles)
       if (mana && /^https:\/\/verbodavida\.org\.br\//.test(mana.url)) {
         var mt = String(mana.titulo).split(/\s+[-–]\s+/), mdia = mt.length > 1 ? cap(mt[0].toLowerCase()) : "", mnome = mt.length > 1 ? mt.slice(1).join(" – ") : mana.titulo;
         var mver = (String(mana.resumo || "").match(/^[^)]*\)/) || [""])[0];
         h += '<div class="in-mana-box">' + (mana.texto ? '<button type="button" class="in-mana" data-in-mana>' : '<a class="in-mana" href="' + esc(mana.url) + '" target="_blank" rel="noopener">') + '<span class="in-mana-ic">' + I(IC.livro) + '</span><span class="in-mana-tx"><small>Maná Diário' + (mdia ? " · " + esc(mdia) : "") + "</small><strong>" + esc(mnome) + "</strong>" + (mver ? "<em>" + esc(mver) + "</em>" : "") + '<span class="in-mana-ler">Ler devocional' + I(IC.dir) + "</span></span>" + (mana.texto ? "</button>" : "</a>") + semanaMana() + "</div>";
       }
+
+      // Pedidos encaminhados para mim ainda não marcados
+      // aparece sempre para quem recebe pedidos (marcado em Acessos) ou já recebeu algum
+      if (memo.ped || memo.pedt || (memo.eu && (memo.eu.recebe_oracao || memo.eu.recebe_gabinete))) h += '<button type="button" class="in-ped' + (memo.ped ? "" : " calmo") + '" data-in-ir="pedidos"><span>🙏</span><span><strong>' + (memo.ped ? (memo.ped == 1 ? "1 pedido novo para você" : memo.ped + " pedidos novos para você") : "Pedidos para mim") + '</strong><small>' + (memo.ped ? "Toque para ver e marcar quando orar ou atender" : memo.pedt ? "Nenhum pedido novo · toque para ver os anteriores" : "Nenhum pedido por enquanto") + '</small></span>' + I(IC.seta, "in-chev") + "</button>";
 
       h += '<div class="ag-avisos" id="in-avisos"></div>';
 
@@ -275,6 +274,8 @@
       h += '<div class="in-tit"><h3>' + (aberto ? "Agenda do mês" : "Agenda da semana") + '</h3><button type="button" class="in-link in-exp">' + (aberto ? "Ver semana" : "Ver mês") + I(IC.dir) + "</button></div>" +
         (aberto ? '<section class="card in-mescard">' + A.mes(vis, dSel.getFullYear(), dSel.getMonth(), sel) + "</section>" : A.semana(vis, sel)) +
         '<div class="in-dia">' + (erroAg ? '<p class="mu">Não foi possível carregar a agenda.</p>' : doDia.length ? '<div class="ag-lista">' + doDia.map(function (e) { return A.item(e, false); }).join("") + "</div>" : '<p class="mu in-nada">' + esc(cap(A.dataLonga(sel))) + ": nada marcado." + (A.podeEditar() ? ' <button type="button" class="in-link" data-in-novo>+ Criar evento</button>' : "") + "</p>") + "</div>";
+
+      h += urnaCard();
 
       if (!forms.length) h += crescimento(memo.cr); // quem tem formulários vê no Painel de cultos
 
