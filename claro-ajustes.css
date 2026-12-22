@@ -8,7 +8,10 @@ html.claro #shell.in-modo>.main::before{background:radial-gradient(120% 90% at 1
 html.claro .splash{background:#F6EFE3}
 html.claro img[src="logo.png"]{content:url(logo-claro.png)}
 html.claro .top{background:transparent}
-html.claro .top nav{background:rgba(255,253,249,.94)}
+/* barra de baixo em vidro (estilo Apple): quase transparente, com desfoque forte e brilho na borda de cima */
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){html.claro #shell>.top>nav{background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.2) 45%,rgba(255,255,255,.32));border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),0 0 0 .5px rgba(22,46,51,.14),0 10px 30px rgba(40,40,30,.2);-webkit-backdrop-filter:blur(22px) saturate(1.9);backdrop-filter:blur(22px) saturate(1.9)}}
+html.claro #shell>.top>nav button{color:rgba(22,46,51,.88)}
+html.claro #shell>.top>nav button.on{color:var(--creme)}
 html.claro #notb{background:rgba(255,255,255,.85)!important;border-color:rgba(36,92,96,.5)!important}
 html.claro .dr{background:#F6EFE3}
 html.claro .dh{background:rgba(246,239,227,.94)}
@@ -32,3 +35,4 @@ html.claro .urna-bar{background:#FFFDF9}
 /* gráfico de crescimento: barra e legenda com a mesma cor */
 html.claro .cr-n{fill:#C4901F;background:#C4901F}
 html.claro .cr-k{fill:#2E7F84;background:#2E7F84}
+html.claro .nav-ind{background:linear-gradient(140deg,rgba(255,255,255,.75),rgba(255,255,255,.35));border-color:rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,0 0 0 .5px rgba(22,46,51,.12),0 3px 10px rgba(40,40,30,.16)}
