@@ -168,12 +168,12 @@
       var t = await sb.functions.invoke("urna", { body: { acao: "contagem" } }).catch(function () { return {}; });
       var d = t && t.data;
       if (d && d.erro == "nao_configurado") { st.innerHTML = "Falta um passo: colocar a chave do Firebase (<b>FIREBASE_SA</b>) nos segredos das Edge Functions do Supabase."; }
-      else if (d && d.lideres) { st.textContent = "Ligado ✓ · " + d.lideres.envios + " votos de liderados e " + d.voluntarios.envios + " de líderes até agora."; cf.hidden = false; cf.textContent = "Atualizar permissões do painel"; }
+      else if (d && d.lideres) { st.textContent = "Ligado ✓ · " + d.lideres.envios + " votos de liderados e " + d.voluntarios.envios + " de líderes até agora."; cf.hidden = false; cf.textContent = "Atualizar permissões"; }
       else { st.textContent = "Ainda sem ligação com o painel: " + ((d && d.erro) || "tente de novo em instantes."); cf.hidden = false; }
       cf.onclick = async function () {
         cf.disabled = true; cf.textContent = "Configurando…";
         var c = await sb.functions.invoke("urna", { body: { acao: "configurar" } }).catch(function (e) { return { error: e }; });
-        cf.disabled = false; cf.textContent = "Atualizar permissões do painel";
+        cf.disabled = false; cf.textContent = "Atualizar permissões";
         var cd = c && c.data;
         if (cd && cd.ok && cd.duvida) aviso("Regras publicadas. O login antigo do painel tem mais de uma conta (" + cd.duvida.join(", ") + "), então nenhuma foi mantida. Use o painel por aqui, pelo app.");
         else if (cd && cd.ok) aviso("Painel configurado: regras de acesso publicadas" + (cd.contas ? " e " + cd.contas + " conta(s) do login antigo mantida(s) como administrador." : "."));

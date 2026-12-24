@@ -201,7 +201,7 @@
 /* ===== Barra superior flutuante de vidro ===== */
 #shell{position:relative}
 #shell>.top{position:absolute;top:0;left:0;right:0;z-index:20;background:none!important;border:0!important;box-shadow:none;
- padding:calc(env(safe-area-inset-top,0px) + 18px) 30px 14px!important}
+ padding:calc(env(safe-area-inset-top,0px) + var(--ilha,0px) + 18px) 30px 14px!important}
 #shell>.top::before{content:"";position:absolute;z-index:-1;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);bottom:4px;border-radius:28px;
  background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06)),rgba(10,15,20,.30);
  border:1px solid rgba(234,220,200,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 10px 30px rgba(0,0,0,.18);
@@ -213,7 +213,7 @@
 #shell>.top .pf-topo-bt{width:44px;height:44px;border:2px solid rgba(127,179,184,.6);box-shadow:0 0 0 3px rgba(127,179,184,.1),0 4px 14px rgba(0,0,0,.35)}
 #shell>.top .pf-topo-bt .pf-av{width:100%;height:100%}
 #shell>.top .acoes{gap:10px}
-@media(min-width:761px){#shell>.top{padding:calc(env(safe-area-inset-top,0px) + 18px) 34px 14px!important}#shell>.top::before{left:16px;right:16px}}
+@media(min-width:761px){#shell>.top{padding:calc(env(safe-area-inset-top,0px) + var(--ilha,0px) + 18px) 34px 14px!important}#shell>.top::before{left:16px;right:16px}}
 .puxar{top:calc(var(--topo-h,96px) + 6px)}
 #shell>.top img{height:34px}
 #shell>.top .sep{height:34px}
@@ -434,7 +434,7 @@
 @media(min-width:761px){.cv-pilula{bottom:24px;right:24px}}
 .cv-tela{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#0A0F14;animation:fx-fade .2s both}
 .cv-tela.saindo{opacity:0;transition:opacity .2s}
-.cv-cab{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;border-bottom:1px solid var(--linha)}
+.cv-cab{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + var(--ilha,0px) + 10px) 12px 10px;border-bottom:1px solid var(--linha)}
 .cv-cab>div{flex:1;display:flex;flex-direction:column;min-width:0}
 .cv-cab small{font-size:11px;opacity:.7}.cv-cab b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cv-x{width:36px;height:36px;border-radius:50%;border:1px solid var(--linha);background:rgba(234,220,200,.06);color:var(--creme);font-size:22px;line-height:1;cursor:pointer}
@@ -659,7 +659,7 @@
 
 /* Painel da urna aberto por cima do app */
 .urna-ov{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#111113}
-.urna-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#0b1214;border-bottom:1px solid rgba(255,255,255,.08)}
+.urna-bar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + var(--ilha,0px) + 8px) 12px 8px;background:#0b1214;border-bottom:1px solid rgba(255,255,255,.08)}
 .urna-bar h2{margin:0;font-size:17px}
 .urna-ov iframe{flex:1;width:100%;border:0;background:#111113;padding-bottom:env(safe-area-inset-bottom,0px)}
 
@@ -737,7 +737,7 @@
 #shell>.top .ig b{font-size:clamp(12.5px,3.75vw,15.5px)}
 #shell>.top .ic{width:38px;height:38px}#shell>.top .pf-topo-bt{width:40px;height:40px}#shell>.top .acoes{gap:8px;margin-left:auto}
 #shell.sem-marca>.top .brand{display:none}
-#shell.sem-marca>.main{padding-top:calc(env(safe-area-inset-top,0px) + 17px)}
+#shell.sem-marca>.main{padding-top:calc(env(safe-area-inset-top,0px) + var(--ilha,0px) + 17px)}
 #shell.sem-marca>.main>.bar:first-child,#shell.sem-marca>.main>.cx>.bar:first-child,#shell.sem-marca>.main>.ep-voltar:first-child{min-height:42px;margin-right:98px;margin-bottom:12px}
 #shell.sem-marca>.main>.bar:first-child h1,#shell.sem-marca>.main>.cx>.bar h1{font-size:23px;line-height:1.2;margin:0}
 #shell.sem-marca>.main>.bar:first-child:not(.ep-bar-ed) h1{line-height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -750,3 +750,25 @@
 .ag-nv-i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:rgba(229,143,176,.2)}
 .ag-nv .ag-tx{gap:0;flex:1}.ag-nv .ag-tx small{font-size:11.5px;opacity:1;color:#F0B3CB}.ag-nv .ag-tx strong{font-size:14px;line-height:1.3}
 .in-nv{margin-top:8px!important}
+
+/* No iPhone (app instalado) o sistema borra uma faixa abaixo do relógio: o topo desce para sair dela */
+@media(display-mode:standalone){@supports(-webkit-touch-callout:none){:root{--ilha:16px}}}
+/* Esquadro: nada vaza do cartão nem quebra no meio do botão */
+.btn.sm,.dr .acts .btn,.ct-d summary,.er-form .acts .btn,.bd,.enc-st{white-space:nowrap}
+.g2c{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}.g2c>*{min-width:0}
+.pd-top{gap:10px}.pd-top .enc-st{flex:none}
+.pd-acts .btn{flex:1 1 auto;padding-left:10px;padding-right:10px;text-align:center}
+@media(max-width:760px){
+.main .kpis{display:flex;flex-wrap:wrap;gap:8px}.main .kpi{flex:1 1 calc(33.33% - 8px);min-width:92px;padding:11px 12px;border-radius:17px}
+.main .kpi .num{font-size:1.45rem;line-height:1.2;margin-bottom:2px}.main .kpi small{font-size:12px;line-height:1.3}
+.main .filtros #cqi{grid-column:1/-1;min-width:0}
+.main #clst .mb{padding:13px 15px;gap:8px 12px}#clst .mb .mi strong{font-size:15px;line-height:1.35}#clst .mb .ma .mu{font-size:13px;line-height:1.45}#clst .mb .bd{align-self:flex-start}
+}
+@media(max-width:365px){
+#shell>.top>nav button{font-size:9.5px!important;letter-spacing:-.01em}
+.dr .acts .btn,.er-form .acts .btn{font-size:14px}.ct-d summary{font-size:14.5px;padding-left:8px;padding-right:8px}
+#shell>.top .brand{gap:7px}#shell>.top img{height:26px}#shell>.top .ig b{font-size:11.5px}
+.mn-seq{font-size:10.5px!important}
+.cx-sg button{font-size:11.5px!important;padding-left:2px!important;padding-right:2px!important;white-space:nowrap}
+.main .bar .btn.sm{padding-left:12px;padding-right:12px}
+}
