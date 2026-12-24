@@ -453,3 +453,10 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 
 -- 2026-12-22: removido o encaminhamento automático (gatilho e função encaminhar_auto). Pedidos do Acolhe só vão
 -- para alguém pela RPC encaminhar(); recebe_oracao/recebe_gabinete servem só para listar essas pessoas primeiro.
+
+-- Migrações "escala_para_verboservice" e "escala_verboservice_automatica": a escala preenche o Verbo Service.
+-- Ao criar/alterar evento em agenda_eventos (e todo dia às 6h40), enviar_escala() manda os cultos da Marcolândia
+-- de hoje em diante (títulos "Culto…" e "Super Quintas…") para receber_escala() no projeto do Verbo Service, que
+-- cria o culto com os itens de modelo_itens ('padrao' ou 'ceia'), sem notificar. Horário e pregador só são
+-- atualizados lá se ninguém mexeu à mão; culto excluído lá não volta; evento apagado aqui não apaga o culto lá.
+-- A chave fica no Vault (verboservice_token); o outro lado guarda só o hash.
