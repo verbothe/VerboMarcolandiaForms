@@ -686,3 +686,61 @@
 /* Poppins é mais larga: nomes do menu cabem em celular estreito */
 @media(max-width:380px){#shell>.top>nav button{font-size:10.5px!important}}
 #shell>.top .igh b,#shell>.top .igh span:last-child{font-weight:700}
+
+/* Caixa de entrada compacta */
+.cx{max-width:760px}
+.cx .bar{flex-wrap:nowrap;margin-bottom:10px}.cx .bar h1{font-size:22px;margin:0}
+.cx svg,.cx-folha svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cx-ib{width:42px;height:42px;padding:0;flex:none;display:grid;place-items:center;border-radius:13px;border:1px solid var(--g-borda);background:rgba(234,220,200,.07);color:var(--creme);cursor:pointer}
+.bar .cx-ib{width:38px;height:38px;border-radius:50%}
+.cx-ib.ativo{background:#C6601F;color:#fff;border-color:transparent}
+.cx-sel{width:100%;display:flex;align-items:center;gap:11px;min-height:48px;padding:6px 14px 6px 9px;border-radius:15px;border:1px solid var(--g-borda);background:rgba(234,220,200,.08);color:var(--creme);font:inherit;text-align:left;cursor:pointer}
+.cx-q{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;color:#fff}
+.cx-t{flex:1;min-width:0;line-height:1.3}.cx-t b{display:block;font-size:14.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cx-t small{display:block;font-size:12px;color:var(--mudo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-bd{min-width:21px;height:21px;padding:0 6px;border-radius:11px;background:#C6601F;color:#fff;font-size:11.5px;font-weight:600;line-height:21px;text-align:center;flex:none}
+.cx-bs{display:flex;gap:8px;margin:10px 0}
+.cx-bs label{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:13px;border:1px solid var(--g-borda);background:rgba(234,220,200,.06);color:var(--mudo)}
+.cx-bs label:focus-within{border-color:var(--laranja)}
+.cx-bs input{flex:1;min-width:0;width:auto;height:100%;min-height:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;outline:0;color:var(--creme);font-size:16px}
+.cx-bs input::placeholder{font-size:14px}
+.cx-per{display:flex;gap:8px;align-items:flex-end;margin-bottom:10px}.cx-per[hidden]{display:none}
+.cx-per label{flex:1;min-width:0;font-size:12.5px;color:var(--mudo)}.cx-per input{width:100%;min-width:0;height:40px;min-height:0;padding:0 10px;border-radius:12px;margin-top:3px}
+.cx-per .lk{height:40px;font-size:13px}
+.cx-sg{display:flex;gap:3px;padding:3px;border-radius:13px;background:rgba(234,220,200,.08)}
+.cx-sg button{flex:1;min-width:0;min-height:36px;padding:0 4px;border:0;border-radius:10px;background:none;color:var(--mudo);font:inherit;font-size:13px;cursor:pointer;transition:background .2s,color .2s}
+.cx-sg button[aria-pressed=true]{background:var(--creme);color:var(--mata);font-weight:600}
+.cx-sg i{font-style:normal;font-weight:600}
+.cx-dia{margin:16px 4px 6px!important;font-size:12px!important;font-weight:500!important;color:var(--mudo)}
+.cx-ls{border-radius:18px;border:1px solid var(--g-borda);background:rgba(234,220,200,.06);overflow:hidden}
+.cx-r,.cx-op{width:100%;display:flex;align-items:center;gap:11px;min-height:54px;padding:8px 13px;border:0;background:none;color:var(--creme);font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.cx-r+.cx-r,.cx-op+.cx-op{border-top:1px solid rgba(234,220,200,.1)}
+.cx-r:active,.cx-op:active{background:rgba(234,220,200,.12)}
+.cx-r{content-visibility:auto;contain-intrinsic-size:auto 56px}
+.cx-av{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;background:rgba(127,179,184,.18);color:#A9D3D7}
+.cx-r.n .cx-av{background:rgba(224,122,53,.22);color:#F0A06E}
+.cx-st{flex:none;padding:3px 9px;border-radius:99px;font-size:11.5px;background:rgba(127,179,184,.16);color:#A9D3D7}
+.cx-r.n .cx-st{background:rgba(224,122,53,.2);color:#F0A06E;font-weight:500}
+.cx-tot{margin:12px 4px;font-size:12.5px}
+.cx-folha{padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 18px);animation:cxSobe .32s cubic-bezier(.2,.9,.25,1) both}
+.cx-folha h3{margin:0 4px 4px;font-size:16px}.cx-al{display:block;width:38px;height:4px;margin:0 auto 12px;border-radius:2px;background:rgba(234,220,200,.25)}
+.cx-op{padding:8px 4px}.cx-op.on b,.cx-ok{color:#F0A06E}.cx-ok{display:grid}
+.cx-fundo.saindo .cx-folha{animation:cxSobe .2s ease-in reverse both}
+@keyframes cxSobe{from{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce){.cx-folha{animation:none!important}}
+
+/* Topo (celular): logo e nome só no Início, em uma linha; nas outras telas o título fica ao lado do sino e da foto */
+#shell>.top .ig b{white-space:nowrap}
+@media(max-width:760px){
+#shell>.top{padding-left:18px!important;padding-right:18px!important}
+#shell>.top .brand{gap:10px;min-width:0}
+#shell>.top img{height:30px}#shell>.top .sep{height:26px}
+#shell>.top .ig b{font-size:clamp(12.5px,3.75vw,15.5px)}
+#shell>.top .ic{width:38px;height:38px}#shell>.top .pf-topo-bt{width:40px;height:40px}#shell>.top .acoes{gap:8px;margin-left:auto}
+#shell.sem-marca>.top .brand{display:none}
+#shell.sem-marca>.main{padding-top:calc(env(safe-area-inset-top,0px) + 17px)}
+#shell.sem-marca>.main>.bar:first-child,#shell.sem-marca>.main>.cx>.bar:first-child,#shell.sem-marca>.main>.ep-voltar:first-child{min-height:42px;margin-right:98px;margin-bottom:12px}
+#shell.sem-marca>.main>.bar:first-child h1,#shell.sem-marca>.main>.cx>.bar h1{font-size:23px;line-height:1.2;margin:0}
+#shell.sem-marca>.main>.bar:first-child:not(.ep-bar-ed) h1{line-height:42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#shell.sem-marca>.main>.pf-bar{flex-wrap:nowrap;gap:10px}#shell.sem-marca>.main>.pf-bar:first-child h1{font-size:clamp(17px,5vw,20px)}
+}
+@media(max-width:760px){#shell.sem-marca>.main>.cx>.bar h1{font-size:clamp(17px,5.4vw,23px);white-space:nowrap}}
