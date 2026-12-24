@@ -29,15 +29,17 @@
     var ini = new Date(); ini.setDate(ini.getDate() - 120);
     var r = await sb.from("agenda_eventos").select("*").gte("data", ymd(ini)).order("data").order("hora", { nullsFirst: true }).limit(2000);
     if (r.error) throw r.error;
-    cache = r.data || []; cacheEm = Date.now();
+    cache = (r.data || []).sort(function (a, b) { return a.data < b.data ? -1 : a.data > b.data ? 1 : niver(a) - niver(b); }); cacheEm = Date.now();
     return cache;
   }
   var filtros = function () { try { return JSON.parse(localStorage.getItem("agenda-filtros") || "{}"); } catch (e) { return {}; } };
   var salvaFiltros = function (f) { try { localStorage.setItem("agenda-filtros", JSON.stringify(f)); } catch (e) {} };
-  var GOOGLE = { n: "Google Agenda", c: "#5DB4F5" };
-  // Cor do pontinho/barra: eventos do Google têm cor própria; os demais, a cor da igreja
-  var corDe = function (e) { return e.origem == "google" ? GOOGLE.c : (IGREJAS[e.igreja] || {}).c || "#fff"; };
-  var visivel = function (e, f) { return f["so-conjunto"] ? e.conjunto : !f[(e.origem == "google" ? "google" : e.igreja) + "-off"]; };
+  // Aniversários (de nascimento e de casamento) são lembretes, não eventos da igreja: cor, cartão e filtro próprios
+  var NIVER = { c: "#E58FB0" };
+  var niver = function (e) { return e.tipo == "aniversario" || e.tipo == "casamento"; };
+  var nomeNiver = function (e) { return String(e.titulo).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "").replace(/^\s*(anivers[aá]rio(\s+de\s+casamento)?|niver|bodas|casamento)(\s*[-–:]\s*|\s+(d[aeo]s?\s+)?)/i, "").trim() || e.titulo; };
+  var corDe = function (e) { return niver(e) ? NIVER.c : (IGREJAS[e.igreja] || {}).c || "#fff"; };
+  var visivel = function (e, f) { return f["so-conjunto"] ? e.conjunto : !f[(niver(e) ? "google" : e.igreja) + "-off"]; };
 
   // ---------- Peças reaproveitadas na tela de Início ----------
   function pontos(evs) {
@@ -62,6 +64,7 @@
     return '<div class="ag-mes">' + h + "</div>";
   }
   function item(e, comData) {
+    if (niver(e)) return '<button type="button" class="ag-nv" data-ag-ev="' + e.id + '"><span class="ag-nv-i" aria-hidden="true">' + (e.tipo == "casamento" ? "💍" : "🎂") + '</span><span class="ag-tx"><small>' + (e.tipo == "casamento" ? "Aniversário de casamento" : "Aniversário") + (comData ? " · " + esc(dataCurta(e.data)) : "") + "</small><strong>" + esc(nomeNiver(e)) + "</strong></span></button>";
     var ig = { n: (IGREJAS[e.igreja] || {}).n || e.igreja, c: corDe(e) };
     var quando = (comData ? dataCurta(e.data) + (e.data_fim && e.data_fim != e.data ? " – " + dataCurta(e.data_fim) : "") : "") + (e.hora ? (comData ? " · " : "") + hora(e.hora) + (e.hora_fim ? " às " + hora(e.hora_fim) : "") : (comData ? "" : "Dia todo"));
     return '<button type="button" class="ag-ev" data-ag-ev="' + e.id + '" style="--c:' + ig.c + '"><span class="ag-barra"></span><span class="ag-tx"><strong>' + (/🎂|💍/.test(e.titulo) ? "" : e.tipo == "aniversario" ? "🎂 " : e.tipo == "casamento" ? "💍 " : "") + esc(e.titulo) + "</strong><small>" + esc(quando) + (e.local ? " · " + esc(e.local) : "") + '</small><span class="ag-tags"><span class="ag-ig">' + esc(nomeIgreja(e.igreja)) + "</span>" + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + (e.origem == "google" ? '<span class="ag-gg">Google Agenda</span>' : "") + "</span></span></button>";
@@ -75,8 +78,8 @@
     fundo.className = "ep-folha-fundo";
     var campo = function (id, rot, html) { return '<div class="f"><label class="q" for="' + id + '">' + rot + "</label>" + html + "</div>"; };
     var ro = ed ? "" : " disabled";
-    fundo.innerHTML = '<div class="ep-folha ag-folha" role="dialog" aria-label="Evento"><div class="ep-folha-cab"><h3>' + (novo ? "Novo evento" : ed ? "Editar evento" : esc(e.titulo)) + '</h3><button type="button" class="x" aria-label="Fechar">✕</button></div>' +
-      (ed ? "" : '<p class="ag-ver"><span class="ag-ig" style="--c:' + (IGREJAS[e.igreja] || {}).c + '">' + esc((IGREJAS[e.igreja] || {}).n || e.igreja) + "</span>" + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + (e.origem == "google" ? '<span class="ag-gg">Google Agenda</span>' : "") + "</p><p><b>" + esc(dataLonga(e.data)) + (e.data_fim && e.data_fim != e.data ? " até " + esc(dataLonga(e.data_fim)) : "") + "</b>" + (e.hora ? "<br>" + hora(e.hora) + (e.hora_fim ? " às " + hora(e.hora_fim) : "") : "") + (e.local ? "<br>" + esc(e.local) : "") + (e.ministro ? "<br>🎤 Ministro: " + esc(e.ministro) : "") + "</p>" + (e.descricao ? '<p class="mu">' + esc(e.descricao).replace(/\n/g, "<br>") + "</p>" : "") + (e.origem == "google" ? '<p class="mu ag-gnota">Este evento vem do Google Agenda. Para alterar, edite por lá: o app atualiza sozinho em até 15 minutos.</p>' : "")) +
+    fundo.innerHTML = '<div class="ep-folha ag-folha" role="dialog" aria-label="Evento"><div class="ep-folha-cab"><h3>' + (novo ? "Novo evento" : ed ? "Editar evento" : niver(e) ? (e.tipo == "casamento" ? "💍 " : "🎂 ") + esc(nomeNiver(e)) : esc(e.titulo)) + '</h3><button type="button" class="x" aria-label="Fechar">✕</button></div>' +
+      (ed ? "" : '<p class="ag-ver">' + (niver(e) ? '<span class="ag-ig" style="--c:' + NIVER.c + '">' + (e.tipo == "casamento" ? "Aniversário de casamento" : "Aniversário") + "</span>" : '<span class="ag-ig" style="--c:' + (IGREJAS[e.igreja] || {}).c + '">' + esc((IGREJAS[e.igreja] || {}).n || e.igreja) + "</span>") + (e.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + (e.origem == "google" ? '<span class="ag-gg">Google Agenda</span>' : "") + "</p><p><b>" + esc(dataLonga(e.data)) + (e.data_fim && e.data_fim != e.data ? " até " + esc(dataLonga(e.data_fim)) : "") + "</b>" + (e.hora ? "<br>" + hora(e.hora) + (e.hora_fim ? " às " + hora(e.hora_fim) : "") : "") + (e.local ? "<br>" + esc(e.local) : "") + (e.ministro ? "<br>🎤 Ministro: " + esc(e.ministro) : "") + "</p>" + (e.descricao ? '<p class="mu">' + esc(e.descricao).replace(/\n/g, "<br>") + "</p>" : "") + (e.origem == "google" ? '<p class="mu ag-gnota">Este evento vem do Google Agenda. Para alterar, edite por lá: o app atualiza sozinho em até 15 minutos.</p>' : "")) +
       (ed ? '<form class="ag-form">' +
         campo("ag-ig", "Agenda de", '<select id="ag-ig">' + Object.keys(IGREJAS).map(function (k) { return '<option value="' + k + '"' + (e.igreja == k ? " selected" : "") + ">" + IGREJAS[k].n + "</option>"; }).join("") + "</select>") +
         campo("ag-t", "Nome do evento", '<input id="ag-t" maxlength="160" required value="' + esc(e.titulo || "") + '" placeholder="Ex.: Congresso de Jovens">') +
@@ -288,7 +291,7 @@
     var desenha = function () {
       var f = filtros(), vis = evs.filter(function (e) { return visivel(e, f); });
       var chips = Object.keys(IGREJAS).map(function (k) { return '<button type="button" class="ag-chip' + (f[k + "-off"] || f["so-conjunto"] ? "" : " on") + '" data-ag-f="' + k + '" style="--c:' + IGREJAS[k].c + '"><i></i>' + esc(nomeIgreja(k)) + "</button>"; }).join("") +
-        '<button type="button" class="ag-chip' + (f["google-off"] || f["so-conjunto"] ? "" : " on") + '" data-ag-f="google" style="--c:' + GOOGLE.c + '"><i></i>Google</button>' +
+        '<button type="button" class="ag-chip' + (f["google-off"] || f["so-conjunto"] ? "" : " on") + '" data-ag-f="google" style="--c:' + NIVER.c + '"><i></i>Aniversários</button>' +
         '<button type="button" class="ag-chip cj' + (f["so-conjunto"] ? " on" : "") + '" data-ag-f="so-conjunto"><i></i>Todas as igrejas</button>';
       var corpo;
       if (est.modo == "mes") {
@@ -323,5 +326,5 @@
     if (opcoes.novo && nv) nv.click();
   }
 
-  self.Agenda = { corDe: corDe, GOOGLE: GOOGLE, limpar: function () { cache = null; }, ligarAvisos: ligarAvisos, abrir: abrir, dados: dados, papel: meuPapel, podeEditar: podeEditar, folha: folha, semana: semana, mes: mes, item: item, cobre: cobre, IGREJAS: IGREJAS, ymd: ymd, deYmd: deYmd, hoje: hoje, dataLonga: dataLonga, hora: hora, visivel: visivel, filtros: filtros };
+  self.Agenda = { corDe: corDe, niver: niver, nomeNiver: nomeNiver, limpar: function () { cache = null; }, ligarAvisos: ligarAvisos, abrir: abrir, dados: dados, papel: meuPapel, podeEditar: podeEditar, folha: folha, semana: semana, mes: mes, item: item, cobre: cobre, IGREJAS: IGREJAS, ymd: ymd, deYmd: deYmd, hoje: hoje, dataLonga: dataLonga, hora: hora, visivel: visivel, filtros: filtros };
 })();

@@ -228,7 +228,7 @@
       var hojeEvs = vis.filter(function (e) { return A.cobre(e, hj); });
       var cj = vis.filter(function (e) { return e.conjunto && (e.data_fim || e.data) >= hj; }).slice(0, 3);
       var agora = new Date(), hhmm = String(agora.getHours()).padStart(2, "0") + ":" + String(agora.getMinutes()).padStart(2, "0");
-      var proxEv = vis.find(function (e) { return e.data > hj || (A.cobre(e, hj) && (!e.hora || String(e.hora).slice(0, 5) >= hhmm || (e.data_fim && e.data_fim > hj))); });
+      var proxEv = vis.find(function (e) { return !A.niver(e) && (e.data > hj || (A.cobre(e, hj) && (!e.hora || String(e.hora).slice(0, 5) >= hhmm || (e.data_fim && e.data_fim > hj)))); });
 
       var lim = new Date(); lim.setDate(lim.getDate() - 30); var lim30 = A.ymd(lim);
       var cultos = resp.filter(function (r) { return r.form_slug == "relatorio-culto"; }).sort(function (a, b) { return dataDe(a) < dataDe(b) ? 1 : -1; });
@@ -267,6 +267,15 @@
           (proxEv.local ? "<span>" + I(IC.local) + esc(proxEv.local) + "</span>" : "") + '<span style="--c:' + (ig.c || "#fff") + '">' + I(IC.igreja) + esc(ig.curto || ig.n || "") + "</span>" + (proxEv.conjunto ? '<span class="ag-cj">Todas as igrejas</span>' : "") + "</span></span>" + I(IC.seta, "in-chev") + "</button>";
       } else {
         h += '<div class="in-prox vazio"><span class="in-prox-ic">' + I(IC.cal) + '</span><span class="in-prox-tx"><small>Próximo compromisso</small><strong>Nada marcado por enquanto</strong>' + (A.podeEditar() ? '<span class="in-meta"><button type="button" class="in-link" data-in-novo>+ Criar evento</button></span>' : "") + "</span></div>";
+      }
+
+      // Aniversariantes: lembrete à parte (o primeiro dia com aniversário nos próximos 7)
+      var fim7 = new Date(); fim7.setDate(fim7.getDate() + 6);
+      var nv = vis.filter(function (e) { return A.niver(e) && e.data >= hj && e.data <= A.ymd(fim7); });
+      if (nv.length) {
+        var am = new Date(); am.setDate(am.getDate() + 1);
+        var dn = nv[0].data, nd = nv.filter(function (e) { return e.data == dn; }), soCas = nd.every(function (e) { return e.tipo == "casamento"; });
+        h += '<button type="button" class="ag-nv in-nv" data-ag-dia="' + dn + '"><span class="ag-nv-i" aria-hidden="true">' + (soCas ? "💍" : "🎂") + '</span><span class="ag-tx"><small>' + (soCas ? "Aniversário de casamento" : nd.length > 1 ? "Aniversariantes" : "Aniversário") + " · " + (dn == hj ? "hoje" : dn == A.ymd(am) ? "amanhã" : esc(A.dataLonga(dn))) + "</small><strong>" + esc(nd.map(A.nomeNiver).join(", ")) + "</strong></span></button>";
       }
 
       // Agenda da semana
