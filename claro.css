@@ -165,7 +165,6 @@ html.claro .enc-mais summary{color:var(--mudo)}
 html.claro .enc-hist:not(:empty){border:1px solid var(--g-borda);background:var(--g-bg),rgba(253,249,242,0.25)}
 html.claro .pd.novo{border-color:rgba(227,185,90,.45)}
 html.claro .dr .dls .nao dd{color:var(--mudo)}
-html.claro .dr .dls .sec dt{color:var(--creme)}
 html.claro .dr .rm{color:#6B271F}
 @media(max-width:760px){html.claro .dr{border:0;box-shadow:none;background:linear-gradient(180deg,#14242B,#0C151B)}}
 html.claro .dh{background:rgba(253,249,242,0.88);border-bottom:1px solid rgba(22,46,51,0.056)}
