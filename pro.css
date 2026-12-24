@@ -122,7 +122,7 @@
 @media(min-width:761px){.ep-folha-fundo{align-items:center}.ep-folha{border-radius:28px}}
 .ep-folha-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
 .ep-folha-cab h3{margin:0}
-.ep-folha h4{margin:16px 0 8px;font:600 13px Figtree,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mudo)}
+.ep-folha h4{margin:16px 0 8px;font:600 13px Poppins,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mudo)}
 .ep-tipos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .ep-tipos button{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;border:1px solid rgba(234,220,200,.14);background:rgba(234,220,200,.05);color:var(--creme);font:inherit;font-size:14px;text-align:left;cursor:pointer;transition:transform .15s,border-color .2s}
 .ep-tipos button:hover{border-color:var(--laranja)}
@@ -137,7 +137,7 @@
 .ep-fc:nth-child(2){animation-delay:.04s}.ep-fc:nth-child(3){animation-delay:.08s}.ep-fc:nth-child(4){animation-delay:.12s}.ep-fc:nth-child(n+5){animation-delay:.16s}
 .ep-fc-abre{display:flex;align-items:center;gap:12px;width:100%;padding:16px 16px 12px 18px;background:none;border:0;color:var(--creme);font:inherit;text-align:left;cursor:pointer}
 .ep-fc-tx{flex:1;min-width:0}
-.ep-fc-tx strong{display:block;font:600 1.12rem Fraunces,Georgia,serif;line-height:1.25}
+.ep-fc-tx strong{display:block;font:600 1.12rem Poppins,system-ui,sans-serif;line-height:1.25}
 .ep-fc-tx small{display:block;color:var(--mudo);font-size:13px;margin-top:4px}
 .ep-st{font-weight:600}.ep-st.on{color:#7FB3B8}.ep-st.off{color:var(--erro)}
 .ep-fc-seta{font-size:28px;color:var(--mudo);line-height:1;transition:transform .2s}
@@ -155,7 +155,7 @@
 #sair{display:none}
 .pf-topo-bt{flex:none;width:38px;height:38px;padding:0;border-radius:50%;border:1.5px solid rgba(234,220,200,.25);background:none;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
 .pf-topo-bt:active{transform:scale(.94)}
-.pf-av{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;background:linear-gradient(140deg,#C6601F,#E08A4F);color:#0A0F14;font:700 15px Figtree,system-ui,sans-serif}
+.pf-av{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;overflow:hidden;flex:none;background:linear-gradient(140deg,#C6601F,#E08A4F);color:#0A0F14;font:700 15px Poppins,system-ui,sans-serif}
 .pf-av img{width:100%;height:100%;object-fit:cover}
 .pf-av.grande{width:92px;height:92px;font-size:38px;box-shadow:0 8px 26px rgba(0,0,0,.35)}
 .pf-cab{display:flex;align-items:center;gap:20px}
@@ -163,12 +163,12 @@
 .pf-cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--creme);color:var(--mata);border:3px solid #0F1A20}
 .pf-cam svg{width:15px;height:15px}
 .pf-id{min-width:0}
-.pf-id strong{display:block;font:600 1.35rem Fraunces,Georgia,serif;overflow-wrap:anywhere}
+.pf-id strong{display:block;font:600 1.35rem Poppins,system-ui,sans-serif;overflow-wrap:anywhere}
 .pf-id small{display:block;color:var(--mudo);margin:2px 0 10px;overflow-wrap:anywhere}
 .pf-papel{display:inline-block;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(127,179,184,.16);color:#7FB3B8}
 .pf-papel.admin{background:rgba(198,96,31,.18);color:#E08A4F}
 .pf-sec{margin-top:14px}
-.pf-h{font:600 13px Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo);margin-bottom:14px}
+.pf-h{font:600 13px Poppins,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo);margin-bottom:14px}
 .pf-linha{display:flex;gap:8px}
 .pf-linha input{flex:1;min-width:0}
 .pf-ver{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-top:1px solid rgba(234,220,200,.08)}
@@ -194,7 +194,7 @@
 .ep-fc-sw{margin:0 16px 0 0;flex:none}
 .ep-fc.off{opacity:.62}
 .ep-fc.off .ep-fc-tx strong{text-decoration:none}
-.ep-grupo{margin:22px 0 2px;font:600 13px Figtree,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo)}
+.ep-grupo{margin:22px 0 2px;font:600 13px Poppins,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo)}
 .ep-grupo-tx{font-size:13px;margin-bottom:2px}
 .ep-ag .btn:last-child{margin-left:0}
 
@@ -447,7 +447,7 @@
 .cv-carr{display:block;margin:80px auto}
 .cv-vazio{text-align:center;margin-top:60px}
 .cv-tit{display:flex;flex-direction:column;margin:6px 2px 12px}
-.cv-tit b{font-family:Fraunces,Georgia,serif;font-size:21px}.cv-tit small{font-size:12.5px;opacity:.7;margin-top:2px}
+.cv-tit b{font-family:Poppins,system-ui,sans-serif;font-size:21px}.cv-tit small{font-size:12.5px;opacity:.7;margin-top:2px}
 .cv-agora{position:relative;overflow:hidden;border-radius:20px;padding:14px 16px 14px;border:1px solid rgba(234,220,200,.18);background:linear-gradient(150deg,rgba(127,179,184,.2),rgba(46,111,115,.12) 55%,rgba(255,255,255,.03)),rgba(12,28,33,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 28px rgba(0,0,0,.25)}
 .cv-lb{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;font-weight:600}
 .cv-cur{margin:4px 0 0;font-size:17px;font-weight:600;line-height:1.25}
@@ -491,7 +491,7 @@
 .inst.saindo{opacity:0;transition:opacity .25s}
 .inst-c{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 48px) 24px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;min-height:100%;box-sizing:border-box}
 .inst-ic{width:76px;height:76px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(234,220,200,.12)}
-.inst h1{font-family:Fraunces,Georgia,serif;font-size:30px;line-height:1.15;margin:24px 0 10px}
+.inst h1{font-family:Poppins,system-ui,sans-serif;font-size:30px;line-height:1.15;margin:24px 0 10px}
 .inst-tx{margin:0 0 22px;font-size:15.5px;line-height:1.55;color:#C9BCA8}
 .inst-bt{width:100%;margin:0 0 20px}
 .inst-ps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
@@ -611,7 +611,7 @@
 .pf-bolha{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--laranja);color:#fff;font-size:12px}
 .pf-g-sair{margin-top:20px}.pf-it.perigo{color:#F08A6E;justify-content:center}.pf-it.perigo .pf-ic{color:#F08A6E}.pf-it.perigo .pf-tx{flex:none}
 .pf-bar{display:flex;align-items:center;justify-content:flex-start!important;gap:12px}.pf-volta{flex:none;width:40px;height:40px;padding:9px;border-radius:50%;border:1px solid var(--linha);background:rgba(234,220,200,.05);color:var(--creme);cursor:pointer}
-.pf-sobre{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.pf-sobre img{border-radius:18px;margin-bottom:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}.pf-sobre strong{font:600 1.3rem Fraunces,Georgia,serif}.pf-sobre .mu{margin-top:10px}
+.pf-sobre{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.pf-sobre img{border-radius:18px;margin-bottom:8px;box-shadow:0 10px 26px rgba(0,0,0,.35)}.pf-sobre strong{font:600 1.3rem Poppins,system-ui,sans-serif}.pf-sobre .mu{margin-top:10px}
 
 .pf-prev{display:flex;flex-direction:column;gap:3px;margin:4px 0 16px;padding:12px 14px;border-radius:16px;background:rgba(234,220,200,.07);border:1px solid var(--linha);font-size:14px}.pf-prev span{color:var(--mudo)}
 .ag-dica{display:block;margin-top:6px;font-size:12.5px}
@@ -681,4 +681,8 @@
 .pf-apar span{flex:1;font-weight:500;font-size:15px}
 .pf-apar button{min-height:38px;padding:0 11px;border:1px solid transparent;border-radius:99px;background:none;color:var(--mudo);font:inherit;font-size:13px;cursor:pointer;transition:background .2s,color .2s}
 .pf-apar button[aria-checked=true]{background:var(--creme);color:var(--mata);font-weight:600}
-@media(max-width:350px){.pf-apar{flex-wrap:wrap}.pf-apar span{flex-basis:100%}}
+@media(max-width:380px){.pf-apar{flex-wrap:wrap}.pf-apar span{flex-basis:100%}.pf-apar button{flex:1}}
+
+/* Poppins é mais larga: nomes do menu cabem em celular estreito */
+@media(max-width:380px){#shell>.top>nav button{font-size:10.5px!important}}
+#shell>.top .igh b,#shell>.top .igh span:last-child{font-weight:700}

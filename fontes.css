@@ -1,0 +1,8 @@
+/* Poppins (textos) e Comfortaa (nome da igreja), servidas pelo próprio site. Licença OFL. */
+@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(vendor/poppins-400.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(vendor/poppins-500.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(vendor/poppins-600.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(vendor/poppins-700.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:400;font-style:italic;font-display:swap;src:url(vendor/poppins-400i.woff2) format("woff2")}
+@font-face{font-family:Comfortaa;font-weight:300 700;font-display:swap;src:url(vendor/comfortaa.woff2) format("woff2")}
+button,input,select,textarea{font-family:inherit}

@@ -76,7 +76,7 @@
           item("senha", IC.senha, "Senha e segurança") +
           (document.getElementById("sino") ? item("avisos", IC.sino, "Notificações", sinoOn() ? "Ativadas" : "Desligadas") : "") +
           (papel == "membro" && !fs.length ? "" : item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length))) +
-          (urna ? item("urna", IC.urna, "Apuração da urna", urna == "admin" ? "Administrador" : "Leitura") : "") +
+          (urna ? item("urna", IC.urna, "Apuração da urna", urna == "admin" ? "Admin" : "Leitura") : "") +
           (ped && ped.length ? item("pedidos", IC.sino, "Pedidos para mim", pedNovos ? '<b class="pf-bolha">' + pedNovos + "</b>" : String(ped.length)) : "")) +
         (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + item("avag", IC.sino, "Enviar notificação") + item("urnaac", IC.urna, "Acessos da urna")) : "") +
         grupo("App", item("sobre", IC.sobre, "Sobre o app")) +
