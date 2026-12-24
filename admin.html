@@ -63,7 +63,7 @@
 .lg-tela .msg:empty{display:none}.lg-tela .msg{margin:12px 0 0}
 @media(min-width:900px){.lg-ceu{height:50vh}.lg-folha{padding-top:200px}}
 @media(prefers-reduced-motion:reduce){.lg-tela *{animation:none!important;transition:none!important}.lg-nome{clip-path:none}}
-</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-guD6EeTeEGSYotEgfgoR3hIHnV+ZTkHYPdQXdTwKbI4=' 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI=' 'sha256-sKxZ1jKlNW8UvTQ3OSpCVWgvOT9bRMgAUUcyLW7AJyQ='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self';manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><script>/* Aparência: automático (segue o aparelho), claro ou escuro; roda antes de pintar a tela */
+</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-guD6EeTeEGSYotEgfgoR3hIHnV+ZTkHYPdQXdTwKbI4=' 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI=' 'sha256-TumBghsqVfPqqHKhmLsMxIFV+Mo8NjFNKOeQ9onlJOI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self';manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><script>/* Aparência: automático (segue o aparelho), claro ou escuro; roda antes de pintar a tela */
 (()=>{const mq=matchMedia("(prefers-color-scheme:light)"),ler=()=>{try{return localStorage.getItem("aparencia")||"auto"}catch(e){return"auto"}};
 const aplica=()=>{const a=self.aparencia.v,c=a=="claro"||(a=="auto"&&mq.matches);document.documentElement.classList.toggle("claro",c);const t=document.querySelector('meta[name="theme-color"]');if(t){t.dataset.e=t.dataset.e||t.content;t.content=c?"#F6EFE3":t.dataset.e}};
 self.aparencia={v:ler(),muda(v){this.v=v;try{localStorage.setItem("aparencia",v)}catch(e){}aplica()}};
@@ -206,7 +206,7 @@ html,body{overflow-x:hidden}
 .top nav button{padding:6px 12px}
 @media(min-width:761px){.top img{height:28px}.ig b,.ig small{font-size:14px}.sep{height:26px}}
 @media(max-width:760px){.top{padding-left:14px;padding-right:14px}}
-@media (display-mode:standalone){@supports (-webkit-touch-callout:none){.top{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}.dh{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}}}
+@media (display-mode:standalone){@supports (-webkit-touch-callout:none){.top{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}.dh{padding-top:calc(env(safe-area-inset-top,0px) + 26px)}}}
 .lnk{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .lnk a{flex:1 1 220px;min-width:0}
 
@@ -307,13 +307,12 @@ html,body{overscroll-behavior:none}
 
 /* detalhe da resposta */
 .dh>div{min-width:0}.dh small{display:block;margin-top:3px;font-size:13px}.dr .dh h2{overflow-wrap:anywhere;line-height:1.25}
-.dnum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
-.dnum>div{padding:12px 10px;border-radius:18px;border:1px solid var(--g-borda);background:var(--g-bg),rgba(10,15,20,.25);box-shadow:var(--g-luz)}
-.dnum b{display:block;font-size:1.45rem;line-height:1.1;font-variant-numeric:tabular-nums}.dnum small{display:block;margin-top:4px;font-size:12px;line-height:1.25;color:var(--mudo)}
 .dls{margin:0;border-radius:20px;border:1px solid var(--g-borda);background:var(--g-bg),rgba(10,15,20,.25);box-shadow:var(--g-luz);padding:2px 16px}
-.dls>div{padding:12px 0;border-top:1px solid rgba(255,255,255,.08)}.dls>div:first-child{border-top:0}
+.dls>div{padding:9px 0;border-top:1px solid rgba(255,255,255,.08)}.dls>div:first-child{border-top:0}
 .er-form{padding:16px!important}.enc-ped{margin:0 0 14px;padding:14px 16px;border-radius:18px;background:rgba(227,185,90,.1);border:1px solid rgba(227,185,90,.25)}.enc-ped p{margin:4px 0 0;white-space:pre-wrap}.enc-st{font-size:12.5px;padding:2px 8px;border-radius:999px;background:rgba(234,220,200,.08);margin-right:6px}.enc-st.orei{background:rgba(227,185,90,.18)}.enc-st.atendido{background:rgba(46,111,115,.45)}.enc-bt{margin:10px 0 4px}.enc-mais{margin-top:12px}.enc-mais summary{cursor:pointer;color:var(--mudo);font-size:14px;padding:6px 0}.enc-mais .op{margin-top:8px}.enc-hist:not(:empty){margin-top:14px;padding:4px 16px 12px;border-radius:20px;border:1px solid var(--g-borda);background:var(--g-bg),rgba(10,15,20,.25)}.pd{margin-bottom:12px}.pd.novo{border-color:rgba(227,185,90,.45)}.pd-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px}.pd h3{margin:0 0 2px}.pd .enc-ped{margin:12px 0 0}.pd-des,.pd-rec{margin:10px 0 0;font-size:14px}.pd-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.er-op{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:15px}.er-op input{width:20px;height:20px}
-.dr .dls dt{margin:0;font-size:13px}.dr .dls dd{font-size:16px;margin-top:3px}
+.dr .dls dt{margin:0;font-size:13px}.dr .dls dd{font-size:15px;margin-top:3px;white-space:pre-line}
+.dls>.cu{display:flex;justify-content:space-between;align-items:baseline;gap:14px}.dr .dls .cu dd{margin:0;text-align:right;font-weight:500;flex:none;max-width:62%}.dr .dls .nao dd{color:var(--mudo);font-weight:400;font-style:italic;font-size:13px}
+.dr .dls .sec dt{padding-top:8px;font-size:14.5px;font-weight:600;color:var(--creme)}
 .dr .acts{margin-top:18px}.dr .rm{width:100%;color:#F0A39A}
 @media(max-width:760px){.dr{width:100%;border-radius:0;border:0;box-shadow:none;background:linear-gradient(180deg,#14242B,#0C151B)}}
 .dh{margin:0 -20px 12px;padding-left:20px;padding-right:20px;background:rgba(14,26,32,.88);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid rgba(255,255,255,.08)}
@@ -603,16 +602,24 @@ function editarResp(r,f){const qs=FX.campos(f.fields).filter(q=>!["arquivo","con
   const b=$("#ers");b.disabled=true;const{data,error}=await sb.rpc("editar_resposta",{p_id:r.id,p_data:d});b.disabled=false;
   if(error){$("#erm").textContent="Não foi possível salvar. "+(error.message||"");return}
   r.data=data;toast("Resposta atualizada");volta()}}
+/* Resposta completa: todas as perguntas, na ordem do formulário, preenchidas ou não */
+const ANTIGO={"relatorio-culto":{texto_curto:"tema",hora:"inicio",inicio_do_culto:"termino"}};/* nomes que esses campos tinham nos relatórios importados */
+function fichaToda(r,f){const d=r.data,de=i=>{const a=(ANTIGO[f.slug]||{})[i];return a&&val(d[i])===""&&a in d?a:i},campo=i=>f.fields.find(x=>x.id==i),
+ vale=q=>{const c=q.cond;if(!c||!c.campo)return true;const p=campo(c.campo);if(!p)return true;const v=d[c.campo];return vale(p)&&(Array.isArray(v)?v.includes(c.valor):String(v??"")==c.valor)},
+ lin=(i,rot,t,q)=>{const x=d[de(i)],v=t=="date"?dd(x):val(x),ch=v!=="",curta=ch&&!["textarea","arquivo","multi"].includes(t)&&String(rot).length+String(v).length<42;
+  return '<div class="'+(ch?curta?"cu":"":"cu nao")+'"><dt>'+esc(rot)+"</dt><dd>"+(ch?FX.html(t,x)||esc(v):q&&!vale(q)?"Não se aplica":"Não preenchido")+"</dd>"+(f.slug=="acolhe"&&i=="pedido"&&ch?'<button class="btn sm enc-bt" id="encb" type="button">📨 Encaminhar este pedido</button>':"")+"</div>"};
+ const ids=FX.campos(f.fields).map(q=>q.id),vistos=new Set([...ids,...ids.map(de),...ESC_ID]),
+ extra=[...new Set([...Object.keys(r.labels||{}),...Object.keys(d)])].filter(i=>!vistos.has(i)&&val(d[i])!=="");
+ return f.fields.map(q=>q.type=="titulo"?(q.id=="boas_vindas"?"":'<div class="sec"><dt>'+esc(q.label)+"</dt></div>"):ids.includes(q.id)?lin(q.id,q.label||q.id,q.type,q):"").join("")+extra.map(i=>lin(i,lab(f,r,i),"text")).join("")}
 function abrir(id){const r=resp.find(x=>x.id==id),f=forms.find(x=>x.slug==r.form_slug),L=FS[f.slug]||["Novo","Concluído"],T=tf(f),N1=nf(f),ph=T?val(r.data[T.id]):"",nm=N1?val(r.data[N1.id]):"",tl=num(ph),hist=cts.filter(c=>c.response_id==r.id).sort((a,b)=>a.created_at<b.created_at?1:-1);
- const fid=FX.campos(f.fields).map(x=>x.id),ids=[...new Set([...fid,...Object.keys(r.labels||{}),...Object.keys(r.data)])].filter(i=>i in r.data&&!ESC_ID.includes(i)&&(fid.includes(i)||val(r.data[i])!=="")),tp=i=>(f.fields.find(x=>x.id==i)||{}).type,nums=ids.filter(i=>tp(i)=="number"),rest=ids.filter(i=>tp(i)!="number");
+ const linhas=fichaToda(r,f);
  const contato=T?'<section class="ct"><h3>Contato</h3>'+(tl?'<div class="cta"><a class="btn wa" href="'+esc(waUrl(ph,nm))+'" target="_blank" rel="noopener">Chamar no WhatsApp</a><a class="btn sec" href="tel:+'+tl+'">Ligar</a></div>':'<p class="mu" style="margin-bottom:14px">Não há um telefone válido nesta ficha.</p>')
   +'<form id="cf"><div class="f"><label class="q" for="cc">Como foi o contato</label><select id="cc">'+Object.entries(CN).map(([k,v])=>'<option value="'+k+'">'+v+"</option>").join("")+'</select></div><div class="f"><label class="q" for="co">Observação (opcional)</label><textarea id="co" rows="3" maxlength="1000" placeholder="Ex.: pediu visita no sábado"></textarea></div><button class="btn" id="cb">'+(r.status=="novo"?"Marcar como contatado":"Registrar novo contato")+'</button><p class="msg" id="cm" role="alert"></p></form>'
   +(hist.length?"<h4>Histórico de contatos</h4>"+hist.map(c=>'<div class="hi"><strong>'+esc(cl(c))+'</strong> <span class="mu">'+fdt(c.created_at)+" – por "+esc(c.por)+"</span>"+(c.obs?"<p>"+esc(c.obs)+"</p>":"")+"</div>").join(""):'<p class="mu">Nenhum contato registrado ainda.</p>')+"</section>":"";
  const tg=T||LITE?"":'<button class="btn'+(r.status=="novo"?"":" sec")+'" id="tg" type="button">'+(r.status=="novo"?"Marcar como "+L[1].toLowerCase():"Voltar para "+L[0].toLowerCase())+"</button>";
  const stx=T?'<div class="stt"><div><small class="mu">Situação</small><div>'+badge(r)+"</div></div>"+(r.status=="novo"?"":'<button class="btn sec" id="stb" type="button">Voltar para aguardando contato</button>')+"</div>":'<div class="stt"><div><small class="mu">Situação</small><div>'+badge(r)+"</div></div>"+tg+"</div>";
  $("#dr").innerHTML='<div class="dh"><div><h2>'+esc(rtit(r,f))+'</h2><small class="mu">'+(r.data.origem=="jotform"?"Importado do Jotform":"Recebida em "+fdt(r.created_at))+(r.data._editado?" · editada por "+esc(r.data._editado.por||"administrador")+" em "+fdt(r.data._editado.em):"")+'</small></div><button class="x" id="fx" aria-label="Fechar">✕</button></div>'+stx+contato
-  +(nums.length?'<div class="dnum">'+nums.map(i=>'<div><b>'+(esc(val(r.data[i]))||"—")+"</b><small>"+esc(lab(f,r,i))+"</small></div>").join("")+"</div>":"")
-  +'<dl class="dls">'+rest.map(i=>{const t=tp(i),v=t=="date"?dd(r.data[i]):val(r.data[i]);return "<div><dt>"+esc(lab(f,r,i))+"</dt><dd>"+((self.FX&&FX.html(t,r.data[i]))||esc(v)||"—")+"</dd>"+(f.slug=="acolhe"&&i=="pedido"&&v?'<button class="btn sm enc-bt" id="encb" type="button">📨 Encaminhar este pedido</button>':"")+"</div>"}).join("")+"</dl>"
+  +'<dl class="dls">'+linhas+"</dl>"
   +(f.slug=="acolhe"?(val(r.data.pedido)?"":'<button class="btn sec enc-bt" id="encb" type="button">📨 Encaminhar esta ficha</button>')+'<div id="encl" class="enc-hist"></div>':"")+(LITE?"":'<div class="acts"><button class="btn" id="edr" type="button">Editar resposta</button><button class="btn sec rm" id="rm" type="button">Excluir resposta</button></div>');
  if(!(history.state&&history.state.dr))history.pushState({t:tab,dr:1},"","#"+tab);abrirDr();$("#dr").scrollTop=0;$("#fx").onclick=fechar;
  if($("#edr"))$("#edr").onclick=()=>editarResp(r,f);

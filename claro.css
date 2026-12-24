@@ -154,8 +154,6 @@ html.claro .sk{background:linear-gradient(100deg,rgba(255,255,255,.62) 30%,rgba(
 html.claro .esq-dots i,html.claro .esq-grid i{background:rgba(255,255,255,.62)}
 html.claro .splash .sp-barra{background:rgba(22,46,51,0.114)}
 html.claro .splash .sp-barra::after{background:linear-gradient(90deg,var(--laranja),#7FB3B8)}
-html.claro .dnum>div{border:1px solid var(--g-borda);background:var(--g-bg),rgba(253,249,242,0.25);box-shadow:var(--g-luz)}
-html.claro .dnum small{color:var(--mudo)}
 html.claro .dls{border:1px solid var(--g-borda);background:var(--g-bg),rgba(253,249,242,0.25);box-shadow:var(--g-luz)}
 html.claro .dls>div{border-top:1px solid rgba(22,46,51,0.056)}
 html.claro .dls>div:first-child{border-top:0}
@@ -166,6 +164,8 @@ html.claro .enc-st.atendido{background:rgba(46,111,115,.45)}
 html.claro .enc-mais summary{color:var(--mudo)}
 html.claro .enc-hist:not(:empty){border:1px solid var(--g-borda);background:var(--g-bg),rgba(253,249,242,0.25)}
 html.claro .pd.novo{border-color:rgba(227,185,90,.45)}
+html.claro .dr .dls .nao dd{color:var(--mudo)}
+html.claro .dr .dls .sec dt{color:var(--creme)}
 html.claro .dr .rm{color:#6B271F}
 @media(max-width:760px){html.claro .dr{border:0;box-shadow:none;background:linear-gradient(180deg,#14242B,#0C151B)}}
 html.claro .dh{background:rgba(253,249,242,0.88);border-bottom:1px solid rgba(22,46,51,0.056)}
