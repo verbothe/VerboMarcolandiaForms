@@ -358,7 +358,7 @@
     var d = document.createElement("div"); d.className = "dr mana-ler"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Maná Diário");
     d.innerHTML = '<div class="dh"><div><small class="mu">Maná Diário' + (dia ? " · " + esc(dia) : "") + "</small><h2>" + esc(nome) + '</h2></div><button class="x" type="button" aria-label="Fechar">✕</button></div><article class="mana-tx">' + m.texto + '</article><p class="mana-fonte">Fonte: Ministério Verbo da Vida · <a href="' + esc(m.url) + '" target="_blank" rel="noopener">ver no site</a></p><button type="button" class="mn-lido"></button>';
     var bl = d.querySelector(".mn-lido"); atualizaLido(bl); bl.onclick = function () { marcarMana(sb, self.Agenda.hoje()); };
-    var fechar = function () { removeEventListener("popstate", volta); d.remove(); };
+    var fechar = function () { removeEventListener("popstate", volta); self.fecharSuave(d, function () { d.remove(); }, true); };
     var volta = function () { fechar(); };
     d.querySelector(".x").onclick = function () { history.back(); };
     document.body.appendChild(d); d.scrollTop = 0;
@@ -369,7 +369,7 @@
     if (!cr || document.querySelector(".cres-ler")) return;
     var d = document.createElement("div"); d.className = "dr cres-ler"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Crescimento da igreja");
     d.innerHTML = '<div class="dh"><div><small class="mu">Verbo da Vida Marcolândia</small><h2>Como a igreja está crescendo</h2></div><button class="x" type="button" aria-label="Fechar">✕</button></div>' + crescimento(cr, true);
-    var fechar = function () { removeEventListener("popstate", fechar); d.remove(); };
+    var fechar = function () { removeEventListener("popstate", fechar); self.fecharSuave(d, function () { d.remove(); }, true); };
     d.querySelector(".x").onclick = function () { history.back(); };
     d.addEventListener("click", function (ev) {
       var t = ev.target.closest(".cr-hit"); if (!t) return;

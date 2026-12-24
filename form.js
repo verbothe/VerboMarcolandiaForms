@@ -275,7 +275,7 @@
       document.title = f.title + ((self.IGREJA || {}).ministerio ? " – " + IGREJA.ministerio : "");
       if (f.ativo === false) { app.innerHTML = "<h1>" + esc(f.title) + "</h1><p class='mu'>Este formulário não está recebendo respostas no momento.</p>"; return; }
       var ok = function () {
-        app.innerHTML = '<div class="ok"><img src="marca.png" alt=""><h1>Recebido!</h1><p>' + esc(f.success) + '</p><button class="btn" id="again">Enviar outro</button></div>';
+        app.innerHTML = '<div class="ok fx-surge"><img src="marca.png" alt=""><h1>Recebido!</h1><p>' + esc(f.success) + '</p><button class="btn" id="again">Enviar outro</button></div>';
         document.getElementById("again").onclick = function () { location.reload(); };
         app.scrollIntoView({ behavior: "smooth", block: "start" });
       };
