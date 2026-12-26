@@ -55,18 +55,20 @@
     return new Promise(function (ok, erro) { c.toBlob(function (b) { b ? ok(b) : erro(new Error("imagem")); }, "image/jpeg", 0.94); });
   }
 
-  function abrir(evs, ano, mes) {
-    var ls = linhas(evs, ano, mes), nome = "agenda-" + liso(MESES[mes]).replace("ç", "c") + "-" + ano + ".jpg", arq = null, url = null, vez = 0, espera;
+  // aoAdicionar: só no cartaz feito de um texto colado, que ainda não está na agenda do app
+  function abrir(evs, ano, mes, aoAdicionar) {
+    var ls = linhas(evs, ano, mes), fora = aoAdicionar ? evs.length - ls.length : 0, nome = "agenda-" + liso(MESES[mes]).replace("ç", "c") + "-" + ano + ".jpg", arq = null, url = null, vez = 0, espera;
     var obs = OBS; try { obs = localStorage.getItem("cartaz-obs") || OBS; } catch (e) {}
     var f = document.createElement("div"); f.className = "ep-folha-fundo";
     f.innerHTML = '<div class="ep-folha ag-folha" role="dialog" aria-label="Cartaz da agenda"><div class="ep-folha-cab"><h3>Cartaz de ' + MESES[mes] + '</h3><button type="button" class="x" aria-label="Fechar">✕</button></div>' +
-      (ls.length ? '<div class="cz-img"><span class="ag-giro"></span></div><p class="mu ag-imp-ajuda">Algo errado? Feche e toque no evento na agenda para corrigir. O ministro é o nome depois do traço no título.</p>' +
+      (ls.length ? '<div class="cz-img"><span class="ag-giro"></span></div><p class="mu ag-imp-ajuda">' + (aoAdicionar ? "Algo errado? Feche, ajuste o texto e crie de novo." + (fora ? " <b>" + fora + (fora == 1 ? " evento de outro mês ficou" : " eventos de outro mês ficaram") + " de fora.</b>" : "") : "Algo errado? Feche e toque no evento na agenda para corrigir. O ministro é o nome depois do traço no título.") + '</p>' +
         '<div class="f"><label class="q" for="cz-obs">Observação no rodapé</label><textarea id="cz-obs" rows="3" maxlength="300">' + esc(obs) + '</textarea></div><p class="msg" role="alert"></p>' +
-        '<div class="ep-acoes"><a class="btn sec sm" id="cz-baixar">Baixar</a><button type="button" class="btn" id="cz-enviar" disabled>Enviar</button></div>'
+        '<div class="ep-acoes"><a class="btn sec sm" id="cz-baixar">Baixar</a><button type="button" class="btn" id="cz-enviar" disabled>Enviar</button></div>' + (aoAdicionar ? '<button type="button" class="btn sec cz-add" id="cz-add">Adicionar na agenda do app</button>' : "")
         : '<p class="mu ag-imp-ajuda">Ainda não há eventos da Marcolândia em ' + MESES[mes] + ". Use “Escrever agenda” para colocar os eventos do mês.</p>") + "</div>";
     document.body.appendChild(f);
     var $ = function (q) { return f.querySelector(q); };
-    f.onclick = function (ev) { if (ev.target != f && !ev.target.closest(".x")) return; f.classList.add("saindo"); setTimeout(function () { f.remove(); if (url) URL.revokeObjectURL(url); }, 220); };
+    var fecha = function () { f.classList.add("saindo"); setTimeout(function () { f.remove(); if (url) URL.revokeObjectURL(url); }, 220); };
+    f.onclick = function (ev) { if (ev.target == f || ev.target.closest(".x")) fecha(); };
     if (!ls.length) return;
     var gerar = async function () {
       var v = ++vez, b;
@@ -80,6 +82,7 @@
     };
     $("#cz-obs").oninput = function () { try { localStorage.setItem("cartaz-obs", this.value); } catch (e) {} clearTimeout(espera); espera = setTimeout(gerar, 500); };
     $("#cz-enviar").onclick = function () { navigator.share({ files: [arq] }).catch(function (e) { if (e.name != "AbortError") $(".msg").textContent = "Não foi possível enviar daqui. Toque em Baixar."; }); };
+    if (aoAdicionar) $("#cz-add").onclick = function () { fecha(); aoAdicionar(); };
     gerar();
   }
   if (typeof module != "undefined") module.exports = { separa: separa, linhas: linhas };

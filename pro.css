@@ -367,7 +367,7 @@
 .ag-h{font-size:13.5px;margin:16px 2px 8px}
 .ag-mes>span{font-size:10.5px}
 /* Escrever agenda e cartaz do mês */
-.ag-mes-ac{display:flex;gap:8px;margin:12px 0 0}.ag-mes-ac .btn{flex:1}
+.ag-mes-ac{display:flex;gap:8px;margin:12px 0 0}.ag-mes-ac .btn{flex:1}.cz-add{width:100%;margin-top:10px}
 .cz-img{display:grid;place-items:center;aspect-ratio:4/3;margin:2px 0 10px}.cz-img img{width:100%;border-radius:12px;display:block}
 /* Importar agenda */
 .ag-imp{max-height:90vh}

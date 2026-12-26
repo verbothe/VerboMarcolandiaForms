@@ -165,10 +165,11 @@ async function processar(imp: any, texto: string) {
       arquivos.push({ tipo, base64: b64(await data.arrayBuffer()) });
     }
     const res = await ler(chave, imp.igreja, arquivos, texto);
-    await adm.from("agenda_importacoes").update({ status: "pronto", resultado: res, erro: null, updated_at: new Date().toISOString() }).eq("id", imp.id);
+    await adm.from("agenda_importacoes").update({ status: "pronto", resultado: { ...res, escrito: !!texto }, erro: null, updated_at: new Date().toISOString() }).eq("id", imp.id);
     const n = res.eventos.length;
+    if (texto && n) return await avisar(imp.criado_por, "🖼️ Cartaz da agenda pronto", "Toque para ver, baixar ou enviar.", "imp-" + imp.id);
     await avisar(imp.criado_por, n ? "📅 Agenda de " + NOMES[imp.igreja] + " lida" : "📅 Nenhum evento encontrado",
-      n ? (n == 1 ? "1 evento encontrado" : n + " eventos encontrados") + ". Toque para conferir e confirmar." : "Não encontramos eventos na agenda de " + NOMES[imp.igreja] + ". Tente uma foto mais nítida.", "imp-" + imp.id);
+      n ? (n == 1 ? "1 evento encontrado" : n + " eventos encontrados") + ". Toque para conferir e confirmar." : "Não encontramos eventos na agenda de " + NOMES[imp.igreja] + (texto ? ". Coloque o dia de cada evento, por exemplo 07/02." : ". Tente uma foto mais nítida."), "imp-" + imp.id);
   } catch (e) {
     console.error("processar", e);
     await adm.from("agenda_importacoes").update({ status: "erro", erro: String(e?.message || e).slice(0, 300), updated_at: new Date().toISOString() }).eq("id", imp.id);

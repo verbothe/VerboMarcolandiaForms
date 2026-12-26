@@ -162,15 +162,21 @@
     // Agenda escrita: a pessoa digita ou cola, a IA organiza e a conferência abre aqui mesmo
     var passoTexto = function (msg) {
       fundo.querySelector("h3").textContent = "Escrever agenda";
-      c.innerHTML = '<p class="mu ag-imp-ajuda">Escreva ou cole a agenda da Marcolândia do seu jeito, com data, evento e quem ministra. A IA organiza, você confere e o cartaz sai pronto.</p>' +
+      c.innerHTML = '<p class="mu ag-imp-ajuda">Cole aqui a mensagem da agenda (do WhatsApp, por exemplo) ou escreva do seu jeito, com data, evento e quem ministra. A IA organiza e o cartaz sai pronto.</p>' +
         '<div class="f"><label class="q" for="ai-tx">Agenda do mês</label><textarea id="ai-tx" rows="11" maxlength="6000" placeholder="Fevereiro 2027&#10;02/02 Culto do Espírito Santo - Mona&#10;04/02 Super Quintas - Dhjuam&#10;07/02 Culto de Ceia - Pr. Nino&#10;13/02 Culto de Jovens">' + esc(texto) + "</textarea></div>" +
-        '<p class="msg" role="alert">' + esc(msg || "") + '</p><div class="ep-acoes"><button class="btn" id="ai-org">Organizar</button></div>';
+        '<p class="msg" role="alert">' + esc(msg || "") + '</p><div class="ep-acoes"><button class="btn" id="ai-org">Criar cartaz</button></div>';
       $("#ai-org").onclick = organizar;
+    };
+    // O cartaz não mexe na agenda do app: os eventos só entram se a pessoa tocar em "Adicionar" e confirmar a conferência
+    var prontoCartaz = function (p) {
+      var evs = p.resultado.eventos.map(function (e) { return Object.assign({ igreja: igreja }, e); }), d = deYmd(evs[0].data);
+      ctx.sb.from("agenda_importacoes").update({ status: "descartado" }).eq("id", p.id).then(function () { aoSalvar && aoSalvar(); }, function () {});
+      Cartaz.abrir(evs, d.getFullYear(), d.getMonth(), function () { pend = p; fundo.querySelector("h3").textContent = "Adicionar na agenda"; conferir(evs, p.resultado.observacao); });
     };
     var organizar = async function () {
       texto = $("#ai-tx").value.trim();
       if (texto.length < 10) return ($(".msg").textContent = "Escreva a agenda antes de continuar.");
-      c.innerHTML = '<div class="ag-lendo"><span class="ag-giro"></span><b>Organizando a agenda…</b><small>Leva alguns segundos. Se sair, você recebe uma notificação para conferir.</small></div>';
+      c.innerHTML = '<div class="ag-lendo"><span class="ag-giro"></span><b>Organizando a agenda…</b><small>Leva alguns segundos. Se sair, você recebe uma notificação quando o cartaz estiver pronto.</small></div>';
       try {
         var ins = await ctx.sb.from("agenda_importacoes").insert({ igreja: igreja }).select("id").single();
         if (ins.error) throw ins.error;
@@ -181,7 +187,7 @@
           var p = (await ctx.sb.from("agenda_importacoes").select("id,igreja,status,resultado,erro").eq("id", ins.data.id).single()).data;
           if (!p || p.status == "lendo") continue;
           var evs = (p.resultado || {}).eventos || [];
-          if (p.status == "pronto" && evs.length) { pend = p; fundo.querySelector("h3").textContent = "Conferir agenda"; return conferir(evs, p.resultado.observacao); }
+          if (p.status == "pronto" && evs.length) { passoTexto(); return prontoCartaz(p); }
           await ctx.sb.from("agenda_importacoes").update({ status: "descartado" }).eq("id", p.id); // o texto continua na tela para tentar de novo
           return passoTexto(p.erro || "Não encontramos eventos com data. Coloque o dia de cada evento, por exemplo 07/02.");
         }
@@ -276,11 +282,11 @@
         if (erros) { $("#ai-msg").textContent = "Parte das alterações não foi salva. Confira a agenda e tente de novo."; btn.disabled = false; btn.textContent = "Tentar de novo"; return; }
         if (pend) await ctx.sb.from("agenda_importacoes").update({ status: "concluido" }).eq("id", pend.id);
         fecha(); aoSalvar && aoSalvar(sel.length ? sel[0].data : null);
-        if (igreja == "marcolandia" && novos.length) verCartaz(ctx, novos[0].data);
       };
       desenha();
     };
-    if (pend) { fundo.querySelector("h3").textContent = "Conferir agenda de " + IGREJAS[pend.igreja].n; conferir((pend.resultado || {}).eventos || [], (pend.resultado || {}).observacao); } else if (escrita) passoTexto(); else passo1();
+    if (pend && escrita) { passoTexto(); prontoCartaz(pend); }
+    else if (pend) { fundo.querySelector("h3").textContent = "Conferir agenda de " + IGREJAS[pend.igreja].n; conferir((pend.resultado || {}).eventos || [], (pend.resultado || {}).observacao); } else if (escrita) passoTexto(); else passo1();
   }
   async function verCartaz(ctx, dia) {
     var d = deYmd(dia);
@@ -298,6 +304,7 @@
       var n = ((p.resultado || {}).eventos || []).length, ig = esc((IGREJAS[p.igreja] || {}).n || p.igreja);
       if (p.status == "lendo" && Date.now() - new Date(p.created_at).getTime() > 4 * 60000) { p.status = "erro"; p.erro = "A leitura demorou demais. Envie os arquivos de novo."; }
       if (p.status == "lendo") return '<div class="ag-av lendo"><span class="ag-giro p"></span><span><b>Lendo a agenda de ' + ig + "…</b><small>Você recebe uma notificação quando terminar.</small></span></div>";
+      if (p.status == "pronto" && n && p.resultado.escrito) return '<button type="button" class="ag-av pronto" data-imp="' + p.id + '"><span class="ag-ok p">✓</span><span><b>Cartaz da agenda pronto</b><small>' + (n == 1 ? "1 evento" : n + " eventos") + "</small></span><em>Ver</em></button>";
       if (p.status == "pronto") return '<button type="button" class="ag-av pronto" data-imp="' + p.id + '"><span class="ag-ok p">✓</span><span><b>Agenda de ' + ig + " pronta</b><small>" + (n == 1 ? "1 evento" : n + " eventos") + " para conferir</small></span><em>Conferir</em></button>";
       return '<div class="ag-av erro"><span class="ag-ok p er">!</span><span><b>Não foi possível ler a agenda de ' + ig + "</b><small>" + esc(p.erro || "Tente de novo.") + '</small></span><button type="button" class="in-link" data-imp-x="' + p.id + '">Dispensar</button></div>';
     }).join("");
@@ -309,7 +316,7 @@
     alvo.onclick = async function (ev) {
       var b = ev.target.closest("[data-imp],[data-imp-x]"); if (!b) return;
       if (b.dataset.impX) { await ctx.sb.from("agenda_importacoes").update({ status: "descartado" }).eq("id", b.dataset.impX); return ligarAvisos(ctx, alvo, aoMudar); }
-      var p = lista.find(function (x) { return x.id == b.dataset.imp; }); if (p) importar(ctx, function (d) { cache = null; aoMudar && aoMudar(d); }, p);
+      var p = lista.find(function (x) { return x.id == b.dataset.imp; }); if (p) importar(ctx, function (d) { cache = null; aoMudar && aoMudar(d); }, p, !!((p.resultado || {}).escrito && p.resultado.eventos.length));
     };
     clearTimeout(timer);
     if (lista.some(function (p) { return p.status == "lendo"; })) timer = setTimeout(function () { if (alvo.isConnected && !document.hidden) ligarAvisos(ctx, alvo, aoMudar); }, 8000);
