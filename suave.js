@@ -48,3 +48,27 @@
     el.animate([{}, lado ? { transform: "translateX(100%)" } : { opacity: 0 }], { duration: lado ? 240 : 170, easing: "ease-in", fill: "forwards" }).finished.then(function (a) { fim(); el.style.pointerEvents = ""; a.cancel(); }, fim);
   };
 })();
+
+// Teclado aberto: o iPhone não encolhe a tela, só empurra a página para cima. As folhas passam a caber
+// no espaço livre acima do teclado (regras html.teclado em pro.css), com título e botões à vista.
+(function () {
+  "use strict";
+  var vv = self.visualViewport, h = document.documentElement;
+  if (!vv) return;
+  var ajustar = function () {
+    var el = document.activeElement, folha = el && el.closest && el.closest(".ep-folha");
+    var abaixo = h.clientHeight - vv.height - vv.offsetTop, aberto = !!folha && h.clientHeight - vv.height > 120;
+    h.classList.toggle("teclado", aberto);
+    if (!aberto) return;
+    h.style.setProperty("--tec-h", vv.height + "px");
+    h.style.setProperty("--tec-topo", Math.max(0, vv.offsetTop) + "px");
+    h.style.setProperty("--tec-baixo", Math.max(0, abaixo) + "px");
+    var c = el.getBoundingClientRect(), f = folha.getBoundingClientRect();
+    if (c.top < f.top + 12) folha.scrollTop -= f.top + 12 - c.top;
+    else if (c.bottom > f.bottom - 12) folha.scrollTop += Math.min(c.bottom - f.bottom + 12, c.top - f.top - 12);
+  };
+  vv.addEventListener("resize", ajustar);
+  vv.addEventListener("scroll", ajustar);
+  document.addEventListener("focusin", ajustar);
+  document.addEventListener("focusout", function () { setTimeout(ajustar, 60); });
+})();
