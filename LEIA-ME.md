@@ -26,3 +26,6 @@ Páginas: `index.html` (formulário público) e `admin.html` (aplicativo único:
 
 ## Modo claro e escuro
 O escuro é o visual base (`admin.html` e `pro.css`). O claro fica em `claro.css`, **gerado** por `python3 gerar-claro.py`: rode sempre que mudar uma cor. Ajustes à mão vão em `claro-ajustes.css`. A escolha (automático, claro ou escuro) fica em Perfil → Aparência e vale por aparelho.
+
+## Cartaz da agenda do mês
+Em Agenda, "Escrever agenda" manda o texto ao Gemini (`importar-agenda.ts`) e "Cartaz do mês" desenha a imagem no aparelho (`cartaz.js`). A arte é a do Canva: se o fundo ou a logo mudarem, troque `marca/cartaz-fundo.jpg` e `marca/cartaz-logo.png`. Teste: `node cartaz.test.js`.

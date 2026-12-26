@@ -141,14 +141,14 @@
       img.src = url;
     });
   }
-  function importar(ctx, aoSalvar, pend) {
+  function importar(ctx, aoSalvar, pend, escrita) {
     var fundo = document.createElement("div"); fundo.className = "ep-folha-fundo";
     fundo.innerHTML = '<div class="ep-folha ag-folha ag-imp" role="dialog" aria-label="Importar agenda"><div class="ep-folha-cab"><h3>Importar agenda</h3><button type="button" class="x" aria-label="Fechar">✕</button></div><div class="ag-imp-c"></div></div>';
     document.body.appendChild(fundo);
     var c = fundo.querySelector(".ag-imp-c"), $ = function (q) { return fundo.querySelector(q); };
     var fecha = function () { fundo.classList.add("saindo"); setTimeout(function () { fundo.remove(); }, 220); };
     fundo.onclick = function (ev) { if (ev.target == fundo || ev.target.closest(".x")) fecha(); };
-    var igreja = pend ? pend.igreja : "petrolina", arqs = [];
+    var igreja = pend ? pend.igreja : escrita ? "marcolandia" : "petrolina", arqs = [], texto = "";
 
     var passo1 = function (msg) {
       c.innerHTML = '<p class="mu ag-imp-ajuda">Envie as fotos ou o PDF da agenda (do mês ou do ano). A IA lê os eventos e você confere tudo antes de salvar.</p>' +
@@ -158,6 +158,35 @@
       $("#ai-ig").onchange = function () { igreja = this.value; };
       $("#ai-arq").onchange = function () { arqs = [].slice.call(this.files || []).slice(0, 12); passo1(); };
       $("#ai-ler").onclick = ler;
+    };
+    // Agenda escrita: a pessoa digita ou cola, a IA organiza e a conferência abre aqui mesmo
+    var passoTexto = function (msg) {
+      fundo.querySelector("h3").textContent = "Escrever agenda";
+      c.innerHTML = '<p class="mu ag-imp-ajuda">Escreva ou cole a agenda da Marcolândia do seu jeito, com data, evento e quem ministra. A IA organiza, você confere e o cartaz sai pronto.</p>' +
+        '<div class="f"><label class="q" for="ai-tx">Agenda do mês</label><textarea id="ai-tx" rows="11" maxlength="6000" placeholder="Fevereiro 2027&#10;02/02 Culto do Espírito Santo - Mona&#10;04/02 Super Quintas - Dhjuam&#10;07/02 Culto de Ceia - Pr. Nino&#10;13/02 Culto de Jovens">' + esc(texto) + "</textarea></div>" +
+        '<p class="msg" role="alert">' + esc(msg || "") + '</p><div class="ep-acoes"><button class="btn" id="ai-org">Organizar</button></div>';
+      $("#ai-org").onclick = organizar;
+    };
+    var organizar = async function () {
+      texto = $("#ai-tx").value.trim();
+      if (texto.length < 10) return ($(".msg").textContent = "Escreva a agenda antes de continuar.");
+      c.innerHTML = '<div class="ag-lendo"><span class="ag-giro"></span><b>Organizando a agenda…</b><small>Leva alguns segundos. Se sair, você recebe uma notificação para conferir.</small></div>';
+      try {
+        var ins = await ctx.sb.from("agenda_importacoes").insert({ igreja: igreja }).select("id").single();
+        if (ins.error) throw ins.error;
+        var r = await ctx.sb.functions.invoke("importar-agenda", { body: { id: ins.data.id, texto: texto } });
+        if (r.error) throw r.error;
+        for (var i = 0; i < 40 && fundo.isConnected; i++) {
+          await new Promise(function (ok) { setTimeout(ok, 2000); });
+          var p = (await ctx.sb.from("agenda_importacoes").select("id,igreja,status,resultado,erro").eq("id", ins.data.id).single()).data;
+          if (!p || p.status == "lendo") continue;
+          var evs = (p.resultado || {}).eventos || [];
+          if (p.status == "pronto" && evs.length) { pend = p; fundo.querySelector("h3").textContent = "Conferir agenda"; return conferir(evs, p.resultado.observacao); }
+          await ctx.sb.from("agenda_importacoes").update({ status: "descartado" }).eq("id", p.id); // o texto continua na tela para tentar de novo
+          return passoTexto(p.erro || "Não encontramos eventos com data. Coloque o dia de cada evento, por exemplo 07/02.");
+        }
+        if (fundo.isConnected) passoTexto("Está demorando mais que o normal. Você recebe uma notificação quando terminar.");
+      } catch (e) { passoTexto("Não foi possível organizar agora. Confira a internet e tente de novo."); }
     };
     var ler = async function () {
       c.innerHTML = '<div class="ag-lendo"><span class="ag-giro"></span><b>Enviando arquivos…</b><small>Fique no app só até terminar o envio.</small></div>';
@@ -186,9 +215,12 @@
       try { existentes = (await ctx.sb.from("agenda_eventos").select("*").eq("igreja", igreja).neq("origem", "google").order("data")).data || []; } catch (e) {}
       var meses = {}; novos.forEach(function (e) { meses[e.data.slice(0, 7)] = 1; });
       novos.forEach(function (e) {
-        var igual = existentes.find(function (x) { return x.data == e.data && nz(x.titulo) == nz(e.titulo); });
-        var mudou = !igual && existentes.find(function (x) { return nz(x.titulo) == nz(e.titulo) && x.data.slice(0, 7) == e.data.slice(0, 7) && !novos.some(function (n) { return n !== e && n.data == x.data && nz(n.titulo) == nz(x.titulo); }); });
+        var se = Cartaz.separa(e), mesmo = function (x) { return x.data == e.data && nz(Cartaz.separa(x).tema) == nz(se.tema); };
+        var igual = existentes.find(function (x) { return mesmo(x) && nz(Cartaz.separa(x).ministro) == nz(se.ministro); });
+        var mudou = !igual && existentes.find(mesmo) || !igual && existentes.find(function (x) { return nz(x.titulo) == nz(e.titulo) && x.data.slice(0, 7) == e.data.slice(0, 7) && !novos.some(function (n) { return n !== e && n.data == x.data && nz(n.titulo) == nz(x.titulo); }); });
         e._estado = igual ? "igual" : mudou ? "mudou" : "novo"; e._id = (igual || mudou || {}).id; e._sel = !igual;
+        var antes = igual || mudou; // o que a agenda nova não diz (horário, local) continua como estava
+        if (antes) { e.hora = e.hora || String(antes.hora || "").slice(0, 5) || null; e.hora_fim = e.hora_fim || antes.hora_fim; e.local = e.local || antes.local; e.descricao = e.descricao || antes.descricao; e._campo = !!antes.ministro; }
         if (igual && (String(igual.hora || "").slice(0, 5) != (e.hora || "") || (igual.local || "") != (e.local || "") || !!igual.conjunto != !!e.conjunto)) { e._estado = "mudou"; e._sel = true; }
       });
       var sumiram = existentes.filter(function (x) { return meses[x.data.slice(0, 7)] && !novos.some(function (n) { return n._id == x.id; }); });
@@ -236,16 +268,23 @@
         var ins = sel.filter(function (e) { return !e._id; }).map(limpa), atu = sel.filter(function (e) { return e._id; }), rem = sumiram.filter(function (x) { return x._sel; }).map(function (x) { return x.id; });
         var erros = 0;
         if (ins.length) { var r = await ctx.sb.from("agenda_eventos").insert(ins); if (r.error) erros++; }
-        for (var i = 0; i < atu.length; i++) { var u = await ctx.sb.from("agenda_eventos").update(limpa(atu[i])).eq("id", atu[i]._id); if (u.error) erros++; }
+        for (var i = 0; i < atu.length; i++) { var novo = limpa(atu[i]), sp = Cartaz.separa(atu[i]);
+          if (atu[i]._campo && sp.ministro) { novo.titulo = sp.tema; novo.ministro = sp.ministro; } // evento que já usa o campo Ministro
+          var u = await ctx.sb.from("agenda_eventos").update(novo).eq("id", atu[i]._id); if (u.error) erros++; }
         if (rem.length) { var d = await ctx.sb.from("agenda_eventos").delete().in("id", rem); if (d.error) erros++; }
         cache = null;
         if (erros) { $("#ai-msg").textContent = "Parte das alterações não foi salva. Confira a agenda e tente de novo."; btn.disabled = false; btn.textContent = "Tentar de novo"; return; }
         if (pend) await ctx.sb.from("agenda_importacoes").update({ status: "concluido" }).eq("id", pend.id);
         fecha(); aoSalvar && aoSalvar(sel.length ? sel[0].data : null);
+        if (igreja == "marcolandia" && novos.length) verCartaz(ctx, novos[0].data);
       };
       desenha();
     };
-    if (pend) { fundo.querySelector("h3").textContent = "Conferir agenda de " + IGREJAS[pend.igreja].n; conferir((pend.resultado || {}).eventos || [], (pend.resultado || {}).observacao); } else passo1();
+    if (pend) { fundo.querySelector("h3").textContent = "Conferir agenda de " + IGREJAS[pend.igreja].n; conferir((pend.resultado || {}).eventos || [], (pend.resultado || {}).observacao); } else if (escrita) passoTexto(); else passo1();
+  }
+  async function verCartaz(ctx, dia) {
+    var d = deYmd(dia);
+    try { Cartaz.abrir(await dados(ctx.sb), d.getFullYear(), d.getMonth()); } catch (e) { alert("Não foi possível abrir o cartaz. Confira a internet e tente de novo."); }
   }
 
   // ---------- Leituras em andamento / prontas ----------
@@ -296,7 +335,7 @@
       var corpo;
       if (est.modo == "mes") {
         var doDia = vis.filter(function (e) { return cobre(e, est.sel); });
-        corpo = '<section class="card ag-cal"><div class="ag-cab"><button type="button" class="ep-mini" data-ag-nav="-1" aria-label="Mês anterior">‹</button><strong>' + MESES[est.m].replace(/^./, function (c) { return c.toUpperCase(); }) + " de " + est.ano + '</strong><button type="button" class="ep-mini" data-ag-nav="1" aria-label="Próximo mês">›</button></div>' + mes(vis, est.ano, est.m, est.sel) + "</section>" +
+        corpo = '<section class="card ag-cal"><div class="ag-cab"><button type="button" class="ep-mini" data-ag-nav="-1" aria-label="Mês anterior">‹</button><strong>' + MESES[est.m].replace(/^./, function (c) { return c.toUpperCase(); }) + " de " + est.ano + '</strong><button type="button" class="ep-mini" data-ag-nav="1" aria-label="Próximo mês">›</button></div>' + mes(vis, est.ano, est.m, est.sel) + (podeEditar() ? '<div class="ag-mes-ac"><button type="button" class="btn sec sm" data-ag-escrever>Escrever agenda</button><button type="button" class="btn sm" data-ag-cartaz>Cartaz do mês</button></div>' : "") + "</section>" +
           '<h3 class="ag-h">' + esc(dataLonga(est.sel)).replace(/^./, function (c) { return c.toUpperCase(); }) + "</h3>" +
           (doDia.length ? '<div class="ag-lista">' + doDia.map(function (e) { return item(e, false); }).join("") + "</div>" : '<p class="mu ag-vazio">Nenhum evento neste dia.</p>');
       } else {
@@ -316,6 +355,8 @@
         else { if (f["so-conjunto"]) { f = {}; } else f[k + "-off"] = !f[k + "-off"]; }
         salvaFiltros(f); return desenha();
       }
+      if (b.dataset.agEscrever != null) return importar(ctx, redesenha, null, true);
+      if (b.dataset.agCartaz != null) return verCartaz(ctx, ymd(new Date(est.ano, est.m, 1)));
       if (b.dataset.agModo) { est.modo = b.dataset.agModo; return desenha(); }
       if (b.dataset.agNav) { est.m += +b.dataset.agNav; if (est.m < 0) { est.m = 11; est.ano--; } if (est.m > 11) { est.m = 0; est.ano++; } return desenha(); }
       if (b.dataset.agDia) { est.sel = b.dataset.agDia; return desenha(); }

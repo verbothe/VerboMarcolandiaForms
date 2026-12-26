@@ -1,0 +1,11 @@
+const assert = require("assert"), { separa, linhas } = require("./cartaz.js");
+const s = (titulo, ministro) => { const r = separa({ titulo, ministro }); return [r.tema, r.ministro]; };
+assert.deepEqual(s("Culto da família - Pr Cristiano"), ["Culto da família", "Pr Cristiano"]);
+assert.deepEqual(s("Culto do Espírito Santo", "Mona Mirelle"), ["Culto do Espírito Santo", "Mona Mirelle"]);
+assert.deepEqual(s("Culto de Ceia - Pr. Nino", "Pr Nino"), ["Culto de Ceia", "Pr Nino"]);
+assert.deepEqual(s("Dunamis - Verbo Araripina"), ["Dunamis - Verbo Araripina", ""]);
+assert.deepEqual(s("Reunião de diretoria"), ["Reunião de diretoria", ""]);
+const ev = (o) => ({ igreja: "marcolandia", origem: "importado", tipo: "evento", titulo: "GC", data: "2027-01-30", ...o });
+const l = linhas([ev({ data: "2027-01-03", titulo: "Culto de Ceia - Pr Nino" }), ev({ data_fim: "2027-02-01" }), ev({ igreja: "petrolina" }), ev({ origem: "google" }), ev({ tipo: "aniversario" }), ev({ data: "2027-02-01" })], 2027, 0);
+assert.deepEqual(l, [{ data: "03/01 - domingo", tema: "Culto de Ceia", ministro: "Pr. Nino", ceia: true }, { data: "30/01 a 01/02", tema: "GC", ministro: "", ceia: false }]);
+console.log("ok");

@@ -5,4 +5,6 @@
 @font-face{font-family:Poppins;font-weight:700;font-display:swap;src:url(vendor/poppins-700.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:400;font-style:italic;font-display:swap;src:url(vendor/poppins-400i.woff2) format("woff2")}
 @font-face{font-family:Comfortaa;font-weight:300 700;font-display:swap;src:url(vendor/comfortaa.woff2) format("woff2")}
+/* Só no cabeçalho do cartaz da agenda (cartaz.js) */
+@font-face{font-family:"Archivo Black";font-weight:400;font-display:swap;src:url(vendor/archivo-black.woff2) format("woff2")}
 button,input,select,textarea{font-family:inherit}
