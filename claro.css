@@ -503,6 +503,12 @@ html.claro .ag-nv{border:1px dashed rgba(229,143,176,.5);background:rgba(229,143
 html.claro .ag-nv-i{background:rgba(229,143,176,.2)}
 html.claro .ag-nv .ag-tx small{color:#6B1F3D}
 @media(display-mode:standalone){@supports(-webkit-touch-callout:none){html.claro{--ilha:16px}}}
+html.claro .btn[aria-busy=true]:not(.sm):not(.carr)::before{border:2px solid currentColor;border-right-color:transparent}
+html.claro .tr-espera{background:var(--creme);color:var(--mata);box-shadow:0 8px 24px rgba(70,48,28,0.096)}
+html.claro .tr-espera .lk{color:inherit}
+html.claro .tr-etapas li span{border:2.5px solid rgba(22,46,51,0.171)}
+html.claro .tr-etapas li.on span{border-top-color:var(--laranja)}
+html.claro .tr-etapas li.ok span{border-color:transparent;background:rgba(143,211,168,.18);color:#1E6642}
 /* Modo claro: ajustes à mão por cima do que gerar-claro.py produz */
 html.claro{color-scheme:light;background:#F6EFE3;--mata:#F6EFE3;--musgo:#2E6F73;--creme:#162E33;--petala:#10262A;--laranja:#C6601F;--rosa:#245C60;--linha:rgba(22,46,51,.18);--vidro:rgba(22,46,51,.06);--mudo:rgba(22,46,51,.76);--erro:#A53420;--g-bg:linear-gradient(140deg,rgba(255,255,255,.92),rgba(255,255,255,.66));--g-borda:rgba(22,46,51,.18);--g-luz:inset 0 1px 0 #fff;--g-sombra:0 8px 26px rgba(70,48,28,.13)}
 html.claro body::before{background:radial-gradient(70% 36% at 100% 0,rgba(36,92,96,.30),transparent),radial-gradient(65% 42% at 0 42%,rgba(208,100,34,.22),transparent),radial-gradient(75% 42% at 100% 100%,rgba(36,92,96,.24),transparent),#F6EFE3}

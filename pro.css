@@ -786,3 +786,17 @@
 html.teclado .ep-folha-fundo{padding:var(--tec-topo) 0 var(--tec-baixo);box-sizing:border-box}
 html.teclado .ep-folha-fundo .ep-folha{max-height:calc(var(--tec-h) - env(safe-area-inset-top,0px) - 8px);padding-bottom:14px;box-sizing:border-box}
 html.teclado .ep-folha textarea{height:auto;min-height:90px;max-height:max(90px,calc(var(--tec-h) - env(safe-area-inset-top,0px) - 320px))}
+
+/* Resposta na hora: botão ocupado, espera longa e etapas reais (resposta.js) */
+button[aria-busy=true]{opacity:.6;cursor:progress}
+.btn[aria-busy=true]:not(.sm):not(.carr)::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ag-giro .7s linear infinite}
+.lg-c+.fx-erro{margin:-4px 4px 12px}.ds+.fx-erro{margin-bottom:8px}
+.tr-espera{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 96px);z-index:120;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);padding:6px 16px;border-radius:18px;background:var(--creme);color:var(--mata);font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.tr-espera[hidden]{display:none}.tr-espera i{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap}.tr-espera .lk{color:inherit;font-weight:600;white-space:nowrap;min-height:44px}
+.tr-aviso{z-index:121;max-width:calc(100vw - 24px);width:max-content;border-radius:18px;text-align:center}
+.tr-etapas{padding:20px 6px;text-align:center}.tr-etapas ol{list-style:none;margin:0 auto 16px;padding:0;width:max-content;max-width:100%;text-align:left}
+.tr-etapas li{display:flex;align-items:center;gap:10px;padding:8px 0;opacity:.5}.tr-etapas li.on,.tr-etapas li.ok{opacity:1}.tr-etapas li b{font-weight:500}.tr-etapas li.on b{font-weight:700}.tr-etapas li small{opacity:.8;font-variant-numeric:tabular-nums}
+.tr-etapas li span{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2.5px solid rgba(234,220,200,.18);font-size:13px;font-weight:700}
+.tr-etapas li.on span{border-top-color:var(--laranja);animation:ag-giro .8s linear infinite}.tr-etapas li.ok span{border-color:transparent;background:rgba(143,211,168,.18);color:#9FDDB5}
+.tr-etapas p{margin:0 0 10px;font-size:13px}.tr-tempo{min-height:1.4em;font-variant-numeric:tabular-nums}.tr-voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(prefers-reduced-motion:reduce){.btn[aria-busy=true]::before,.tr-etapas li.on span{animation:none!important}}

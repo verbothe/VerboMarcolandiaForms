@@ -96,7 +96,7 @@
       tela("editar", "Editar perfil",
         '<section class="card pf-cab"><label class="pf-foto" title="Alterar foto">' + av(m, "grande") + '<span class="pf-cam" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span><input type="file" id="pf-arq" accept="image/*" hidden></label>' +
         '<div class="pf-id"><strong>' + esc(m.nome || "Sem nome") + '</strong><small>Toque na foto para trocar</small></div></section>' +
-        '<section class="card pf-sec"><div class="f"><label class="q" for="pf-nome">Nome</label><div class="pf-linha"><input id="pf-nome" maxlength="80" value="' + esc(m.nome || "") + '" autocomplete="name"><button class="btn sm" id="pf-salvar" type="button">Salvar</button></div></div>' +
+        '<section class="card pf-sec"><div class="f"><label class="q" for="pf-nome">Nome</label><div class="pf-linha"><input id="pf-nome" required minlength="2" maxlength="80" value="' + esc(m.nome || "") + '" autocomplete="name"><button class="btn sm" id="pf-salvar" type="button">Salvar</button></div></div>' +
         '<div class="pf-ver"><span>E-mail</span><b>' + esc(m.email || "—") + "</b></div>" +
         '<div class="pf-ver"><span>Função</span><b>' + esc(m.cargo || "—") + "</b></div>" +
         '<div class="pf-ver"><span>Acesso</span><b>' + esc(PAPEL[papel] || "—") + "</b></div>" +
@@ -110,12 +110,14 @@
       };
       main.querySelector("#pf-arq").onchange = async function (e) {
         var file = e.target.files[0]; if (!file) return;
-        aviso("Enviando foto…");
+        aviso("1 de 3 · Preparando a foto…");
         try {
           var blob = await quadrado(file, 400);
           var p = meuId + "/" + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)) + ".jpg";
+          aviso("2 de 3 · Enviando a foto…");
           var up = await sb.storage.from("avatares").upload(p, blob, { contentType: "image/jpeg", upsert: false });
           if (up.error) throw up.error;
+          aviso("3 de 3 · Salvando no seu perfil…");
           var r = await sb.rpc("atualizar_perfil", { p_nome: null, p_foto: p });
           if (r.error) throw r.error;
           var antiga = eu && eu.foto;
@@ -130,7 +132,7 @@
       tela("senha", "Senha e segurança",
         '<section class="card pf-sec"><p class="mu" style="margin-bottom:14px">Se você entra com o Google, pode criar uma senha aqui para entrar também com e-mail e senha.</p>' +
         '<div class="f"><label class="q" for="pf-s1">Nova senha</label><input id="pf-s1" type="password" autocomplete="new-password" minlength="8"></div>' +
-        '<div class="f"><label class="q" for="pf-s2">Repita a nova senha</label><input id="pf-s2" type="password" autocomplete="new-password" minlength="8"></div>' +
+        '<div class="f"><label class="q" for="pf-s2">Repita a nova senha</label><input id="pf-s2" data-igual="pf-s1" type="password" autocomplete="new-password" minlength="8"></div>' +
         '<button class="btn" id="pf-senha" type="button">Alterar senha</button></section>');
       main.querySelector("#pf-senha").onclick = async function () {
         var a = main.querySelector("#pf-s1").value, b = main.querySelector("#pf-s2").value;
@@ -191,12 +193,12 @@
       tela("avag", "Enviar notificação",
         '<section class="card pf-sec"><p class="mu" style="margin-bottom:12px">Vai para todos que usam o app e ativaram as notificações. Escolha um modelo ou escreva do seu jeito.</p>' +
         '<div class="pf-mods">' + MOD.map(function (m, i) { return '<button type="button" class="pf-mod' + (i == 0 ? " on" : "") + '" data-mod="' + i + '">' + m[0] + "</button>"; }).join("") + "</div>" +
-        '<div class="f"><label class="q" for="pf-avt">Título</label><input id="pf-avt" maxlength="80"></div>' +
-        '<div class="f"><label class="q" for="pf-avm">Mensagem</label><textarea id="pf-avm" rows="3" maxlength="240"></textarea></div>' +
+        '<div class="f"><label class="q" for="pf-avt">Título</label><input id="pf-avt" required maxlength="80"></div>' +
+        '<div class="f"><label class="q" for="pf-avm">Mensagem</label><textarea id="pf-avm" required rows="3" maxlength="240"></textarea></div>' +
         '<div class="f"><label class="q" for="pf-avi">Ao tocar, abre</label><select id="pf-avi"><option value="inicio">Início</option><option value="agenda">Agenda</option></select></div>' +
         '<p class="q" style="margin:4px 0 6px">Prévia</p><div class="pf-prev"><span class="pf-prev-app">VerboMarcolândia · agora</span><b id="pf-pvt"></b><span id="pf-pvm"></span></div>' +
         '<div class="f"><span class="q">Quando enviar</span><div class="pf-mods pf-qd"><button type="button" class="pf-mod on" data-qd="agora">Agora</button><button type="button" class="pf-mod" data-qd="prog">⏰ Programar</button></div></div>' +
-        '<div class="pf-prog" hidden><div class="pf-prog-l"><div class="f"><label class="q" for="pf-avd">Dia</label><input id="pf-avd" type="date"></div><div class="f"><label class="q" for="pf-avh">Hora</label><input id="pf-avh" type="time"></div></div>' +
+        '<div class="pf-prog" hidden><div class="pf-prog-l"><div class="f"><label class="q" for="pf-avd">Dia</label><input id="pf-avd" required type="date"></div><div class="f"><label class="q" for="pf-avh">Hora</label><input id="pf-avh" required type="time"></div></div>' +
         '<div class="f"><label class="q" for="pf-avr">Repetir</label><select id="pf-avr"><option value="nao">Não repetir</option><option value="dia">Todo dia, nesse horário</option><option value="semana">Toda semana, nesse dia e horário</option></select></div></div>' +
         '<button class="btn" id="pf-avok" type="button">Enviar para todos</button></section>' +
         '<section class="card pf-sec" id="pf-progs" hidden><h3 class="pf-h3">Programadas</h3><div id="pf-progl"></div></section>');

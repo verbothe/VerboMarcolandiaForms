@@ -85,7 +85,7 @@
         campo("ag-t", "Nome do evento", '<input id="ag-t" maxlength="160" required value="' + esc(e.titulo || "") + '" placeholder="Ex.: Congresso de Jovens">') +
         campo("ag-mi", "Ministro (opcional)", '<input id="ag-mi" maxlength="120" list="ag-mil" autocomplete="off" value="' + esc(e.ministro || "") + '" placeholder="Ex.: Pr Nino"><datalist id="ag-mil"></datalist><small class="mu ag-dica">Se a pessoa usa o app, ela recebe um aviso de que vai ministrar.</small>') +
         '<div class="g2">' + campo("ag-d", "Data", '<input id="ag-d" type="date" required value="' + esc(e.data || "") + '">') + campo("ag-h", "Horário (opcional)", '<input id="ag-h" type="time" value="' + esc((e.hora || "").slice(0, 5)) + '">') + "</div>" +
-        '<div class="g2">' + campo("ag-df", "Termina em (opcional)", '<input id="ag-df" type="date" value="' + esc(e.data_fim || "") + '">') + campo("ag-hf", "Até (opcional)", '<input id="ag-hf" type="time" value="' + esc((e.hora_fim || "").slice(0, 5)) + '">') + "</div>" +
+        '<div class="g2">' + campo("ag-df", "Termina em (opcional)", '<input id="ag-df" data-depois="ag-d" type="date" value="' + esc(e.data_fim || "") + '">') + campo("ag-hf", "Até (opcional)", '<input id="ag-hf" type="time" value="' + esc((e.hora_fim || "").slice(0, 5)) + '">') + "</div>" +
         campo("ag-l", "Local (opcional)", '<input id="ag-l" maxlength="160" value="' + esc(e.local || "") + '" placeholder="Ex.: Verbo da Vida Petrolina">') +
         campo("ag-ds", "Observações (opcional)", '<textarea id="ag-ds" rows="3" maxlength="2000">' + esc(e.descricao || "") + "</textarea>") +
         '<label class="ep-sw"><input type="checkbox" id="ag-cj"' + (e.conjunto ? " checked" : "") + '><span></span>Evento para todas as igrejas</label>' +
@@ -148,7 +148,7 @@
     var c = fundo.querySelector(".ag-imp-c"), $ = function (q) { return fundo.querySelector(q); };
     var fecha = function () { fundo.classList.add("saindo"); setTimeout(function () { fundo.remove(); }, 220); };
     fundo.onclick = function (ev) { if (ev.target == fundo || ev.target.closest(".x")) fecha(); };
-    var igreja = pend ? pend.igreja : escrita ? "marcolandia" : "petrolina", arqs = [], texto = "";
+    var igreja = pend ? pend.igreja : "marcolandia", arqs = [], texto = "";
 
     var passo1 = function (msg) {
       c.innerHTML = '<p class="mu ag-imp-ajuda">Envie as fotos ou o PDF da agenda (do mês ou do ano). A IA lê os eventos e você confere tudo antes de salvar.</p>' +
@@ -176,29 +176,40 @@
     var organizar = async function () {
       texto = $("#ai-tx").value.trim();
       if (texto.length < 10) return ($(".msg").textContent = "Escreva a agenda antes de continuar.");
-      c.innerHTML = '<div class="ag-lendo"><span class="ag-giro"></span><b>Organizando a agenda…</b><small>Leva alguns segundos. Se sair, você recebe uma notificação quando o cartaz estiver pronto.</small></div>';
+      var parou = false, idImp = null, descarta = function () { if (idImp) ctx.sb.from("agenda_importacoes").update({ status: "descartado" }).eq("id", idImp).then(function () {}, function () {}); };
+      var etapa = etapas(c, { nomes: ["Enviar o texto", "Organizar com a IA", "Montar o cartaz"], dica: "Costuma levar de 5 a 15 segundos. Se sair, você recebe uma notificação quando o cartaz estiver pronto.",
+        cancelar: function () { parou = true; descarta(); passoTexto("Cancelado. O texto continua aqui."); } });
+      etapa(0);
       try {
         var ins = await ctx.sb.from("agenda_importacoes").insert({ igreja: igreja }).select("id").single();
         if (ins.error) throw ins.error;
-        var r = await ctx.sb.functions.invoke("importar-agenda", { body: { id: ins.data.id, texto: texto } });
+        idImp = ins.data.id; if (parou) return descarta();
+        var r = await ctx.sb.functions.invoke("importar-agenda", { body: { id: idImp, texto: texto } });
+        if (parou) return;
         if (r.error) throw r.error;
-        for (var i = 0; i < 40 && fundo.isConnected; i++) {
+        etapa(1);
+        for (var i = 0; i < 40 && fundo.isConnected && !parou; i++) {
           await new Promise(function (ok) { setTimeout(ok, 2000); });
+          if (parou) return;
           var p = (await ctx.sb.from("agenda_importacoes").select("id,igreja,status,resultado,erro").eq("id", ins.data.id).single()).data;
+          if (parou) return;
           if (!p || p.status == "lendo") continue;
           var evs = (p.resultado || {}).eventos || [];
-          if (p.status == "pronto" && evs.length) { passoTexto(); return prontoCartaz(p); }
+          if (p.status == "pronto" && evs.length) { etapa(2); passoTexto(); return prontoCartaz(p); }
           await ctx.sb.from("agenda_importacoes").update({ status: "descartado" }).eq("id", p.id); // o texto continua na tela para tentar de novo
           return passoTexto(p.erro || "Não encontramos eventos com data. Coloque o dia de cada evento, por exemplo 07/02.");
         }
-        if (fundo.isConnected) passoTexto("Está demorando mais que o normal. Você recebe uma notificação quando terminar.");
-      } catch (e) { passoTexto("Não foi possível organizar agora. Confira a internet e tente de novo."); }
+        if (fundo.isConnected && !parou) passoTexto("Está demorando mais que o normal. Você recebe uma notificação quando terminar.");
+      } catch (e) { if (!parou) passoTexto("Não foi possível organizar agora. Confira a internet e tente de novo."); }
     };
     var ler = async function () {
-      c.innerHTML = '<div class="ag-lendo"><span class="ag-giro"></span><b>Enviando arquivos…</b><small>Fique no app só até terminar o envio.</small></div>';
+      var parou = false, caminhos = [], limpaEnvio = function () { if (caminhos.length) ctx.sb.storage.from("agendas").remove(caminhos).catch(function () {}); };
+      var etapa = etapas(c, { nomes: ["Enviar os arquivos", "Iniciar a leitura"], dica: "Fique no app só até terminar o envio.", cancelar: function () { parou = true; passo1("Envio cancelado."); } });
       try {
-        var uid = (await ctx.sb.auth.getUser()).data.user.id, id = (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2), caminhos = [];
+        var uid = (await ctx.sb.auth.getUser()).data.user.id, id = (self.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2);
         for (var i = 0; i < arqs.length; i++) {
+          if (parou) return limpaEnvio();
+          etapa(0, (i + 1) + " de " + arqs.length);
           var a = await paraBase64(arqs[i]), bin = atob(a.base64), u8 = new Uint8Array(bin.length);
           for (var k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
           var cam = uid + "/" + id + "/" + (i + 1) + (a.tipo == "application/pdf" ? ".pdf" : ".jpg");
@@ -206,6 +217,8 @@
           if (up.error) throw up.error;
           caminhos.push(cam);
         }
+        if (parou) return limpaEnvio();
+        etapa(1); c.querySelector(".tr-etapas button").remove(); // daqui em diante a leitura já é do servidor
         var ins = await ctx.sb.from("agenda_importacoes").insert({ id: id, igreja: igreja, arquivos: caminhos });
         if (ins.error) throw ins.error;
         var r = await ctx.sb.functions.invoke("importar-agenda", { body: { id: id } });
@@ -214,7 +227,7 @@
         if (!d || d.erro) return passo1((d && d.erro) || "Não foi possível iniciar a leitura. Tente de novo.");
         c.innerHTML = '<div class="ag-lendo"><span class="ag-ok">✓</span><b>Arquivos enviados!</b><small>A IA está lendo a agenda de ' + esc(IGREJAS[igreja].n) + '. Pode usar o app ou sair dele: você recebe uma notificação quando estiver pronta para conferir.</small><button class="btn sm" id="ai-fim">Entendi</button></div>';
         $("#ai-fim").onclick = function () { fecha(); aoSalvar && aoSalvar(); };
-      } catch (e) { passo1("Não foi possível enviar os arquivos. Confira a internet e tente de novo."); }
+      } catch (e) { if (parou) return limpaEnvio(); passo1("Não foi possível enviar os arquivos. Confira a internet e tente de novo."); }
     };
     var conferir = async function (novos, obs) {
       var existentes = [];
@@ -272,12 +285,13 @@
         var limpa = function (e) { return { igreja: igreja, titulo: String(e.titulo || "").trim(), data: e.data, hora: e.hora || null, data_fim: e.data_fim && e.data_fim > e.data ? e.data_fim : null, hora_fim: e.hora_fim || null, local: String(e.local || "").trim(), descricao: e.descricao || "", conjunto: !!e.conjunto, origem: "importado" }; };
         var sel = novos.filter(function (e) { return e._sel && e.titulo && e.data; });
         var ins = sel.filter(function (e) { return !e._id; }).map(limpa), atu = sel.filter(function (e) { return e._id; }), rem = sumiram.filter(function (x) { return x._sel; }).map(function (x) { return x.id; });
-        var erros = 0;
+        var erros = 0, total = ins.length + atu.length + rem.length, conta = function (n) { btn.textContent = "Salvando " + n + " de " + total + "…"; };
+        conta(ins.length || 1);
         if (ins.length) { var r = await ctx.sb.from("agenda_eventos").insert(ins); if (r.error) erros++; }
-        for (var i = 0; i < atu.length; i++) { var novo = limpa(atu[i]), sp = Cartaz.separa(atu[i]);
+        for (var i = 0; i < atu.length; i++) { conta(ins.length + i + 1); var novo = limpa(atu[i]), sp = Cartaz.separa(atu[i]);
           if (atu[i]._campo && sp.ministro) { novo.titulo = sp.tema; novo.ministro = sp.ministro; } // evento que já usa o campo Ministro
           var u = await ctx.sb.from("agenda_eventos").update(novo).eq("id", atu[i]._id); if (u.error) erros++; }
-        if (rem.length) { var d = await ctx.sb.from("agenda_eventos").delete().in("id", rem); if (d.error) erros++; }
+        if (rem.length) { conta(total); var d = await ctx.sb.from("agenda_eventos").delete().in("id", rem); if (d.error) erros++; }
         cache = null;
         if (erros) { $("#ai-msg").textContent = "Parte das alterações não foi salva. Confira a agenda e tente de novo."; btn.disabled = false; btn.textContent = "Tentar de novo"; return; }
         if (pend) await ctx.sb.from("agenda_importacoes").update({ status: "concluido" }).eq("id", pend.id);
@@ -299,11 +313,12 @@
     if (!podeEditar()) return [];
     try { var r = await sb.from("agenda_importacoes").select("id,igreja,status,resultado,erro,created_at").in("status", ["lendo", "pronto", "erro"]).order("created_at", { ascending: false }).limit(10); return r.data || []; } catch (e) { return []; }
   }
+  var ha = function (em) { var s = Math.max(0, Math.round((Date.now() - new Date(em)) / 1000)); return "Começou há " + (s < 60 ? s + " segundos." : Math.floor(s / 60) + " min."); };
   function avisos(lista) {
     return lista.map(function (p) {
       var n = ((p.resultado || {}).eventos || []).length, ig = esc((IGREJAS[p.igreja] || {}).n || p.igreja);
       if (p.status == "lendo" && Date.now() - new Date(p.created_at).getTime() > 4 * 60000) { p.status = "erro"; p.erro = "A leitura demorou demais. Envie os arquivos de novo."; }
-      if (p.status == "lendo") return '<div class="ag-av lendo"><span class="ag-giro p"></span><span><b>Lendo a agenda de ' + ig + "…</b><small>Você recebe uma notificação quando terminar.</small></span></div>";
+      if (p.status == "lendo") return '<div class="ag-av lendo"><span class="ag-giro p"></span><span><b>Lendo a agenda de ' + ig + "…</b><small>" + ha(p.created_at) + " Você recebe uma notificação quando terminar.</small></span>" + '<button type="button" class="in-link" data-imp-x="' + p.id + '">Cancelar</button></div>';
       if (p.status == "pronto" && n && p.resultado.escrito) return '<button type="button" class="ag-av pronto" data-imp="' + p.id + '"><span class="ag-ok p">✓</span><span><b>Cartaz da agenda pronto</b><small>' + (n == 1 ? "1 evento" : n + " eventos") + "</small></span><em>Ver</em></button>";
       if (p.status == "pronto") return '<button type="button" class="ag-av pronto" data-imp="' + p.id + '"><span class="ag-ok p">✓</span><span><b>Agenda de ' + ig + " pronta</b><small>" + (n == 1 ? "1 evento" : n + " eventos") + " para conferir</small></span><em>Conferir</em></button>";
       return '<div class="ag-av erro"><span class="ag-ok p er">!</span><span><b>Não foi possível ler a agenda de ' + ig + "</b><small>" + esc(p.erro || "Tente de novo.") + '</small></span><button type="button" class="in-link" data-imp-x="' + p.id + '">Dispensar</button></div>';

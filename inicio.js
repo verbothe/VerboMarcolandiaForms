@@ -58,11 +58,14 @@
   }
   async function marcarMana(sb, dia) {
     var lid = memo.lidos = memo.lidos || [], i = lid.indexOf(dia), tem = i >= 0;
-    if (tem) lid.splice(i, 1); else lid.push(dia);
-    var r = tem ? await sb.from("mana_lido").delete().eq("dia", dia) : await sb.from("mana_lido").insert({ dia: dia });
-    if (r && r.error) { if (tem) lid.push(dia); else lid.splice(lid.indexOf(dia), 1); }
-    document.querySelectorAll(".mn-sem").forEach(function (el) { el.outerHTML = semanaMana(); });
-    var b = document.querySelector(".mn-lido"); if (b) atualizaLido(b);
+    var poe = function (lido) { // a tela muda na hora; se o servidor falhar, volta
+      var n = lid.indexOf(dia); if (lido && n < 0) lid.push(dia); if (!lido && n >= 0) lid.splice(n, 1);
+      var foco = document.activeElement && document.activeElement.dataset.mnDia;
+      document.querySelectorAll(".mn-sem").forEach(function (el) { el.outerHTML = semanaMana(); });
+      var b = document.querySelector(".mn-lido"); if (b) atualizaLido(b);
+      if (foco) { var d = document.querySelector('[data-mn-dia="' + foco + '"]'); if (d) d.focus({ preventScroll: true }); }
+    };
+    return otimista(function () { poe(!tem); }, function () { return tem ? sb.from("mana_lido").delete().eq("dia", dia) : sb.from("mana_lido").insert({ dia: dia }); }, function () { poe(tem); });
   }
   function atualizaLido(b) { var ok = (memo.lidos || []).indexOf(self.Agenda.hoje()) >= 0; b.classList.toggle("ok", ok); b.setAttribute("aria-pressed", ok); b.innerHTML = ok ? "✓ Você leu o Maná de hoje" : "Marcar como lido"; }
 

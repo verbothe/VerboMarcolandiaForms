@@ -9,7 +9,7 @@
     f.innerHTML = '<div class="ep-folha rc" role="dialog" aria-label="Criar nova senha"><img class="rc-logo" src="logo.png" alt=""><h3>Criar nova senha</h3>' +
       '<p class="mu">Escolha uma senha nova para entrar no VerboMarcolândia.</p><form>' +
       '<div class="f"><label class="q" for="rc1">Nova senha</label><input id="rc1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>' +
-      '<div class="f"><label class="q" for="rc2">Repita a nova senha</label><input id="rc2" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>' +
+      '<div class="f"><label class="q" for="rc2">Repita a nova senha</label><input id="rc2" data-igual="rc1" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>' +
       '<label class="rc-ver"><input type="checkbox" id="rcv"> Mostrar senha</label>' +
       '<p class="msg" id="rcm" role="alert"></p><button class="btn" id="rcb">Salvar nova senha</button></form></div>';
     document.body.appendChild(f);
