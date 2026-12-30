@@ -6,7 +6,8 @@
   var I = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
   var IC = { volta: I('<path d="m15 6-6 6 6 6"/>'), clipe: I('<path d="m21 11-9 9a5.5 5.5 0 0 1-8-8l9-9a3.7 3.7 0 0 1 5.300 5.300l-9 9a1.800 1.800 0 0 1-2.600-2.600l8.300-8.300"/>'), mic: I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'), envia: I('<path d="M12 20V5M5 12l7-7 7 7"/>'), x: I('<path d="M6 6l12 12M18 6 6 18"/>'), arq: I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>') };
   var DIA = 24 * 36e5, FOLGA = 5 * 6e4;
-  var sb = null, lista = [], tel = null, el = null, msgs = [], blobs = {}, relogio = null, grav = null, anexo = null, enviando = false;
+  var sb = null, lista = [], tel = null, el = null, msgs = [], blobs = {}, relogio = null, grav = null, anexo = null, enviando = false, busca = "", cadastro = null, novo = false, rotulo = "";
+  var AGENTE = "5589994207765";
 
   // ---------- Textos (sem acesso à tela: testados em conversas.test.js) ----------
   function fone(t) { var m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(t); return m ? "(" + m[1] + ") " + m[2] + "-" + m[3] : "+" + t; }
@@ -28,6 +29,23 @@
   var aberta = function (em, agora) { return !!em && (agora || Date.now()) - Date.parse(em) < DIA - FOLGA; };
   var pausada = function (c) { return !!(c && c.pausado_ate && Date.parse(c.pausado_ate) > Date.now()); };
 
+  var nz = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); };
+  function numero(t) { // o que foi digitado vira DDI + DDD + número; incompleto dá null
+    var d = String(t || "").replace(/\D/g, "");
+    if (/^\s*\+/.test(t) && d.slice(0, 2) != "55") return d.length > 7 && d.length < 16 ? d : null;
+    d = d.replace(/^0+/, ""); if (d.length > 11 && d.slice(0, 2) == "55") d = d.slice(2);
+    return /^[1-9]\d(9\d{8}|[2-9]\d{7})$/.test(d) ? "55" + d : null;
+  }
+  // O WhatsApp guarda alguns números do Brasil sem o 9 da frente.
+  var chave = function (t) { var m = /^55(\d\d)9?(\d{8})$/.exec(t); return m ? m[1] + m[2] : String(t); };
+  function achar(q, conversas, contatos) { // conversas, pessoas do cadastro e o próprio número digitado, sem repetir
+    var n = nz(q), d = q.replace(/\D/g, ""), num = numero(q), k = num && chave(num), vi = {};
+    var bate = function (c) { return (n && !/^[\d\s()+-]+$/.test(q) && nz(c.nome).indexOf(n) >= 0) || (k ? chave(c.telefone) == k : d.length > 2 && !/[a-z]/i.test(q) && c.telefone.indexOf(d) >= 0); };
+    var a = conversas.filter(bate); conversas.forEach(function (c) { vi[chave(c.telefone)] = 1; });
+    var b = contatos.filter(function (c) { var x = chave(c.telefone); return bate(c) && !vi[x] && (vi[x] = 1); });
+    return { conversas: a, contatos: b, numero: num && !a.length && !b.length ? num : null };
+  }
+
   // Sugere a conta parecida com o nome do perfil; quem confirma é o responsável, porque o perfil qualquer um muda.
   function parece(nome, membros) {
     var n = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(Boolean); }, p = n(nome);
@@ -40,10 +58,12 @@
   // ---------- Lista ----------
   async function abrir(ctx) {
     sb = ctx.sb; var main = ctx.main;
-    main.innerHTML = '<div class="bar pf-bar"><button type="button" class="pf-volta" id="zpv" aria-label="Voltar">' + IC.volta + '</button><h1>Conversas</h1></div><div id="zpl"><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
+    main.innerHTML = '<div class="bar pf-bar"><button type="button" class="pf-volta" id="zpv" aria-label="Voltar">' + IC.volta + '</button><h1>Conversas</h1></div><div class="zp-bs"><input type="search" id="zpq" placeholder="Buscar nome ou digitar número" aria-label="Buscar nome ou digitar um número com DDD" autocomplete="off" enterkeyhint="search"></div><div id="zpl"><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
     main.querySelector("#zpv").onclick = ctx.voltar;
     var cx = main.querySelector("#zpl");
-    cx.onclick = function (e) { var b = e.target.closest("[data-zp]"); if (b) conversa(b.dataset.zp); };
+    cx.onclick = function (e) { var b = e.target.closest("[data-zp]"); if (b) conversa(b.dataset.zp, b.dataset.nome); };
+    var q = main.querySelector("#zpq"); busca = "";
+    q.oninput = function () { busca = q.value.trim(); if (busca && !cadastro) lerCadastro(cx); desenhar(cx); };
     var alvo = self.Conversas.alvo; self.Conversas.alvo = null;
     if (alvo && !el) conversa(alvo);
     clearInterval(relogio);
@@ -53,17 +73,32 @@
   async function pintarLista(cx) {
     var r = await sb.rpc("wa_conversas"); if (!cx.isConnected) return;
     if (r.error) { if (!lista.length) cx.innerHTML = '<p class="msg">Não foi possível carregar. Confira a internet e tente de novo.</p>'; return; }
-    lista = r.data || [];
-    var h = lista.length ? '<div class="pf-grupo">' + lista.map(function (c) {
+    lista = r.data || []; desenhar(cx);
+  }
+  // Membros e visitantes com telefone, só para achar pelo nome.
+  async function lerCadastro(cx) {
+    cadastro = [];
+    var r = await sb.from("responses").select("nome:data->>nome,tel:data->>telefone,zap:data->>whatsapp").in("form_slug", ["registro-membros", "acolhe"]);
+    if (r.error) { cadastro = null; return; }
+    cadastro = r.data.map(function (x) { return { nome: x.nome, telefone: x.zap != "Não" && numero(x.tel) }; }).filter(function (x) { return x.nome && x.telefone; }).sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+    if (cx.isConnected) desenhar(cx);
+  }
+  function contato(t, nome, sub) { return '<button type="button" class="zp-it" data-zp="' + esc(t) + '" data-nome="' + esc(nome) + '"><span class="pf-av" aria-hidden="true">' + esc((nome || "+").trim().charAt(0).toUpperCase()) + '</span><span class="zp-tx"><strong>' + esc(nome || fone(t)) + "</strong><small>" + esc(sub) + "</small></span></button>"; }
+  function desenhar(cx) {
+    var x = busca ? achar(busca, lista, cadastro || []) : { conversas: lista, contatos: [] };
+    var h = x.conversas.length ? '<div class="pf-grupo">' + x.conversas.map(function (c) {
       return '<button type="button" class="zp-it' + (c.nova ? " nova" : "") + '" data-zp="' + esc(c.telefone) + '"><span class="pf-av" aria-hidden="true">' + esc((c.nome || "#").trim().charAt(0).toUpperCase()) + '</span><span class="zp-tx"><strong>' + esc(c.nome || fone(c.telefone)) + "</strong><small>" + (c.autor == "dono" ? "Você: " : c.autor == "agente" ? "Agente: " : "") + esc(resumo(c)) + '</small></span><span class="zp-ld"><time>' + (quando(c.criado_em) == "Hoje" ? hora(c.criado_em) : quando(c.criado_em)) + "</time>" + (c.precisa ? '<b class="zp-ch">Precisa de você</b>' : pausada(c) ? '<b class="zp-ch voce">Com você</b>' : c.nova ? '<i class="zp-pt" title="Mensagem nova"></i>' : "") + "</span></button>";
-    }).join("") + '</div><p class="mu zp-nota">As conversas são apagadas depois de 90 dias.</p>' : '<div class="vazio"><p>Nenhuma conversa ainda. Quando alguém escrever para o número do agente, aparece aqui.</p></div>';
+    }).join("") + "</div>" + (busca ? "" : '<p class="mu zp-nota">As conversas são apagadas depois de 90 dias.</p>') : busca ? "" : '<div class="vazio"><p>Nenhuma conversa ainda. Quando alguém escrever para o número do agente, aparece aqui.</p></div>';
+    if (x.contatos.length) h += '<p class="mu zp-nota">Do cadastro</p><div class="pf-grupo">' + x.contatos.slice(0, 30).map(function (c) { return contato(c.telefone, c.nome, fone(c.telefone)); }).join("") + "</div>";
+    if (x.numero) h += '<div class="pf-grupo">' + contato(x.numero, "", "Abrir conversa com este número") + "</div>";
+    if (busca && !h) h = '<div class="vazio"><p>Ninguém encontrado. Para um número novo, digite com o DDD.</p></div>';
     if (cx.__h !== h) { cx.__h = h; cx.innerHTML = h; } // só mexe na tela se algo mudou
   }
 
   // ---------- Conversa ----------
-  function conversa(t) {
+  function conversa(t, nome) {
     if (el) return;
-    tel = t; msgs = []; anexo = null;
+    tel = t; rotulo = nome || ""; novo = false; msgs = []; anexo = null;
     el = document.createElement("section");
     el.className = "zp-chat"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Conversa");
     el.innerHTML = '<header class="zp-top"><button type="button" class="pf-volta" data-z="voltar" aria-label="Voltar">' + IC.volta + '</button><div class="zp-id"><strong></strong><small></small></div><button type="button" class="btn sec sm" data-z="assumir" hidden></button></header>' +
@@ -109,11 +144,15 @@
   function topo() {
     if (!el) return;
     var c = lista.find(function (x) { return x.telefone == tel; }) || {}, p = pausada(c), b = el.querySelector('[data-z="assumir"]');
-    el.querySelector(".zp-id strong").textContent = c.nome || fone(tel);
-    el.querySelector(".zp-id small").textContent = p ? "Com você até " + hora(c.pausado_ate) : "O agente está respondendo";
+    el.querySelector(".zp-id strong").textContent = c.nome || rotulo || fone(tel);
+    el.querySelector(".zp-id small").textContent = novo ? fone(tel) : p ? "Com você até " + hora(c.pausado_ate) : "O agente está respondendo";
     b.hidden = !c.telefone; b.textContent = p ? "Devolver" : "Assumir"; b.setAttribute("aria-label", p ? "Devolver a conversa ao agente" : "Assumir a conversa");
     var ult = msgs.filter(function (m) { return m.autor == "pessoa"; }).pop(), ok = aberta(ult && ult.criado_em);
-    el.querySelector(".zp-f").hidden = !!msgs.length && !ok; el.querySelector(".zp-fora").hidden = !msgs.length || ok;
+    el.querySelector(".zp-f").hidden = (novo || !!msgs.length) && !ok; el.querySelector(".zp-fora").hidden = !(novo || msgs.length) || ok;
+    if (novo) {
+      el.querySelector(".zp-fora p").textContent = "Começar por aqui seria cobrado pelo WhatsApp. Chame pelo seu, de graça: a mensagem já vai pronta com o link do atendimento. Quando a pessoa escrever para ele, a conversa continua aqui.";
+      el.querySelector(".zp-fora a").href = "https://wa.me/" + tel + "?text=" + encodeURIComponent("Oi" + (rotulo ? ", " + rotulo.trim().split(/\s+/)[0] : "") + "! Para falar com a gente, chame no WhatsApp do Verbo Marcolândia: https://wa.me/" + AGENTE);
+    }
   }
   async function carregar(primeira) {
     var t = tel, r = await Promise.all([sb.from("wa_mensagens").select("id,autor,texto,midia,estado,criado_em").eq("telefone", t).order("criado_em", { ascending: false }).limit(200), sb.rpc("wa_conversas")]);
@@ -121,6 +160,9 @@
     if (r[0].error) { if (primeira) el.querySelector(".zp-msgs").innerHTML = '<p class="msg zp-vz">Não foi possível carregar. Tentando de novo…</p>'; return; }
     if (!r[1].error) lista = r[1].data || [];
     msgs = r[0].data.reverse();
+    var igual = !msgs.length && lista.find(function (x) { return x.telefone != t && chave(x.telefone) == chave(t); });
+    if (igual) { tel = igual.telefone; vinculo(tel); return carregar(true); }
+    novo = !msgs.length;
     pintar(primeira); topo();
     var c = lista.find(function (x) { return x.telefone == t; });
     if (c && (c.nova || c.precisa) && !document.hidden) sb.rpc("wa_marcar", { p_tel: t }).then(function () {});
@@ -129,7 +171,7 @@
   function pintar(ir) { // acrescenta só o que falta, para não interromper um áudio tocando
     var bx = el.querySelector(".zp-msgs"), fim = ir || bx.scrollHeight - bx.scrollTop - bx.clientHeight < 90;
     bx.querySelectorAll(".zp-vz").forEach(function (x) { x.remove(); });
-    if (!msgs.length) { bx.innerHTML = '<p class="mu zp-vz">Nenhuma mensagem nesta conversa.</p>'; return; }
+    if (!msgs.length) { bx.innerHTML = '<p class="mu zp-vz">Esta pessoa ainda não escreveu para o atendimento.</p>'; return; }
     msgs.forEach(function (m, i) {
       var b = bx.querySelector('[data-m="' + CSS.escape(m.id) + '"]');
       if (!b) {
@@ -266,5 +308,5 @@
     addEventListener("popstate", function (e) { if (!(e.state && e.state.zp)) fechar(); });
     if (self.visualViewport) { visualViewport.addEventListener("resize", caber); visualViewport.addEventListener("scroll", caber); }
   }
-  self.Conversas = { abrir: abrir, abrirConversa: function (t) { if (el && tel == t) return; if (el) { el.remove(); el = null; } self.Conversas.alvo = t; }, alvo: null, _t: { fone: fone, rico: rico, resumo: resumo, legenda: legenda, quando: quando, aberta: aberta, parece: parece } };
+  self.Conversas = { abrir: abrir, abrirConversa: function (t) { if (el && tel == t) return; if (el) { el.remove(); el = null; } self.Conversas.alvo = t; }, alvo: null, _t: { fone: fone, rico: rico, resumo: resumo, legenda: legenda, quando: quando, aberta: aberta, parece: parece, numero: numero, achar: achar } };
 })();

@@ -16,4 +16,10 @@ const n = Date.parse("2026-12-30T20:00:00Z"); eq(t.aberta("2026-12-29T20:30:00Z"
 eq(t.resumo({ midia: { tipo: "image/webp" }, texto: "(a pessoa enviou uma figurinha)" }), "😊 Figurinha");
 const eq2 = [{ nome: "Oseias Rodrigues" }, { nome: "Patricia Leal" }, { nome: "Maria Delzuite" }, { nome: "Mariana Carvalho" }], pr = x => (t.parece(x, eq2) || {}).nome;
 eq(pr("Oseiasr"), "Oseias Rodrigues"); eq(pr("Patrícia Leal"), "Patricia Leal"); eq(pr("Mariana Carvalho"), "Mariana Carvalho"); eq(pr("João"), undefined); eq(pr("🙏"), undefined); eq(pr("Ma"), undefined);
+for (const x of ["(89) 98130-8478", "089981308478", "+55 89 98130-8478", "5589981308478"]) eq(t.numero(x), "5589981308478");
+eq(t.numero("89 8130-8478"), "558981308478"); eq(t.numero("98130-8478"), null); eq(t.numero("+351 912 345 678"), "351912345678"); eq(t.numero("Maria"), null); eq(t.numero("55 98130-8478"), "5555981308478"); // DDD 55
+const cv = [{ nome: "Oseias", telefone: "558981005316" }], cd = [{ nome: "Oséias R", telefone: "5589981005316" }, { nome: "Ana Lima", telefone: "5589981110000" }, { nome: "Ana Lima", telefone: "5589981110000" }];
+let q = t.achar("ana", cv, cd); eq(q.contatos.length, 1); eq(q.numero, null); // cadastro repetido aparece uma vez
+q = t.achar("oséias", cv, cd); eq(q.conversas.length, 1); eq(q.contatos.length, 0); // com e sem o 9 é a mesma pessoa
+eq(t.achar("89 98100-5316", cv, cd).conversas.length, 1); eq(t.achar("89 98111-0000", cv, cd).contatos.length, 1); eq(t.achar("89 98222-0000", cv, cd).numero, "5589982220000"); eq(t.achar("81110", cv, cd).contatos.length, 1); eq(t.achar("zz", cv, cd).numero, null);
 console.log("ok");
