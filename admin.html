@@ -63,7 +63,7 @@
 .lg-tela .msg:empty{display:none}.lg-tela .msg{margin:12px 0 0}
 @media(min-width:900px){.lg-ceu{height:50vh}.lg-folha{padding-top:200px}}
 @media(prefers-reduced-motion:reduce){.lg-tela *{animation:none!important;transition:none!important}.lg-nome{clip-path:none}}
-</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-guD6EeTeEGSYotEgfgoR3hIHnV+ZTkHYPdQXdTwKbI4=' 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI=' 'sha256-UrBTiOBnDnHsHI9qBiR7sfj44p3mx4xhn9QE23DtjmY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self';manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><script>/* Aparência: automático (segue o aparelho), claro ou escuro; roda antes de pintar a tela */
+</style><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-guD6EeTeEGSYotEgfgoR3hIHnV+ZTkHYPdQXdTwKbI4=' 'sha256-FRy9wclLEt3D6NRBBKis+/uDSbCJLOF0eaXUAdgrCiI=' 'sha256-EPymuBJH6iJMtOLnvh/FCklPKBV+VRRNpA3IoBt9C9w='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src 'self';manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'"><script>/* Aparência: automático (segue o aparelho), claro ou escuro; roda antes de pintar a tela */
 (()=>{const mq=matchMedia("(prefers-color-scheme:light)"),ler=()=>{try{return localStorage.getItem("aparencia")||"auto"}catch(e){return"auto"}};
 const aplica=()=>{const a=self.aparencia.v,c=a=="claro"||(a=="auto"&&mq.matches);document.documentElement.classList.toggle("claro",c);const t=document.querySelector('meta[name="theme-color"]');if(t){t.dataset.e=t.dataset.e||t.content;t.content=c?"#F6EFE3":t.dataset.e}};
 self.aparencia={v:ler(),muda(v){this.v=v;try{localStorage.setItem("aparencia",v)}catch(e){}aplica()}};
@@ -399,7 +399,7 @@ const stl=r=>(FS[r.form_slug]||["Novo","Concluído"])[r.status=="novo"?0:1],badg
 let LITE=false,MEMBRO=false;
 const CN={whatsapp:"WhatsApp",ligacao:"Ligação",visita:"Visita",sms:"Mensagem SMS",outro:"Outro"};
 const tf=f=>f&&f.fields.find(x=>x.type=="tel"),nf=f=>f.fields.find(x=>x.id=="nome")||f.fields.find(x=>x.type=="text");
-const num=t=>{let d=String(t||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(d.length==10||d.length==11)d="55"+d;return d.length>=12&&d.length<=15?d:""};
+const num=t=>{let d=String(t||"").replace(/\D/g,"");if(d.startsWith("00"))d=d.slice(2);if(!/^\s*\+/.test(t)&&(d.length==10||d.length==11))d="55"+d;return d.length>=(/^\s*\+/.test(t)?8:12)&&d.length<=15?d:""};
 const waUrl=(t,n)=>{const d=num(t),p=String(n||"").trim().split(/\s+/)[0];return d?"https://wa.me/"+d+"?text="+encodeURIComponent(String((self.IGREJA||{}).mensagemWhatsApp||"Olá{nome}!").replace("{nome}",p?", "+p:"")):""};
 const toast=t=>{const e=$("#ts");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},1800)};
 const cl=c=>c.canal=="situacao"?"Situação alterada":(CN[c.canal]||c.canal);
@@ -500,7 +500,9 @@ function painel(){
  if(perm){let cur="";[...$("#main").children].forEach(el=>{if(el.tagName=="H2")cur=el.textContent;if((cur=="Cultos"&&!perm.includes("relatorio-culto"))||(cur=="Acolhe"&&!perm.includes("acolhe")))el.remove()})}
  if(painel.sec){const alvo=painel.sec=="acolhe"?"Acolhe":"Cultos";let cur="";[...$("#main").children].forEach(el=>{if(el.tagName=="H2"){cur=el.textContent;if(cur==alvo){el.remove();return}}if(cur&&cur!=alvo)el.remove()});$("#main h1").textContent=alvo}
  const cv=$("#crver");if(cv)cv.onclick=()=>self.Inicio&&Inicio.crescimento(sb)}
-function filtrar(){const q=nz(cx.q);return resp.filter(r=>r.form_slug==cx.slug&&(!cx.st||r.status==cx.st)&&(!cx.de||ld(r)>=cx.de)&&(!cx.ate||ld(r)<=cx.ate)&&(!q||nz(JSON.stringify(Object.values(r.data))).includes(q)))}
+/* busca por texto ou só pelos números: 89981… acha (89) 981… */
+const acha=(r,q)=>{const t=nz(JSON.stringify(Object.values(r.data))),d=q.replace(/\D/g,"");return t.includes(q)||(d.length>3&&!/[a-z]/.test(q)&&Object.values(r.data).some(v=>typeof v=="string"&&v.replace(/\D/g,"").includes(d)))};
+function filtrar(){const q=nz(cx.q);return resp.filter(r=>r.form_slug==cx.slug&&(!cx.st||r.status==cx.st)&&(!cx.de||ld(r)>=cx.de)&&(!cx.ate||ld(r)<=cx.ate)&&(!q||acha(r,q)))}
 const pills=(sel)=>'<div class="pills">'+forms.map(f=>'<button class="pill'+(f.slug==sel?" on":"")+'" data-s="'+esc(f.slug)+'">'+esc(f.title)+"</button>").join("")+"</div>";
 /* Caixa de entrada: um botão mostra o formulário aberto e abre a bandeja com todos */
 const cxI={co:'<path d="M12 20s-7-4.4-9-9a5 5 0 0 1 9-4 5 5 0 0 1 9 4c-2 4.6-9 9-9 9z"/>',ck:'<path d="m5 12 5 5L20 7"/>',pe:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',gr:'<path d="M5 21V10M12 21V4M19 21v-7"/>',dc:'<path d="M7 3h7l4 4v14H7zM10 12h5M10 16h5"/>',lu:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',fi:'<path d="M4 6h16M7 12h10M10 18h4"/>',de:'<path d="m6 9 6 6 6-6"/>',cs:'<path d="M12 4v11m-4-4 4 4 4-4M5 20h14"/>'},
@@ -596,9 +598,12 @@ function editarResp(r,f){const qs=FX.campos(f.fields).filter(q=>!["arquivo","con
   +'<form id="erf" class="card er-form">'+qs.map(cmp).join("")+extra.map(i=>cmp({id:i,type:"text"})).join("")
   +'<p class="msg" id="erm" role="alert"></p><div class="acts"><button class="btn" id="ers">Salvar alterações</button><button class="btn sec" id="erc" type="button">Cancelar</button></div></form>';
  $("#dr").scrollTop=0;const volta=()=>abrir(r.id);$("#erx").onclick=$("#erc").onclick=volta;
- $("#erf").onsubmit=async e=>{e.preventDefault();const d={};
+ $("#erf").onsubmit=async e=>{e.preventDefault();const d={};let ruim=null;
   $("#erf").querySelectorAll("[data-er]").forEach(el=>{const k=el.dataset.er;if(el.type=="checkbox"){d[k]=d[k]||[];if(el.checked)d[k].push(el.value);return}
-   const q=qs.find(x=>x.id==k);d[k]=q&&q.type=="number"&&el.value!==""?Number(el.value):el.value.trim()});
+   const q=qs.find(x=>x.id==k);d[k]=q&&q.type=="number"&&el.value!==""?Number(el.value):el.value.trim();
+   /* só confere o que mudou: ficha antiga com dado errado não trava a edição do resto */
+   if(q&&d[k]!==val(r.data[k])){const a=FX.arruma(q,d[k]);if(a.erro)ruim=ruim||[el,a.erro];else d[k]=a.v}});
+  if(ruim){$("#erm").textContent=ruim[1];ruim[0].focus();ruim[0].scrollIntoView({block:"center"});return}
   const b=$("#ers");b.disabled=true;const{data,error}=await sb.rpc("editar_resposta",{p_id:r.id,p_data:d});b.disabled=false;
   if(error){$("#erm").textContent="Não foi possível salvar. "+(error.message||"");return}
   r.data=data;toast("Resposta atualizada");volta()}}
@@ -637,7 +642,7 @@ function abrir(id){const r=resp.find(x=>x.id==id),f=forms.find(x=>x.slug==r.form
  $("#rm").onclick=async()=>{if(!confirm("Excluir esta resposta e o histórico de contatos dela? Não dá para desfazer."))return;const{error}=await sb.from("responses").delete().eq("id",r.id);if(error)return alert("Não foi possível excluir.");resp=resp.filter(x=>x!==r);cts=cts.filter(c=>c.response_id!=r.id);fechar();refresh()}}
 function contatos(){$("#main").innerHTML='<div class="bar"><h1>Pessoas contatadas</h1></div><div class="kpis" id="ck"></div><div class="filtros" style="margin-top:16px"><input id="cqi" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar" value="'+esc(cq)+'"></div><div id="clst"></div>';$("#cqi").oninput=e=>{cq=e.target.value;clist()};clist()}
 function clist(){const sl=forms.filter(f=>f.slug=="acolhe").map(f=>f.slug)/* só o Acolhe: os outros formulários com telefone (ex.: Registro de membros) não são de acompanhamento */,mine=resp.filter(r=>sl.includes(r.form_slug)),q=nz(cq),hs=r=>cts.filter(c=>c.response_id==r.id&&c.canal!="situacao").sort((a,b)=>a.created_at<b.created_at?1:-1);
- const rows=mine.filter(r=>r.status=="feito").map(r=>({r,f:forms.find(x=>x.slug==r.form_slug),h:hs(r)})).filter(x=>!q||nz(JSON.stringify(Object.values(x.r.data))+" "+x.h.map(c=>c.por+" "+c.obs).join(" ")).includes(q)).sort((a,b)=>((b.h[0]||b.r).created_at>(a.h[0]||a.r).created_at)?1:-1);
+ const rows=mine.filter(r=>r.status=="feito").map(r=>({r,f:forms.find(x=>x.slug==r.form_slug),h:hs(r)})).filter(x=>!q||acha(x.r,q)||nz(x.h.map(c=>c.por+" "+c.obs).join(" ")).includes(q)).sort((a,b)=>((b.h[0]||b.r).created_at>(a.h[0]||a.r).created_at)?1:-1);
  const K=(n,t)=>'<div class="kpi"><span class="num">'+N(n)+"</span><small>"+t+"</small></div>";
  $("#ck").innerHTML=K(mine.filter(r=>r.status=="feito").length,"pessoas contatadas")+K(cts.filter(c=>c.canal!="situacao").length,"contatos registrados")+K(mine.filter(r=>r.status=="novo").length,"aguardando contato");
  $("#clst").innerHTML=rows.length?rows.map(({r,f,h})=>{const T=tf(f),N1=nf(f),ph=val(r.data[T.id]),nm=N1?val(r.data[N1.id]):"",u=waUrl(ph,nm),l=h[0];

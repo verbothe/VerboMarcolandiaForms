@@ -88,16 +88,135 @@
         return abre(1) + '<div class="fx-anexo" data-max="' + mxa + '"><input type="file" id="' + id + '" class="fx-arq" accept="' + (foto ? "image/*" : "image/*,application/pdf") + '"' + (mxa > 1 ? " multiple" : "") + ' hidden><div class="fx-miniaturas"></div><button type="button" class="btn sec fx-add">' + IC[t] + "<span>" + (foto ? "Adicionar foto" : "Escolher arquivo") + '</span></button><small class="mu">' + (mxa > 1 ? "Até " + mxa + (foto ? " fotos" : " arquivos") : (foto ? "1 foto" : "1 arquivo")) + "</small></div></div>";
       }
       default: {
-        var tps = { text: "text", number: "number", date: "date", time: "time", tel: "tel", email: "email" }, tipo = tps[t] || "text", extra = "";
+        var tps = { text: "text", number: "number", time: "time", tel: "tel", email: "email" }, tipo = tps[t] || "text", extra = "";
         if (t == "number") extra = ' inputmode="decimal" step="any"' + (f.min !== "" && f.min != null ? ' min="' + esc(f.min) + '"' : "") + (f.max !== "" && f.max != null ? ' max="' + esc(f.max) + '"' : "");
         else extra = ' maxlength="300"';
-        if (t == "date" && f.hoje !== false) extra += ' value="' + hoje() + '"';
+        if (t == "date") return abre() + '<div class="fx-data"><input id="' + id + '" name="' + esc(f.id) + '" type="text" inputmode="numeric" maxlength="40" autocomplete="off" placeholder="dia/mês/ano"' + (f.hoje !== false ? ' value="' + dataBr(hoje()) + '"' : "") + rq + '><span class="fx-cal">' + IC.date + '<input type="date" tabindex="-1" aria-label="Escolher no calendário"></span></div></div>';
+        if (/^(cpf|cep)$/i.test(f.id)) extra += ' inputmode="numeric"';
         if (t == "tel") extra += ' inputmode="tel" autocomplete="tel"';
         if (t == "email") extra += ' inputmode="email" autocomplete="email"';
         if (f.id == "nome") extra += ' autocomplete="name"';
         return abre() + '<input id="' + id + '" name="' + esc(f.id) + '" type="' + tipo + '"' + extra + ph + rq + "></div>";
       }
     }
+  }
+
+  // ---------- Entrada flexível: aceita de qualquer jeito, guarda de um jeito só e, na dúvida, avisa em vez de adivinhar ----------
+  // Telefone, CPF e CEP têm a mesma regra no banco (public.arrumar_dado, em schema.sql): mudou aqui, mude lá.
+  var DDD = /^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])/;
+  var so = function (v) { return String(v == null ? "" : v).replace(/\D/g, ""); };
+  var faltam = function (n) { return n == 1 ? "falta 1 número" : "faltam " + n + " números"; };
+  var sobram = function (n) { return n == 1 ? "tem 1 número a mais" : "tem " + n + " números a mais"; };
+  function arrumaTel(t) {
+    var d = so(t), fora = /^\s*\(?\s*(\+|00)/.test(t);
+    if (/^00/.test(d)) d = d.slice(2);
+    if (fora && !/^55/.test(d)) {
+      if (DDD.test(d) && /^..9\d{8}$/.test(d)) return { erro: "Depois do + vem o código do país. Para número do Brasil, use +55 ou tire o +." };
+      return /^[1-9]\d{7,14}$/.test(d) ? { v: "+" + d } : { erro: "Confira o telefone: o número parece incompleto." };
+    }
+    if (fora || (d.length > 11 && /^55/.test(d))) d = d.slice(2);
+    if (d.length > 10 && d[0] == "0") d = d.slice(1);
+    if (d.length < 8) return { erro: "O telefone está incompleto. Digite o DDD e o número." };
+    if (d.length < 10) return { erro: "Falta o DDD. Digite o DDD antes do número." };
+    if (d.length > 11) return { erro: "Confira o telefone: " + sobram(d.length - 11) + "." };
+    if (!DDD.test(d)) return { erro: "Confira o DDD: " + d.slice(0, 2) + " não existe." };
+    if (/^..(\d)\1+$/.test(d)) return { erro: "Confira o telefone: esse número não existe." };
+    if (d.length == 10 && !/^..[2-5]/.test(d)) return { erro: "Falta 1 número no celular. Depois do DDD são 9 números, começando com 9." };
+    if (d.length == 11 && d[2] != "9") return { erro: "Confira o telefone: celular começa com 9 depois do DDD." };
+    return { v: "(" + d.slice(0, 2) + ") " + d.slice(2, -4) + "-" + d.slice(-4) };
+  }
+  function arrumaCpf(t) {
+    var d = so(t);
+    if (d.length < 11) return { erro: "Confira o CPF: " + faltam(11 - d.length) + "." };
+    if (d.length > 11) return { erro: "Confira o CPF: " + sobram(d.length - 11) + "." };
+    var dv = function (n) { for (var s = 0, i = 0; i < n; i++) s += d[i] * (n + 1 - i); return s * 10 % 11 % 10; };
+    if (/^(\d)\1+$/.test(d) || dv(9) != d[9] || dv(10) != d[10]) return { erro: "Esse CPF não existe. Algum número foi digitado errado." };
+    return { v: d.replace(/(...)(...)(...)(..)/, "$1.$2.$3-$4") };
+  }
+  function arrumaCep(t) {
+    var d = so(t);
+    if (d.length != 8) return { erro: "Confira o CEP: " + (d.length < 8 ? faltam(8 - d.length) : sobram(d.length - 8)) + "." };
+    return /^(\d)\1+$/.test(d) ? { erro: "Confira o CEP: esse número não existe." } : { v: d.slice(0, 5) + "-" + d.slice(5) };
+  }
+  var MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  function arrumaData(t) {
+    t = String(t).trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[a-z]{3,}/g, function (p) { var m = MESES.indexOf(p.slice(0, 3)); return m < 0 ? p : " " + (m + 1) + " "; });
+    var p = /^\d{8}$/.test(t) ? [t.slice(0, 2), t.slice(2, 4), t.slice(4)] : t.match(/\d+/g) || [];
+    if (p.length == 3 && p[0].length == 4) p.reverse();
+    if (p.length != 3 || /[a-z]{3,}/.test(t)) return { erro: "Digite a data com dia, mês e ano." };
+    if (p[2].length != 4) return { erro: "Escreva o ano com 4 números." };
+    var d = +p[0], m = +p[1], a = +p[2], x = new Date(a, m - 1, d);
+    if (a < 1900 || a > 2100) return { erro: "Confira o ano da data." };
+    if (x.getMonth() != m - 1 || x.getDate() != d) return { erro: "Essa data não existe. A ordem é dia, mês e ano." };
+    return { v: a + "-" + ("0" + m).slice(-2) + "-" + ("0" + d).slice(-2) };
+  }
+  // CPF e CEP são campos de texto comuns: reconhece pelo nome da pergunta
+  function regra(q) {
+    if (q.type == "tel") return arrumaTel;
+    if (q.type == "date") return arrumaData;
+    var m = q.type == "text" && /^(cpf|cep)\b/i.exec(/^(cpf|cep)$/i.test(q.id) ? q.id : q.label || "");
+    return m ? (m[1].toLowerCase() == "cpf" ? arrumaCpf : arrumaCep) : null;
+  }
+  var EXEMPLO = [[arrumaTel, "(89) 99999-9999"], [arrumaData, "25/12/1990"], [arrumaCpf, "123.456.789-09"], [arrumaCep, "64685-000"]];
+  function arruma(q, v) {
+    var f = regra(q), r = f && v ? f(v) : { v: v };
+    if (r.erro) r.erro += " Exemplo: " + EXEMPLO.filter(function (x) { return x[0] == f; })[0][1] + ".";
+    return r;
+  }
+  // Confere um campo preenchido: { v: valor organizado } ou { erro: mensagem }
+  function confere(fm, q, w) {
+    var v = valorDe(fm, q.id), el = w.querySelector("[name]"), esc_ = q.type == "yesno" || q.type == "avaliacao" || q.type == "escala" || OPCOES.indexOf(q.type) >= 0;
+    if (Array.isArray(v)) {
+      if (q.required && !v.length) return { erro: q.type == "consentimento" ? "É preciso aceitar “" + q.label + "”." : "Escolha ao menos uma opção em “" + q.label + "”." };
+      return { v: q.type == "consentimento" ? (v.length ? "Aceito" : "") : v };
+    }
+    v = String(v || "").trim();
+    if (el && el.validity && el.validity.badInput) return { erro: q.type == "time" ? "Complete o horário. Exemplo: 19:30." : "Digite só números. Exemplo: 25." };
+    if (q.required && v === "") return { erro: (esc_ ? "Responda “" : "Preencha “") + q.label + "”." };
+    if (v && q.type == "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return { erro: "Confira o e-mail. Exemplo: nome@gmail.com." };
+    if (v !== "" && (q.type == "number" || q.type == "avaliacao" || q.type == "escala")) {
+      v = Number(v.replace(",", "."));
+      if (q.type == "number" && el && el.validity && (el.validity.rangeUnderflow || el.validity.rangeOverflow)) return { erro: "Digite um número " + (el.min !== "" && el.max !== "" ? "de " + el.min + " a " + el.max : el.min !== "" ? "a partir de " + el.min : "até " + el.max) + "." };
+      return { v: v };
+    }
+    return arruma(q, v);
+  }
+  var dataBr = function (iso) { return iso.split("-").reverse().join("/"); };
+  function erroNoCampo(w, txt) {
+    var p = w.querySelector(".fx-erro"), el = w.querySelector("input,select,textarea");
+    if (!p && !txt) return;
+    if (!p) { p = document.createElement("p"); p.className = "fx-erro"; p.id = "er_" + w.dataset.campo; p.setAttribute("role", "alert"); w.appendChild(p); }
+    p.textContent = txt; p.hidden = !txt;
+    if (el) { el.setAttribute("aria-invalid", txt ? "true" : "false"); el.setAttribute("aria-describedby", p.id); }
+  }
+  // Ao sair do campo: mostra o dado já organizado ou diz, ali mesmo, o que falta
+  function aoSair(fm, fields) {
+    var apertado = false;
+    fm.addEventListener("pointerdown", function () { apertado = true; });
+    ["pointerup", "pointercancel"].forEach(function (n) { document.addEventListener(n, function () { apertado = false; }); });
+    fields.forEach(function (q) {
+      var w = fm.querySelector('[data-campo="' + q.id + '"]'); if (!w || ehExibicao(q.type)) return;
+      if (q.type == "foto" || q.type == "arquivo") return;
+      var el = w.querySelector("[name]"), cal = w.querySelector(".fx-cal input");
+      // espera o toque terminar: a mensagem empurra a tela e o dedo erraria o próximo botão
+      var mostra = function () {
+        if (apertado) return setTimeout(mostra, 60);
+        if (!document.body.contains(w) || w.contains(document.activeElement) || w.hidden) return;
+        erroNoCampo(w, confere(fm, q, w).erro || "");
+      };
+      w.addEventListener("focusout", function (e) {
+        if (w.contains(e.relatedTarget) || !document.hasFocus()) return;
+        if (regra(q)) { var r = arruma(q, el.value.trim()); if (r.v) el.value = q.type == "date" ? dataBr(r.v) : r.v; }
+        setTimeout(mostra, 150);
+      });
+      w.addEventListener("input", function (e) {
+        erroNoCampo(w, "");
+        if (q.type == "date" && e.target == el && e.inputType == "insertText" && /^\d\d(\/\d\d)?$/.test(el.value)) el.value += "/";
+      });
+      if (!cal) return;
+      cal.addEventListener("click", function () { var r = arruma(q, el.value); if (r.v) cal.value = r.v; try { cal.showPicker(); } catch (e) {} });
+      cal.addEventListener("change", function () { if (cal.value) { el.value = dataBr(cal.value); erroNoCampo(w, ""); } });
+    });
   }
 
   // ---------- Interações (condições, estrelas, anexos, carrossel) ----------
@@ -197,7 +316,7 @@
     var fm = raiz.querySelector("form"), er = fm.querySelector(".msg"), bt = fm.querySelector(".fx-enviar");
     var atualiza = function () { condicoes(fm); estrelas(fm); };
     fm.addEventListener("change", atualiza); fm.addEventListener("input", atualiza);
-    anexos(fm, arquivos); carrosseis(raiz); atualiza();
+    anexos(fm, arquivos); aoSair(fm, fields); carrosseis(raiz); atualiza();
 
     fm.onsubmit = async function (e) {
       e.preventDefault(); er.textContent = "";
@@ -211,15 +330,9 @@
           v = arquivos[q.id] || [];
           if (q.required && !v.length) { er.textContent = "Adicione " + (q.type == "foto" ? "uma foto" : "um arquivo") + " em “" + q.label + "”."; w.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
         } else {
-          v = valorDe(fm, q.id);
-          if (Array.isArray(v)) { if (q.required && !v.length) return falha(w, q.type == "consentimento" ? "É preciso aceitar “" + q.label + "”." : "Escolha ao menos uma opção em “" + q.label + "”."); if (q.type == "consentimento") v = v.length ? "Aceito" : ""; }
-          else {
-            v = String(v || "").trim();
-            if (q.required && v === "") return falha(w, (q.type == "yesno" || OPCOES.indexOf(q.type) >= 0 || q.type == "avaliacao" || q.type == "escala" ? "Responda “" : "Preencha “") + q.label + "”.");
-            if (v && q.type == "tel" && !/^\d{10,13}$/.test(v.replace(/\D/g, ""))) return falha(w, "Confira o telefone: digite o DDD e o número.");
-            if (v && q.type == "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return falha(w, "Confira o e-mail em “" + q.label + "”.");
-            if (v !== "" && (q.type == "number" || q.type == "avaliacao" || q.type == "escala")) v = Number(v.replace(",", "."));
-          }
+          var c = confere(fm, q, w);
+          if (c.erro) return falha(w, c.erro);
+          v = c.v;
         }
         data[q.id] = v; labels[q.id] = q.label;
       }
@@ -243,10 +356,12 @@
         await op.salvar({ form_slug: form.slug, data: data, labels: labels });
         op.enviado && op.enviado();
       } catch (x) {
-        er.textContent = "Não foi possível enviar agora. Confira a internet e tente de novo."; bt.disabled = false; bt.textContent = cfg.botao || "Enviar";
+        var wx = x.campo && fm.querySelector('[data-campo="' + CSS.escape(x.campo) + '"]'); // o servidor recusou um dado
+        if (wx) falha(wx, x.message); else er.textContent = "Não foi possível enviar agora. Confira a internet e tente de novo.";
+        bt.disabled = false; bt.textContent = cfg.botao || "Enviar";
       }
     };
-    function falha(w, txt) { er.textContent = txt; var el = w.querySelector("input,select,textarea"); if (el && el.focus) el.focus(); w.scrollIntoView({ behavior: "smooth", block: "center" }); }
+    function falha(w, txt) { erroNoCampo(w, txt); var el = w.querySelector("input,select,textarea"); if (el && el.focus) el.focus(); w.scrollIntoView({ behavior: "smooth", block: "center" }); }
     return fm;
   }
 
@@ -260,7 +375,7 @@
     if (/SEU-PROJETO/.test(url)) { app.innerHTML = "<h1>Falta um passo</h1><p class='mu'>Preencha o arquivo config.js com os dados do Supabase.</p>"; return; }
     var api = async function (p, o) {
       o = o || {}; var ac = new AbortController(), tm = setTimeout(function () { ac.abort(); }, 30000);
-      try { var r = await fetch(url + "/rest/v1/" + p, Object.assign({ headers: H, signal: ac.signal }, o)); if (!r.ok) throw new Error(r.status); var t = await r.text(); return t ? JSON.parse(t) : null; }
+      try { var r = await fetch(url + "/rest/v1/" + p, Object.assign({ headers: H, signal: ac.signal }, o)); if (!r.ok) { var de = await r.json().catch(function () { return {}; }), er = new Error(r.status); if (de.code == "22023") { er.campo = de.hint; er.message = de.message; } throw er; } var t = await r.text(); return t ? JSON.parse(t) : null; }
       finally { clearTimeout(tm); }
     };
     var slug = new URLSearchParams(location.search).get("f");
@@ -295,7 +410,7 @@
 
   // ---------- Painel: mostrar respostas com fotos, arquivos e estrelas ----------
   var FX = {
-    tipos: TIPOS, icones: IC, opcoes: OPCOES, ehExibicao: ehExibicao, urlMidia: urlMidia, render: render, esc: esc,
+    tipos: TIPOS, icones: IC, opcoes: OPCOES, ehExibicao: ehExibicao, urlMidia: urlMidia, render: render, esc: esc, arruma: arruma, erroNoCampo: erroNoCampo,
     campos: function (fs) { return (fs || []).filter(function (q) { return !ehExibicao(q.type); }); },
     titulares: function (fs) { return (fs || []).filter(function (q) { return !ehExibicao(q.type) && ["foto", "arquivo", "consentimento"].indexOf(q.type) < 0; }); },
     html: function (tipo, v) {

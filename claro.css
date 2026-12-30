@@ -175,6 +175,9 @@ html.claro .top nav button.on{color:var(--creme)}
 html.claro .top nav button.on svg{color:var(--laranja)}
 html.claro .top{background:#0D161B;border-bottom-color:rgba(22,46,51,0.095)}
 html.claro .aj{color:var(--mudo)}
+html.claro .fx-erro{color:var(--erro)}
+html.claro .fx-cal{color:var(--mudo)}
+html.claro .fx-cal:focus-within{outline:2px solid var(--laranja);outline-offset:-4px}
 html.claro .fx-paragrafo{color:var(--mudo)}
 html.claro .fx-divisor{border:0;border-top:1px solid var(--linha)}
 html.claro .fx-imagem figcaption,html.claro .fx-cap{color:var(--mudo)}

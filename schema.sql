@@ -460,3 +460,56 @@ create trigger avisar_agenda_nova after update of status on public.agenda_import
 -- cria o culto com os itens de modelo_itens ('padrao' ou 'ceia'), sem notificar. Horário e pregador só são
 -- atualizados lá se ninguém mexeu à mão; culto excluído lá não volta; evento apagado aqui não apaga o culto lá.
 -- A chave fica no Vault (verboservice_token); o outro lado guarda só o hash.
+
+-- ---------- Entrada flexível: mesma regra de form.js (arrumaTel, arrumaCpf, arrumaCep, arrumaData) ----------
+-- Devolve o dado organizado, ou null quando está errado ou incompleto (nunca adivinha).
+create or replace function public.arrumar_dado(p_tipo text, p_v text) returns text
+language plpgsql immutable set search_path = '' as $$
+declare d text := regexp_replace(p_v, '\D', '', 'g'); fora boolean := p_v ~ '^\s*\(?\s*(\+|00)'; s1 int := 0; s2 int := 0;
+begin
+  if p_tipo = 'tel' then
+    if d ~ '^00' then d := substr(d, 3); end if;
+    if fora and d !~ '^55' then
+      if d ~ '^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])9\d{8}$' then return null; end if;
+      return case when d ~ '^[1-9]\d{7,14}$' then '+' || d end;
+    end if;
+    if fora or (length(d) > 11 and d ~ '^55') then d := substr(d, 3); end if;
+    if length(d) > 10 and d ~ '^0' then d := substr(d, 2); end if;
+    if d !~ '^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])(9\d{8}|[2-5]\d{7})$' or d ~ '^..(\d)\1+$' then return null; end if;
+    return '(' || left(d, 2) || ') ' || substr(d, 3, length(d) - 6) || '-' || right(d, 4);
+  elsif p_tipo = 'cpf' then
+    if d !~ '^\d{11}$' or d ~ '^(\d)\1+$' then return null; end if;
+    for i in 1..9 loop s1 := s1 + substr(d, i, 1)::int * (11 - i); end loop;
+    for i in 1..10 loop s2 := s2 + substr(d, i, 1)::int * (12 - i); end loop;
+    if s1 * 10 % 11 % 10 <> substr(d, 10, 1)::int or s2 * 10 % 11 % 10 <> substr(d, 11, 1)::int then return null; end if;
+    return regexp_replace(d, '(...)(...)(...)(..)', '\1.\2.\3-\4');
+  elsif p_tipo = 'cep' then
+    return case when d ~ '^\d{8}$' and d !~ '^(\d)\1+$' then left(d, 5) || '-' || right(d, 3) end;
+  elsif p_tipo = 'date' then
+    if p_v !~ '^(19|20)\d\d-\d\d-\d\d$' then return null; end if;
+    return to_char(p_v::date, 'YYYY-MM-DD');
+  end if;
+  return p_v;
+exception when others then return null; -- data que não existe
+end $$;
+
+-- Confere só o que é novo ou mudou: ficha antiga com dado errado continua podendo ser editada nos outros campos.
+create or replace function public.arrumar_resposta() returns trigger
+language plpgsql set search_path = '' as $$
+declare q jsonb; t text; v text; r text;
+begin
+  for q in select x from public.forms f, jsonb_array_elements(f.fields) x where f.slug = new.form_slug loop
+    t := case when q->>'type' in ('tel', 'date') then q->>'type'
+              when q->>'type' = 'text' then lower(substring(case when q->>'id' ~* '^(cpf|cep)$' then q->>'id' else q->>'label' end from '(?i)^(cpf|cep)\M')) end;
+    v := new.data->>(q->>'id');
+    continue when t is null or coalesce(v, '') = '';
+    if tg_op = 'UPDATE' then continue when v is not distinct from old.data->>(q->>'id'); end if;
+    r := public.arrumar_dado(t, v);
+    if r is null then raise exception 'Confira o campo “%”: o dado está errado ou incompleto.', q->>'label' using errcode = '22023', hint = q->>'id'; end if;
+    new.data := jsonb_set(new.data, array[q->>'id'], to_jsonb(r));
+  end loop;
+  return new;
+end $$;
+drop trigger if exists arrumar_resposta on public.responses;
+create trigger arrumar_resposta before insert or update of data on public.responses for each row execute function public.arrumar_resposta();
+revoke execute on function public.arrumar_resposta() from public, anon, authenticated;

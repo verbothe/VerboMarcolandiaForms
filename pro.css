@@ -1,6 +1,11 @@
 /* ===== Campos novos do formulário ===== */
 .aj{color:var(--mudo);font-size:14px;margin:-4px 0 10px;line-height:1.45}
 .fx-sub{margin-bottom:26px}
+.fx-erro{color:var(--erro);font-size:14px;line-height:1.4;margin:8px 2px 0}.fx-erro[hidden]{display:none}
+.fx-data{position:relative}.fx-data>input{padding-right:54px}
+.fx-cal{position:absolute;right:0;top:0;bottom:0;width:50px;display:grid;place-items:center;color:var(--mudo);border-radius:12px}.fx-cal svg{width:20px;height:20px;pointer-events:none}
+.fx-cal input{position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;opacity:0;cursor:pointer}.fx-cal input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.fx-cal:focus-within{outline:2px solid var(--laranja);outline-offset:-4px}
 .fx-capa{display:block;width:calc(100% + 48px);max-width:none;margin:-28px -24px 22px;border-radius:20px 20px 0 0;aspect-ratio:16/7;object-fit:cover}
 @media(min-width:561px){.fx-capa{width:calc(100% + 64px);margin:-34px -32px 24px}}
 .fx-titulo{margin:30px 0 14px;padding-top:6px}
