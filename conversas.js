@@ -85,6 +85,7 @@
   }
   function contato(t, nome, sub) { return '<button type="button" class="zp-it" data-zp="' + esc(t) + '" data-nome="' + esc(nome) + '"><span class="pf-av" aria-hidden="true">' + esc((nome || "+").trim().charAt(0).toUpperCase()) + '</span><span class="zp-tx"><strong>' + esc(nome || fone(t)) + "</strong><small>" + esc(sub) + "</small></span></button>"; }
   function desenhar(cx) {
+    var menu = document.querySelector('nav [data-t="conversas"]'); if (menu) menu.classList.toggle("dot", lista.some(function (c) { return c.precisa; }));
     var x = busca ? achar(busca, lista, cadastro || []) : { conversas: lista, contatos: [] };
     var h = x.conversas.length ? '<div class="pf-grupo">' + x.conversas.map(function (c) {
       return '<button type="button" class="zp-it' + (c.nova ? " nova" : "") + '" data-zp="' + esc(c.telefone) + '"><span class="pf-av" aria-hidden="true">' + esc((c.nome || "#").trim().charAt(0).toUpperCase()) + '</span><span class="zp-tx"><strong>' + esc(c.nome || fone(c.telefone)) + "</strong><small>" + (c.autor == "dono" ? "Você: " : c.autor == "agente" ? "Agente: " : "") + esc(resumo(c)) + '</small></span><span class="zp-ld"><time>' + (quando(c.criado_em) == "Hoje" ? hora(c.criado_em) : quando(c.criado_em)) + "</time>" + (c.precisa ? '<b class="zp-ch">Precisa de você</b>' : pausada(c) ? '<b class="zp-ch voce">Com você</b>' : c.nova ? '<i class="zp-pt" title="Mensagem nova"></i>' : "") + "</span></button>";

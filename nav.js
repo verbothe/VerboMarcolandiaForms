@@ -29,7 +29,7 @@
         }
       }
       mover();
-    }).observe(nav, { attributes: true, attributeFilter: ["class"], attributeOldValue: true, subtree: true });
+    }).observe(nav, { attributes: true, attributeFilter: ["class", "hidden"], attributeOldValue: true, subtree: true });
 
     window.addEventListener("resize", mover);
     var shell = document.getElementById("shell");
