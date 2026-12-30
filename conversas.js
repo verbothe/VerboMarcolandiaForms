@@ -96,7 +96,7 @@
     var cx = el.querySelector(".zp-vin"), s = cx.querySelector("select"), atual = r[0].data.user_id || "";
     var P = { admin: "Administrador", diretoria: "Diretoria", lideranca: "Liderança", acolhe: "Acolhe", membro: "Membro" };
     var sug = parece(r[0].data.nome, r[1].data);
-    s.innerHTML = '<option value="">Não vinculada' + (sug ? " · parece ser " + esc(sug.nome) : "") + "</option>" + r[1].data.map(function (m) { return '<option value="' + esc(m.user_id) + '">' + esc((m.nome || m.email) + " · " + (m.cargo || P[m.role] || m.role)) + "</option>"; }).join("");
+    s.innerHTML = '<option value="">' + (sug ? "Parece ser " + esc(sug.nome) + "?" : "Não vinculada") + "</option>" + r[1].data.map(function (m) { return '<option value="' + esc(m.user_id) + '">' + esc((m.nome || m.email) + " · " + (m.cargo || P[m.role] || m.role)) + "</option>"; }).join("");
     s.value = atual; cx.hidden = false;
     s.onchange = async function () {
       var v = s.value, nome = v && s.options[s.selectedIndex].text;
