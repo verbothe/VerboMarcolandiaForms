@@ -42,3 +42,8 @@ html.claro .cx-folha{background:#FFFDF9}
 html.claro .cx-al{background:rgba(22,46,51,.22)}
 html.claro .cx-q,html.claro .cx-bd,html.claro .cx-ib.ativo{color:#fff}
 html.claro .cx-ib.ativo{background:#C6601F}
+/* conversas do WhatsApp */
+html.claro .zp-chat{background:#F6EFE3}
+html.claro .zp-m.pessoa{background:#fff}html.claro .zp-m.agente{background:#D3E6E4}html.claro .zp-m.dono{background:#F8DCC6}
+html.claro .zp-ch,html.claro .zp-env{color:#fff}html.claro .zp-ch.voce{color:var(--creme);background:rgba(22,46,51,.1)}
+html.claro .zp-t[data-e=read]{color:#0E6E8C}

@@ -1,0 +1,243 @@
+// Conversas do WhatsApp: o responsável acompanha o agente, assume a conversa e responde pelo número dele.
+// O banco só entrega dados ao dono (e_dono_whatsapp); esconder o menu é só conforto.
+(function () {
+  "use strict";
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var I = function (d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+  var IC = { volta: I('<path d="m15 6-6 6 6 6"/>'), clipe: I('<path d="m21 11-9 9a5.5 5.5 0 0 1-8-8l9-9a3.7 3.7 0 0 1 5.300 5.300l-9 9a1.800 1.800 0 0 1-2.600-2.600l8.300-8.300"/>'), mic: I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'), envia: I('<path d="M12 20V5M5 12l7-7 7 7"/>'), x: I('<path d="M6 6l12 12M18 6 6 18"/>'), arq: I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>') };
+  var DIA = 24 * 36e5, FOLGA = 5 * 6e4;
+  var sb = null, lista = [], tel = null, el = null, msgs = [], blobs = {}, relogio = null, grav = null, anexo = null, enviando = false;
+
+  // ---------- Textos (sem acesso à tela: testados em conversas.test.js) ----------
+  function fone(t) { var m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(t); return m ? "(" + m[1] + ") " + m[2] + "-" + m[3] : "+" + t; }
+  function rico(t) { // links, *negrito* e _itálico_ como no WhatsApp
+    return String(t || "").split(/(https?:\/\/[^\s<]+)/).map(function (p, i) {
+      if (i % 2) { var f = (/[.,;:!?)]+$/.exec(p) || [""])[0], u = p.slice(0, p.length - f.length); return '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + "</a>" + esc(f); }
+      return esc(p).replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s.,;:!?)])/g, "$1<strong>$2</strong>").replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s.,;:!?)])/g, "$1<em>$2</em>");
+    }).join("");
+  }
+  var tipo = function (m) { var t = (m.midia && m.midia.tipo) || ""; return !m.midia ? null : /^image\//.test(t) ? "foto" : /^audio\//.test(t) ? "audio" : /^video\//.test(t) ? "video" : "arquivo"; };
+  var legenda = function (m) { return m.midia ? String(m.texto || "").replace(/^\((a pessoa|a equipe) enviou [^)]*\)\s*/, "") : m.texto || ""; };
+  function resumo(m) { var r = { foto: "📷 Foto", audio: "🎤 Áudio", video: "🎬 Vídeo", arquivo: "📄 Arquivo" }[tipo(m)], l = legenda(m); return r ? r + (l ? ": " + l : "") : l; }
+  function quando(d, agora) {
+    d = new Date(d); agora = agora || new Date();
+    var dia = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); }, n = Math.round((dia(agora) - dia(d)) / DIA);
+    return n == 0 ? "Hoje" : n == 1 ? "Ontem" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+  }
+  var hora = function (d) { return new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+  var aberta = function (em, agora) { return !!em && (agora || Date.now()) - Date.parse(em) < DIA - FOLGA; };
+  var pausada = function (c) { return !!(c && c.pausado_ate && Date.parse(c.pausado_ate) > Date.now()); };
+
+  // ---------- Lista ----------
+  async function abrir(ctx) {
+    sb = ctx.sb; var main = ctx.main;
+    main.innerHTML = '<div class="bar pf-bar"><button type="button" class="pf-volta" id="zpv" aria-label="Voltar">' + IC.volta + '</button><h1>Conversas</h1></div><div id="zpl"><section class="card"><span class="sk sk-t"></span><span class="sk sk-s"></span></section></div>';
+    main.querySelector("#zpv").onclick = ctx.voltar;
+    var cx = main.querySelector("#zpl");
+    cx.onclick = function (e) { var b = e.target.closest("[data-zp]"); if (b) conversa(b.dataset.zp); };
+    var alvo = self.Conversas.alvo; self.Conversas.alvo = null;
+    if (alvo && !el) conversa(alvo);
+    clearInterval(relogio);
+    relogio = setInterval(function () { if (!cx.isConnected && !el) return clearInterval(relogio); if (!document.hidden) { if (el) carregar(); else pintarLista(cx); } }, 5000);
+    await pintarLista(cx);
+  }
+  async function pintarLista(cx) {
+    var r = await sb.rpc("wa_conversas"); if (!cx.isConnected) return;
+    if (r.error) { if (!lista.length) cx.innerHTML = '<p class="msg">Não foi possível carregar. Confira a internet e tente de novo.</p>'; return; }
+    lista = r.data || [];
+    var h = lista.length ? '<div class="pf-grupo">' + lista.map(function (c) {
+      return '<button type="button" class="zp-it' + (c.nova ? " nova" : "") + '" data-zp="' + esc(c.telefone) + '"><span class="pf-av" aria-hidden="true">' + esc((c.nome || "#").trim().charAt(0).toUpperCase()) + '</span><span class="zp-tx"><strong>' + esc(c.nome || fone(c.telefone)) + "</strong><small>" + (c.autor == "dono" ? "Você: " : c.autor == "agente" ? "Agente: " : "") + esc(resumo(c)) + '</small></span><span class="zp-ld"><time>' + (quando(c.criado_em) == "Hoje" ? hora(c.criado_em) : quando(c.criado_em)) + "</time>" + (c.precisa ? '<b class="zp-ch">Precisa de você</b>' : pausada(c) ? '<b class="zp-ch voce">Com você</b>' : c.nova ? '<i class="zp-pt" title="Mensagem nova"></i>' : "") + "</span></button>";
+    }).join("") + '</div><p class="mu zp-nota">As conversas são apagadas depois de 90 dias.</p>' : '<div class="vazio"><p>Nenhuma conversa ainda. Quando alguém escrever para o número do agente, aparece aqui.</p></div>';
+    if (cx.__h !== h) { cx.__h = h; cx.innerHTML = h; } // só mexe na tela se algo mudou
+  }
+
+  // ---------- Conversa ----------
+  function conversa(t) {
+    if (el) return;
+    tel = t; msgs = []; anexo = null;
+    el = document.createElement("section");
+    el.className = "zp-chat"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Conversa");
+    el.innerHTML = '<header class="zp-top"><button type="button" class="pf-volta" data-z="voltar" aria-label="Voltar">' + IC.volta + '</button><div class="zp-id"><strong></strong><small></small></div><button type="button" class="btn sec sm" data-z="assumir" hidden></button></header>' +
+      '<div class="zp-msgs" role="log" aria-live="polite" tabindex="0"><p class="mu zp-vz">Carregando…</p></div>' +
+      '<div class="zp-pe"><p class="zp-av" role="status" hidden></p><div class="zp-anx" hidden></div><form class="zp-f"><label class="zp-b" title="Enviar foto ou arquivo"><span class="tr-voz">Enviar foto ou arquivo</span>' + IC.clipe + '<input type="file" accept="image/*,video/mp4,video/3gpp,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"></label><textarea rows="1" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea><button type="button" class="zp-b" data-z="mic" aria-label="Gravar áudio">' + IC.mic + '</button><button class="zp-b zp-env" aria-label="Enviar" hidden>' + IC.envia + '</button></form><div class="zp-fora" hidden><p>Já passaram 24 horas da última mensagem. Para não gerar cobrança, continue pelo seu WhatsApp.</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(t) + '">Abrir no meu WhatsApp</a></div></div>';
+    document.body.appendChild(el);
+    history.pushState({ t: "conversas", zp: t }, "", "#conversas");
+    if (self.animarTela) self.animarTela("ir", el);
+    var ta = el.querySelector("textarea");
+    ta.oninput = function () { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 130) + "px"; botoes(); };
+    ta.onkeydown = function (e) { if (e.key == "Enter" && !e.shiftKey && matchMedia("(hover:hover)").matches) { e.preventDefault(); enviar(); } };
+    el.querySelector("form").onsubmit = function (e) { e.preventDefault(); enviar(); };
+    el.querySelector("input[type=file]").onchange = async function (e) { var f = e.target.files[0]; e.target.value = ""; if (f) anexar(await preparar(f)); };
+    el.onclick = function (e) {
+      var b = e.target.closest("[data-z]"); if (!b) return; var k = b.dataset.z;
+      if (k == "voltar") history.back();
+      if (k == "assumir") assumir(b);
+      if (k == "mic") gravar();
+      if (k == "tira") { if (grav) { grav.cancela = true; parar(); } anexar(null); }
+      if (k == "para") parar();
+      if (k == "abre") abrirMidia(b);
+    };
+    caber(); topo(); carregar(true);
+  }
+  function topo() {
+    if (!el) return;
+    var c = lista.find(function (x) { return x.telefone == tel; }) || {}, p = pausada(c), b = el.querySelector('[data-z="assumir"]');
+    el.querySelector(".zp-id strong").textContent = c.nome || fone(tel);
+    el.querySelector(".zp-id small").textContent = p ? "Com você até " + hora(c.pausado_ate) : "O agente está respondendo";
+    b.hidden = !c.telefone; b.textContent = p ? "Devolver" : "Assumir"; b.setAttribute("aria-label", p ? "Devolver a conversa ao agente" : "Assumir a conversa");
+    var ult = msgs.filter(function (m) { return m.autor == "pessoa"; }).pop(), ok = aberta(ult && ult.criado_em);
+    el.querySelector(".zp-f").hidden = !!msgs.length && !ok; el.querySelector(".zp-fora").hidden = !msgs.length || ok;
+  }
+  async function carregar(primeira) {
+    var t = tel, r = await Promise.all([sb.from("wa_mensagens").select("id,autor,texto,midia,estado,criado_em").eq("telefone", t).order("criado_em", { ascending: false }).limit(200), sb.rpc("wa_conversas")]);
+    if (!el || tel != t) return;
+    if (r[0].error) { if (primeira) el.querySelector(".zp-msgs").innerHTML = '<p class="msg zp-vz">Não foi possível carregar. Tentando de novo…</p>'; return; }
+    if (!r[1].error) lista = r[1].data || [];
+    msgs = r[0].data.reverse();
+    pintar(primeira); topo();
+    var c = lista.find(function (x) { return x.telefone == t; });
+    if (c && (c.nova || c.precisa) && !document.hidden) sb.rpc("wa_marcar", { p_tel: t }).then(function () {});
+  }
+  var TICK = { sent: ["✓", "Enviada"], delivered: ["✓✓", "Entregue"], read: ["✓✓", "Lida"], failed: ["⚠", "Não entregue"] };
+  function pintar(ir) { // acrescenta só o que falta, para não interromper um áudio tocando
+    var bx = el.querySelector(".zp-msgs"), fim = ir || bx.scrollHeight - bx.scrollTop - bx.clientHeight < 90;
+    bx.querySelectorAll(".zp-vz").forEach(function (x) { x.remove(); });
+    if (!msgs.length) { bx.innerHTML = '<p class="mu zp-vz">Nenhuma mensagem nesta conversa.</p>'; return; }
+    msgs.forEach(function (m, i) {
+      var b = bx.querySelector('[data-m="' + CSS.escape(m.id) + '"]');
+      if (!b) {
+        var d = quando(m.criado_em);
+        if (!i || quando(msgs[i - 1].criado_em) != d) bx.insertAdjacentHTML("beforeend", '<p class="zp-dia">' + d + "</p>");
+        bx.insertAdjacentHTML("beforeend", '<div class="zp-m ' + esc(m.autor) + '" data-m="' + esc(m.id) + '">' + (m.autor == "pessoa" ? "" : '<small class="zp-q">' + (m.autor == "dono" ? "Você" : "Agente") + "</small>") + midia(m) + (legenda(m) ? "<p>" + rico(legenda(m)) + "</p>" : "") + '<small class="zp-h">' + hora(m.criado_em) + '<span class="zp-t"></span></small></div>');
+        b = bx.lastElementChild;
+        if (tipo(m) == "foto") abrirMidia(b.querySelector('[data-z="abre"]'));
+      }
+      var k = m.autor != "pessoa" && TICK[m.estado], s = b.querySelector(".zp-t");
+      if (k && s.dataset.e != m.estado) { s.dataset.e = m.estado; s.innerHTML = '<span aria-hidden="true">' + k[0] + '</span><span class="tr-voz">' + k[1] + "</span>"; s.title = k[1]; }
+    });
+    if (fim) bx.scrollTop = bx.scrollHeight;
+  }
+  function midia(m) {
+    var t = tipo(m); if (!t) return "";
+    return '<div class="zp-md"><button type="button" class="zp-ab" data-z="abre" data-id="' + esc(m.id) + '" data-t="' + t + '">' + (t == "arquivo" || t == "foto" ? IC.arq : "") + "<span>" + { foto: "Abrindo a foto…", audio: "🎤 Ouvir áudio", video: "🎬 Ver vídeo", arquivo: "Abrir " + esc((m.midia.nome || "arquivo")) }[t] + "</span></button></div>";
+  }
+  async function abrirMidia(b) {
+    var id = b.dataset.id, t = b.dataset.t, cx = b.parentNode, tx = b.querySelector("span"), m = msgs.find(function (x) { return x.id == id; }), era = tx.textContent;
+    b.disabled = true; if (t != "foto") tx.textContent = "Abrindo…";
+    try {
+      if (!blobs[id]) {
+        var r = await chamar(JSON.stringify({ id: id }), "application/json");
+        blobs[id] = URL.createObjectURL(await r.blob());
+      }
+    } catch (e) { b.disabled = false; tx.textContent = e.message + (t == "foto" ? " Toque para tentar." : ""); return; }
+    if (!cx.isConnected) return;
+    if (t == "arquivo") {
+      b.disabled = false; tx.textContent = era;
+      var a = document.createElement("a"); a.href = blobs[id]; a.download = (m.midia && m.midia.nome) || "arquivo"; a.click(); return;
+    }
+    var bx = el.querySelector(".zp-msgs"), fim = bx.scrollHeight - bx.scrollTop - bx.clientHeight < 90;
+    var n = document.createElement(t == "foto" ? "img" : t); n.src = blobs[id];
+    if (t == "foto") { n.alt = "Foto enviada na conversa"; n.onload = function () { if (fim) bx.scrollTop = bx.scrollHeight; }; } else { n.controls = true; n.playsInline = true; }
+    cx.replaceChildren(n);
+    if (t != "foto") n.play().catch(function () {});
+  }
+  async function chamar(corpo, ct) {
+    var s = (await sb.auth.getSession()).data.session, h = { Authorization: "Bearer " + (s && s.access_token), apikey: self.CFG.key }, r;
+    if (ct) h["Content-Type"] = ct;
+    try { r = await fetch(self.CFG.url + "/functions/v1/conversas", { method: "POST", headers: h, body: corpo }); } catch (e) { throw new Error("Sem conexão. Confira a internet."); }
+    if (!r.ok) throw new Error(((await r.json().catch(function () { return {}; })).erro) || "Não foi possível agora.");
+    return r;
+  }
+
+  // ---------- Responder ----------
+  function aviso(t) { var a = el && el.querySelector(".zp-av"); if (!a) return; a.textContent = t || ""; a.hidden = !t; }
+  function botoes() { if (!el) return; var tem = !!anexo || !!el.querySelector("textarea").value.trim(); el.querySelector(".zp-env").hidden = !tem || !!grav; el.querySelector('[data-z="mic"]').hidden = tem || !!grav; }
+  function anexar(f) {
+    if (!el) return; anexo = f; aviso("");
+    var a = el.querySelector(".zp-anx"); a.hidden = !f;
+    if (a.__u) { URL.revokeObjectURL(a.__u); a.__u = null; }
+    if (f) {
+      a.__u = URL.createObjectURL(f);
+      a.innerHTML = (/^image\//.test(f.type) ? '<img alt="" src="' + a.__u + '">' : /^audio\//.test(f.type) ? '<audio controls src="' + a.__u + '"></audio>' : "<span>" + esc(f.name) + "</span>") + '<button type="button" class="zp-b" data-z="tira" aria-label="Tirar o anexo">' + IC.x + "</button>";
+    }
+    botoes();
+  }
+  function preparar(f) { // foto vira JPEG menor: o WhatsApp só aceita JPEG/PNG até 5 MB
+    if (!/^image\//.test(f.type) && !/\.hei[cf]$/i.test(f.name)) return Promise.resolve(f);
+    return new Promise(function (ok) {
+      var i = new Image(), u = URL.createObjectURL(f);
+      i.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement("canvas");
+        c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
+        var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u); c.toBlob(function (b) { ok(b ? new File([b], "foto.jpg", { type: "image/jpeg" }) : f); }, "image/jpeg", 0.85);
+      };
+      i.onerror = function () { URL.revokeObjectURL(u); ok(f); }; i.src = u;
+    });
+  }
+  async function enviar() {
+    if (enviando || !el) return;
+    var ta = el.querySelector("textarea"), tx = ta.value.trim(), f = anexo, t = tel, voz = f && /^audio\//.test(f.type);
+    if (!tx && !f) return;
+    enviando = true; aviso("Enviando…"); el.querySelector(".zp-env").disabled = true;
+    var fd = new FormData(); fd.set("tel", t); if (tx && !voz) fd.set("texto", tx); if (f) fd.set("arquivo", f, f.name);
+    try {
+      await chamar(fd);
+      if (el && tel == t) { if (!voz && ta.value.trim() == tx) { ta.value = ""; ta.style.height = "auto"; } if (anexo == f) anexar(null); aviso(""); } // o que foi digitado durante o envio fica
+      soltar();
+      if (el && tel == t) { el.querySelector(".zp-msgs").scrollTop = 1e9; carregar(); }
+    } catch (e) { aviso(e.message); soltar(); }
+  }
+  function soltar() { enviando = false; if (el) el.querySelector(".zp-env").disabled = false; botoes(); }
+  async function assumir(b) {
+    var c = lista.find(function (x) { return x.telefone == tel; }), p = !pausada(c); b.disabled = true;
+    var r = await sb.rpc("wa_marcar", { p_tel: tel, p_pausar: p }); b.disabled = false;
+    if (r.error) return aviso("Não foi possível mudar. Tente de novo.");
+    if (c) c.pausado_ate = r.data; topo();
+  }
+
+  // ---------- Gravar áudio ----------
+  // O WhatsApp aceita MP4/AAC (iPhone e Chrome) e OGG/Opus (Firefox); WebM não.
+  var FORMATOS = ["audio/mp4;codecs=mp4a.40.2", "audio/ogg;codecs=opus"];
+  async function gravar() {
+    var mt = self.MediaRecorder && (FORMATOS.find(function (x) { return MediaRecorder.isTypeSupported(x); }) || (!MediaRecorder.isTypeSupported("audio/webm") && MediaRecorder.isTypeSupported("audio/mp4") && "audio/mp4")); // iPhone antigo só conhece "audio/mp4"
+    if (!mt || !navigator.mediaDevices) return aviso("Este navegador não grava áudio no formato do WhatsApp. Use o clipe para enviar um arquivo.");
+    var som; try { som = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e) { return aviso("Libere o microfone para o app nos ajustes do celular."); }
+    if (!el) return som.getTracks().forEach(function (x) { x.stop(); });
+    aviso("");
+    var r = new MediaRecorder(som, { mimeType: mt, audioBitsPerSecond: 48000 }), partes = [], ini = Date.now(), g = grav = { r: r };
+    var a = el.querySelector(".zp-anx"); a.hidden = false;
+    a.innerHTML = '<span class="zp-rec"><i></i>Gravando <b>0:00</b></span><button type="button" class="btn sm" data-z="para">Parar</button><button type="button" class="zp-b" data-z="tira" aria-label="Cancelar a gravação">' + IC.x + "</button>";
+    g.t = setInterval(function () { var s = Math.floor((Date.now() - ini) / 1000), b = a.querySelector("b"); if (b) b.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); if (s >= 600) parar(); }, 500);
+    r.ondataavailable = function (e) { if (e.data.size) partes.push(e.data); };
+    r.onstop = function () {
+      clearInterval(g.t); som.getTracks().forEach(function (x) { x.stop(); }); if (grav == g) grav = null;
+      if (g.cancela || !partes.length) return botoes();
+      var ogg = /ogg/.test(mt); anexar(new File(partes, ogg ? "audio.ogg" : "audio.m4a", { type: ogg ? "audio/ogg" : "audio/mp4" }));
+    };
+    r.start(); botoes();
+  }
+  function parar() { if (grav && grav.r.state != "inactive") grav.r.stop(); }
+
+  // ---------- Tela ----------
+  function caber() { // no iPhone o teclado cobre a página em vez de encolhê-la
+    var v = self.visualViewport; if (!el || !v) return;
+    var bx = el.querySelector(".zp-msgs"), fim = bx.scrollHeight - bx.scrollTop - bx.clientHeight < 90;
+    el.style.height = v.height + "px"; el.style.top = v.offsetTop + "px";
+    el.classList.toggle("tec", document.documentElement.clientHeight - v.height > 120);
+    if (fim) bx.scrollTop = bx.scrollHeight;
+  }
+  function fechar() {
+    if (!el) return; var e = el; el = null; tel = null;
+    if (grav) { grav.cancela = true; parar(); }
+    e.querySelectorAll("audio,video").forEach(function (x) { x.pause(); });
+    Object.keys(blobs).forEach(function (k) { URL.revokeObjectURL(blobs[k]); }); blobs = {};
+    (self.fecharSuave || function (x, f) { f(); })(e, function () { e.remove(); }, true);
+    var cx = document.getElementById("zpl"); if (cx) pintarLista(cx);
+  }
+  if (typeof document != "undefined" && document.body !== undefined) {
+    addEventListener("popstate", function (e) { if (!(e.state && e.state.zp)) fechar(); });
+    if (self.visualViewport) { visualViewport.addEventListener("resize", caber); visualViewport.addEventListener("scroll", caber); }
+  }
+  self.Conversas = { abrir: abrir, abrirConversa: function (t) { if (el && tel == t) return; if (el) { el.remove(); el = null; } self.Conversas.alvo = t; }, alvo: null, _t: { fone: fone, rico: rico, resumo: resumo, legenda: legenda, quando: quando, aberta: aberta } };
+})();

@@ -42,6 +42,7 @@
     acessos: I('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.9.7 3 2.4 3 5.2"/>'),
     form: I('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>'),
     agenda: I('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M12 13.5v3M10.5 15h3"/>'),
+    zap: I('<path d="M21 11.5a8.5 8.5 0 0 1-12.600 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.500z"/>'),
     sobre: I('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/>'),
     sair: I('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/>'),
     seta: I('<path d="m9 6 6 6-6 6"/>'),
@@ -60,6 +61,8 @@
     try { papel = (await sb.rpc("meu_acesso")).data || ""; } catch (e) {}
     var m = eu || {}, fs = ctx.forms(), pend = 0;
     if (papel == "admin") { try { pend = (await sb.from("members").select("user_id", { count: "exact", head: true }).eq("role", "pendente")).count || 0; } catch (e) {} }
+    var zap = null; // conversas do agente do WhatsApp: só o responsável
+    if (papel == "admin") { try { if ((await sb.rpc("e_dono_whatsapp")).data) zap = (await sb.from("wa_contatos").select("telefone", { count: "exact", head: true }).eq("precisa", true)).count || 0; } catch (e) {} }
     var sub = null, ped = null;
     try { ped = (await sb.rpc("meus_pedidos")).data || []; } catch (e) {}
     var urna = null; try { urna = (await sb.rpc("meu_nivel_urna")).data; } catch (e) {}
@@ -78,7 +81,7 @@
           (papel == "membro" && !fs.length ? "" : item("forms", IC.form, "Meus formulários", papel == "admin" ? "Todos" : String(fs.length))) +
           (urna ? item("urna", IC.urna, "Apuração da urna", urna == "admin" ? "Admin" : "Leitura") : "") +
           (ped && ped.length ? item("pedidos", IC.sino, "Pedidos para mim", pedNovos ? '<b class="pf-bolha">' + pedNovos + "</b>" : String(ped.length)) : "")) +
-        (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + item("avag", IC.sino, "Enviar notificação") + item("urnaac", IC.urna, "Acessos da urna")) : "") +
+        (papel == "admin" ? grupo("Gestão", item("acessos", IC.acessos, "Gerenciar acessos", pend ? '<b class="pf-bolha">' + pend + "</b>" : "") + (zap != null ? item("zap", IC.zap, "Conversas do WhatsApp", zap ? '<b class="pf-bolha">' + zap + "</b>" : "") : "") + item("avag", IC.sino, "Enviar notificação") + item("urnaac", IC.urna, "Acessos da urna")) : "") +
         grupo("App", item("sobre", IC.sobre, "Sobre o app")) +
         '<div class="pf-grupo pf-g-sair">' + item("sair", IC.sair, "Sair da conta", null, "perigo") + "</div>";
     }
@@ -284,6 +287,7 @@
       if (k == "urnaac") return urnaAcessos();
       if (k == "avisos") return avisos();
       if (k == "pedidos") { var np = document.querySelector('nav [data-t="pedidos"]'); if (np) np.click(); return; }
+      if (k == "zap") { var nz = document.querySelector('nav [data-t="conversas"]'); if (nz) nz.click(); return; }
       if (k == "acessos") { var n = document.querySelector('nav [data-t="acessos"]'); if (n) n.click(); return; }
       if (k == "sair") { var s = document.getElementById("sair"); if (s) s.click(); }
     };

@@ -509,6 +509,34 @@ html.claro .tr-espera .lk{color:inherit}
 html.claro .tr-etapas li span{border:2.5px solid rgba(22,46,51,0.171)}
 html.claro .tr-etapas li.on span{border-top-color:var(--laranja)}
 html.claro .tr-etapas li.ok span{border-color:transparent;background:rgba(143,211,168,.18);color:#1E6642}
+html.claro .zp-it{border:0;border-top:1px solid rgba(22,46,51,0.067);background:none;color:var(--creme)}
+html.claro .zp-it:first-child{border-top:0}
+html.claro .zp-it:active{background:rgba(255,255,255,.62)}
+html.claro .zp-tx small{color:var(--mudo)}
+html.claro .zp-it.nova .zp-tx small{color:var(--creme)}
+html.claro .zp-ld{color:var(--mudo)}
+html.claro .zp-ch{background:var(--laranja);color:#fff}
+html.claro .zp-ch.voce{background:rgba(22,46,51,0.114);color:var(--creme)}
+html.claro .zp-pt{background:#E07A35}
+html.claro .zp-chat{background:linear-gradient(180deg,#14242B,#0C151B);color:var(--creme)}
+@media(min-width:761px){html.claro .zp-chat{border-left:1px solid var(--linha)}}
+html.claro .zp-top{border-bottom:1px solid var(--linha)}
+html.claro .zp-id small{color:var(--mudo)}
+html.claro .zp-dia{background:rgba(22,46,51,0.085);color:var(--mudo)}
+html.claro .zp-m a{color:inherit}
+html.claro .zp-m.pessoa{background:rgba(22,46,51,0.104)}
+html.claro .zp-m.agente{background:rgba(46,111,115,.42)}
+html.claro .zp-m.dono{background:rgba(198,96,31,.4)}
+html.claro .zp-t[data-e=read]{color:#1F596B}
+html.claro .zp-t[data-e=failed]{color:#A53420}
+html.claro .zp-ab{border:1px solid var(--linha);background:rgba(255,255,255,.62);color:inherit}
+html.claro .zp-pe{border-top:1px solid var(--linha)}
+html.claro .zp-anx{background:rgba(255,255,255,.62)}
+html.claro .zp-rec i{background:#E5533D}
+html.claro .zp-b{border:0;background:none;color:var(--creme)}
+html.claro .zp-b:focus-within{outline:2px solid var(--laranja)}
+html.claro .zp-env{background:var(--laranja);color:#fff}
+html.claro .zp-fora p{color:var(--mudo)}
 /* Modo claro: ajustes à mão por cima do que gerar-claro.py produz */
 html.claro{color-scheme:light;background:#F6EFE3;--mata:#F6EFE3;--musgo:#2E6F73;--creme:#162E33;--petala:#10262A;--laranja:#C6601F;--rosa:#245C60;--linha:rgba(22,46,51,.18);--vidro:rgba(22,46,51,.06);--mudo:rgba(22,46,51,.76);--erro:#A53420;--g-bg:linear-gradient(140deg,rgba(255,255,255,.92),rgba(255,255,255,.66));--g-borda:rgba(22,46,51,.18);--g-luz:inset 0 1px 0 #fff;--g-sombra:0 8px 26px rgba(70,48,28,.13)}
 html.claro body::before{background:radial-gradient(70% 36% at 100% 0,rgba(36,92,96,.30),transparent),radial-gradient(65% 42% at 0 42%,rgba(208,100,34,.22),transparent),radial-gradient(75% 42% at 100% 100%,rgba(36,92,96,.24),transparent),#F6EFE3}
@@ -553,3 +581,8 @@ html.claro .cx-folha{background:#FFFDF9}
 html.claro .cx-al{background:rgba(22,46,51,.22)}
 html.claro .cx-q,html.claro .cx-bd,html.claro .cx-ib.ativo{color:#fff}
 html.claro .cx-ib.ativo{background:#C6601F}
+/* conversas do WhatsApp */
+html.claro .zp-chat{background:#F6EFE3}
+html.claro .zp-m.pessoa{background:#fff}html.claro .zp-m.agente{background:#D3E6E4}html.claro .zp-m.dono{background:#F8DCC6}
+html.claro .zp-ch,html.claro .zp-env{color:#fff}html.claro .zp-ch.voce{color:var(--creme);background:rgba(22,46,51,.1)}
+html.claro .zp-t[data-e=read]{color:#0E6E8C}

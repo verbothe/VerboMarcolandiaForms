@@ -15,7 +15,7 @@
     if (!base) { base = v; return; }
     if (v === base) return;
     // Não recarrega com edição de formulário pendente ou janela aberta; tenta de novo na próxima volta.
-    if (document.querySelector("#ep-salvar.pendente,.ep-folha-fundo,.cv-tela,.rc-fundo")) { ultima = 0; return; }
+    if (document.querySelector("#ep-salvar.pendente,.ep-folha-fundo,.cv-tela,.zp-chat,.rc-fundo")) { ultima = 0; return; }
     try { var reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
     location.reload();
   };

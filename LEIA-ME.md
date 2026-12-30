@@ -29,3 +29,6 @@ O escuro é o visual base (`admin.html` e `pro.css`). O claro fica em `claro.css
 
 ## Cartaz da agenda do mês
 Em Agenda, "Escrever agenda" manda o texto colado ao Gemini (`importar-agenda.ts`) e abre o cartaz sem mexer na agenda do app (só entra se tocar em "Adicionar"); "Cartaz do mês" desenha a imagem no aparelho (`cartaz.js`). A arte é a do Canva: se o fundo ou a logo mudarem, troque `marca/cartaz-fundo.jpg` e `marca/cartaz-logo.png`. Teste: `node cartaz.test.js`.
+
+## Conversas do WhatsApp
+Perfil → "Conversas do WhatsApp" (`conversas.js`), só para o responsável: quem decide é a função `e_dono_whatsapp()` no banco. O agente é a Edge Function `whatsapp` e o envio pelo app é a `conversas`; o código das duas fica no Supabase. Responder pausa o agente naquela conversa por 12 horas. Teste: `node conversas.test.js`.
