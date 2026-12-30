@@ -119,6 +119,7 @@
     if (["text", "textarea", "email", "tel", "number"].indexOf(t) >= 0) h += inp("placeholder", "Texto de exemplo dentro do campo (opcional)", f.placeholder, ' maxlength="100"');
     if (t == "number") h += '<div class="g2">' + inp("min", "Mínimo", f.min, ' type="number"') + inp("max", "Máximo", f.max, ' type="number"') + "</div>";
     if (OP.indexOf(t) >= 0) h += opcoes(f);
+    if (["yesno", "radio", "select"].indexOf(t) >= 0) h += '<div class="f"><label class="q" for="ep-pd' + i + '">Resposta que já vem marcada (opcional)</label><select id="ep-pd' + i + '" data-ep-k="padrao"><option value="">Nenhuma</option>' + (t == "yesno" ? ["Sim", "Não"] : f.options || []).filter(Boolean).map(function (o) { return "<option" + (o == f.padrao ? " selected" : "") + ">" + esc(o) + "</option>"; }).join("") + '</select><small class="mu">Use só no que quase todos respondem igual. Nunca em cobrança, inscrição ou autorização para usar dados.</small></div>';
     if (t == "avaliacao") h += inp("max", "Quantidade de estrelas", f.max || 5, ' type="number" min="3" max="10"');
     if (t == "escala") h += '<div class="g2">' + inp("min", "De", f.min == null ? 0 : f.min, ' type="number"') + inp("max", "Até", f.max == null ? 10 : f.max, ' type="number"') + "</div>" + '<div class="g2">' + inp("rotMin", "Rótulo do início", f.rotMin, ' placeholder="Ex.: Nada provável"') + inp("rotMax", "Rótulo do fim", f.rotMax, ' placeholder="Ex.: Muito provável"') + "</div>";
     if (t == "foto" || t == "arquivo") h += inp("max", "Máximo de " + (t == "foto" ? "fotos" : "arquivos"), f.max || (t == "foto" ? 3 : 1), ' type="number" min="1" max="10"');
@@ -170,6 +171,7 @@
       var i = +it.dataset.i, f = ed.fields[i], k = t.dataset.epK;
       if (t.dataset.epUp != null) return enviarMidia(i, t.files);
       if (k == "required" || k == "auto") { f[k] = t.checked; sujo(); return redesenhaItem(i); }
+      if (k == "padrao") { f.padrao = t.value; sujo(); return; }
       if (k == "hoje") { f.hoje = t.checked; sujo(); return; }
       if (k == "usaCond") { if (t.checked) f.cond = { campo: "", valor: "" }; else delete f.cond; sujo(); return redesenhaItem(i); }
       if (k == "condCampo") { f.cond = { campo: t.value, valor: "" }; sujo(); return redesenhaItem(i); }
@@ -255,8 +257,8 @@
     var f = ed.fields[i]; f.imagens = f.imagens || [];
     var lista = Array.prototype.slice.call(files || []);
     if (f.type == "imagem") lista = lista.slice(0, 1);
-    info("Enviando " + lista.length + " imagem(ns)…");
     for (var k = 0; k < lista.length; k++) {
+      info("Enviando imagem " + (k + 1) + " de " + lista.length + "…");
       var p = await subir(lista[k]); if (!p) return;
       if (f.type == "imagem") f.imagens = [p]; else f.imagens.push(p);
     }
@@ -337,6 +339,7 @@
       o.label = String(o.label || "").trim().slice(0, f.type == "paragrafo" ? 2000 : 200);
       if (OP.indexOf(f.type) >= 0) o.options = Array.from(new Set((f.options || []).map(function (x) { return String(x).trim().slice(0, 100); }).filter(Boolean)));
       else delete o.options;
+      if (o.padrao && (o.type == "yesno" ? ["Sim", "Não"] : o.options || []).indexOf(o.padrao) < 0) delete o.padrao; // a opção foi trocada ou o tipo mudou
       if (!o.required) delete o.required;
       return o;
     });

@@ -66,10 +66,10 @@
           (ims.length > 1 ? '<button type="button" class="fx-seta ant" aria-label="Anterior">‹</button><button type="button" class="fx-seta prox" aria-label="Próxima">›</button><div class="fx-pontos">' + ims.map(function (_, i) { return "<i" + (i ? "" : ' class="on"') + "></i>"; }).join("") + "</div>" : "") + "</div>";
       }
       case "textarea": return abre() + '<textarea id="' + id + '" name="' + esc(f.id) + '" rows="4" maxlength="3000"' + ph + rq + "></textarea></div>";
-      case "select": return abre() + '<select id="' + id + '" name="' + esc(f.id) + '"' + rq + '><option value="">Selecione</option>' + (f.options || []).map(function (x) { return "<option>" + esc(x) + "</option>"; }).join("") + "</select></div>";
+      case "select": return abre() + '<select id="' + id + '" name="' + esc(f.id) + '"' + rq + '><option value="">Selecione</option>' + (f.options || []).map(function (x) { return "<option" + (x == f.padrao ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select></div>";
       case "yesno": case "radio": case "multi": {
         var op = t == "yesno" ? ["Sim", "Não"] : (f.options || []), tp = t == "multi" ? "checkbox" : "radio";
-        return abre(1) + '<div class="op" aria-labelledby="l_' + esc(f.id) + '">' + op.map(function (x) { return '<label><input type="' + tp + '" name="' + esc(f.id) + '" value="' + esc(x) + '"' + (f.required && tp == "radio" ? " required" : "") + "><span>" + esc(x) + "</span></label>"; }).join("") + "</div></div>";
+        return abre(1) + '<div class="op" aria-labelledby="l_' + esc(f.id) + '">' + op.map(function (x) { return '<label><input type="' + tp + '" name="' + esc(f.id) + '" value="' + esc(x) + '"' + (f.required && tp == "radio" ? " required" : "") + (tp == "radio" && x == f.padrao ? " checked" : "") + "><span>" + esc(x) + "</span></label>"; }).join("") + "</div></div>";
       }
       case "avaliacao": {
         var mx = Math.min(Math.max(+f.max || 5, 3), 10), s = "";
