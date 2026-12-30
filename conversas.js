@@ -16,9 +16,9 @@
       return esc(p).replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s.,;:!?)])/g, "$1<strong>$2</strong>").replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s.,;:!?)])/g, "$1<em>$2</em>");
     }).join("");
   }
-  var tipo = function (m) { var t = (m.midia && m.midia.tipo) || ""; return !m.midia ? null : /^image\//.test(t) ? "foto" : /^audio\//.test(t) ? "audio" : /^video\//.test(t) ? "video" : "arquivo"; };
+  var tipo = function (m) { var t = (m.midia && m.midia.tipo) || ""; return !m.midia ? null : /^image\/webp/.test(t) ? "figurinha" : /^image\//.test(t) ? "foto" : /^audio\//.test(t) ? "audio" : /^video\//.test(t) ? "video" : "arquivo"; };
   var legenda = function (m) { return m.midia ? String(m.texto || "").replace(/^\((a pessoa|a equipe) enviou [^)]*\)\s*/, "") : m.texto || ""; };
-  function resumo(m) { var r = { foto: "📷 Foto", audio: "🎤 Áudio", video: "🎬 Vídeo", arquivo: "📄 Arquivo" }[tipo(m)], l = legenda(m); return r ? r + (l ? ": " + l : "") : l; }
+  function resumo(m) { var r = { figurinha: "😊 Figurinha", foto: "📷 Foto", audio: "🎤 Áudio", video: "🎬 Vídeo", arquivo: "📄 Arquivo" }[tipo(m)], l = legenda(m); return r ? r + (l ? ": " + l : "") : l; }
   function quando(d, agora) {
     d = new Date(d); agora = agora || new Date();
     var dia = function (x) { return new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(); }, n = Math.round((dia(agora) - dia(d)) / DIA);
@@ -27,6 +27,15 @@
   var hora = function (d) { return new Date(d).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
   var aberta = function (em, agora) { return !!em && (agora || Date.now()) - Date.parse(em) < DIA - FOLGA; };
   var pausada = function (c) { return !!(c && c.pausado_ate && Date.parse(c.pausado_ate) > Date.now()); };
+
+  // Sugere a conta parecida com o nome do perfil; quem confirma é o responsável, porque o perfil qualquer um muda.
+  function parece(nome, membros) {
+    var n = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(Boolean); }, p = n(nome);
+    if (!p.length || p[0].length < 3) return null;
+    var c = membros.filter(function (m) { var q = n(m.nome); return q.length && q[0].length > 2 && p[0].indexOf(q[0]) == 0; });
+    if (c.length > 1) c = c.filter(function (m) { return n(m.nome).slice(1).some(function (x) { return x.length > 2 && p.indexOf(x) > 0; }); });
+    return c.length == 1 ? c[0] : null;
+  }
 
   // ---------- Lista ----------
   async function abrir(ctx) {
@@ -58,6 +67,7 @@
     el = document.createElement("section");
     el.className = "zp-chat"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Conversa");
     el.innerHTML = '<header class="zp-top"><button type="button" class="pf-volta" data-z="voltar" aria-label="Voltar">' + IC.volta + '</button><div class="zp-id"><strong></strong><small></small></div><button type="button" class="btn sec sm" data-z="assumir" hidden></button></header>' +
+      '<label class="zp-vin" hidden><span>Conta no app</span><select aria-label="Conta desta pessoa no app"></select></label>' +
       '<div class="zp-msgs" role="log" aria-live="polite" tabindex="0"><p class="mu zp-vz">Carregando…</p></div>' +
       '<div class="zp-pe"><p class="zp-av" role="status" hidden></p><div class="zp-anx" hidden></div><form class="zp-f"><label class="zp-b" title="Enviar foto ou arquivo"><span class="tr-voz">Enviar foto ou arquivo</span>' + IC.clipe + '<input type="file" accept="image/*,video/mp4,video/3gpp,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"></label><textarea rows="1" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea><button type="button" class="zp-b" data-z="mic" aria-label="Gravar áudio">' + IC.mic + '</button><button class="zp-b zp-env" aria-label="Enviar" hidden>' + IC.envia + '</button></form><div class="zp-fora" hidden><p>Já passaram 24 horas da última mensagem. Para não gerar cobrança, continue pelo seu WhatsApp.</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(t) + '">Abrir no meu WhatsApp</a></div></div>';
     document.body.appendChild(el);
@@ -77,7 +87,24 @@
       if (k == "para") parar();
       if (k == "abre") abrirMidia(b);
     };
-    caber(); topo(); carregar(true);
+    caber(); topo(); carregar(true); vinculo(t);
+  }
+  // Vincular o número à conta do app: o agente reconhece a pessoa e responde com os totais que ela já vê lá.
+  async function vinculo(t) {
+    var r = await Promise.all([sb.from("wa_contatos").select("user_id,nome").eq("telefone", t).maybeSingle(), sb.from("members").select("user_id,nome,email,cargo,role").not("role", "in", "(pendente,removido)").order("nome")]);
+    if (!el || tel != t || r[0].error || r[1].error || !r[0].data) return;
+    var cx = el.querySelector(".zp-vin"), s = cx.querySelector("select"), atual = r[0].data.user_id || "";
+    var P = { admin: "Administrador", diretoria: "Diretoria", lideranca: "Liderança", acolhe: "Acolhe", membro: "Membro" };
+    var sug = parece(r[0].data.nome, r[1].data);
+    s.innerHTML = '<option value="">Não vinculada' + (sug ? " · parece ser " + esc(sug.nome) : "") + "</option>" + r[1].data.map(function (m) { return '<option value="' + esc(m.user_id) + '">' + esc((m.nome || m.email) + " · " + (m.cargo || P[m.role] || m.role)) + "</option>"; }).join("");
+    s.value = atual; cx.hidden = false;
+    s.onchange = async function () {
+      var v = s.value, nome = v && s.options[s.selectedIndex].text;
+      if (v && !confirm("Este número é mesmo de " + nome + "? O agente vai responder a ele com os números que essa conta vê no app.")) { s.value = atual; return; }
+      s.disabled = true; var x = await sb.rpc("wa_vincular", { p_tel: t, p_user: v || null }); s.disabled = false;
+      if (x.error) { s.value = atual; return aviso("Não foi possível vincular. Tente de novo."); }
+      atual = v; aviso(v ? "Número vinculado. O agente já reconhece esta pessoa." : "Vínculo retirado.");
+    };
   }
   function topo() {
     if (!el) return;
@@ -110,7 +137,7 @@
         if (!i || quando(msgs[i - 1].criado_em) != d) bx.insertAdjacentHTML("beforeend", '<p class="zp-dia">' + d + "</p>");
         bx.insertAdjacentHTML("beforeend", '<div class="zp-m ' + esc(m.autor) + '" data-m="' + esc(m.id) + '">' + (m.autor == "pessoa" ? "" : '<small class="zp-q">' + (m.autor == "dono" ? "Você" : "Agente") + "</small>") + midia(m) + (legenda(m) ? "<p>" + rico(legenda(m)) + "</p>" : "") + '<small class="zp-h">' + hora(m.criado_em) + '<span class="zp-t"></span></small></div>');
         b = bx.lastElementChild;
-        if (tipo(m) == "foto") abrirMidia(b.querySelector('[data-z="abre"]'));
+        if (/^fo|^fi/.test(tipo(m))) abrirMidia(b.querySelector('[data-z="abre"]'));
       }
       var k = m.autor != "pessoa" && TICK[m.estado], s = b.querySelector(".zp-t");
       if (k && s.dataset.e != m.estado) { s.dataset.e = m.estado; s.innerHTML = '<span aria-hidden="true">' + k[0] + '</span><span class="tr-voz">' + k[1] + "</span>"; s.title = k[1]; }
@@ -119,27 +146,27 @@
   }
   function midia(m) {
     var t = tipo(m); if (!t) return "";
-    return '<div class="zp-md"><button type="button" class="zp-ab" data-z="abre" data-id="' + esc(m.id) + '" data-t="' + t + '">' + (t == "arquivo" || t == "foto" ? IC.arq : "") + "<span>" + { foto: "Abrindo a foto…", audio: "🎤 Ouvir áudio", video: "🎬 Ver vídeo", arquivo: "Abrir " + esc((m.midia.nome || "arquivo")) }[t] + "</span></button></div>";
+    return '<div class="zp-md"><button type="button" class="zp-ab" data-z="abre" data-id="' + esc(m.id) + '" data-t="' + t + '">' + (t == "arquivo" ? IC.arq : "") + "<span>" + { figurinha: "Abrindo a figurinha…", foto: "Abrindo a foto…", audio: "🎤 Ouvir áudio", video: "🎬 Ver vídeo", arquivo: "Abrir " + esc((m.midia.nome || "arquivo")) }[t] + "</span></button></div>";
   }
   async function abrirMidia(b) {
-    var id = b.dataset.id, t = b.dataset.t, cx = b.parentNode, tx = b.querySelector("span"), m = msgs.find(function (x) { return x.id == id; }), era = tx.textContent;
-    b.disabled = true; if (t != "foto") tx.textContent = "Abrindo…";
+    var id = b.dataset.id, t = b.dataset.t, img = t == "foto" || t == "figurinha", cx = b.parentNode, tx = b.querySelector("span"), m = msgs.find(function (x) { return x.id == id; }), era = tx.textContent;
+    b.disabled = true; if (!img) tx.textContent = "Abrindo…";
     try {
       if (!blobs[id]) {
         var r = await chamar(JSON.stringify({ id: id }), "application/json");
         blobs[id] = URL.createObjectURL(await r.blob());
       }
-    } catch (e) { b.disabled = false; tx.textContent = e.message + (t == "foto" ? " Toque para tentar." : ""); return; }
+    } catch (e) { b.disabled = false; tx.textContent = e.message + (img ? " Toque para tentar." : ""); return; }
     if (!cx.isConnected) return;
     if (t == "arquivo") {
       b.disabled = false; tx.textContent = era;
       var a = document.createElement("a"); a.href = blobs[id]; a.download = (m.midia && m.midia.nome) || "arquivo"; a.click(); return;
     }
     var bx = el.querySelector(".zp-msgs"), fim = bx.scrollHeight - bx.scrollTop - bx.clientHeight < 90;
-    var n = document.createElement(t == "foto" ? "img" : t); n.src = blobs[id];
-    if (t == "foto") { n.alt = "Foto enviada na conversa"; n.onload = function () { if (fim) bx.scrollTop = bx.scrollHeight; }; } else { n.controls = true; n.playsInline = true; }
+    var n = document.createElement(img ? "img" : t); n.src = blobs[id];
+    if (img) { n.alt = t == "foto" ? "Foto enviada na conversa" : "Figurinha"; n.className = "zp-" + t; n.onload = function () { if (fim) bx.scrollTop = bx.scrollHeight; }; } else { n.controls = true; n.playsInline = true; }
     cx.replaceChildren(n);
-    if (t != "foto") n.play().catch(function () {});
+    if (!img) n.play().catch(function () {});
   }
   async function chamar(corpo, ct) {
     var s = (await sb.auth.getSession()).data.session, h = { Authorization: "Bearer " + (s && s.access_token), apikey: self.CFG.key }, r;
@@ -239,5 +266,5 @@
     addEventListener("popstate", function (e) { if (!(e.state && e.state.zp)) fechar(); });
     if (self.visualViewport) { visualViewport.addEventListener("resize", caber); visualViewport.addEventListener("scroll", caber); }
   }
-  self.Conversas = { abrir: abrir, abrirConversa: function (t) { if (el && tel == t) return; if (el) { el.remove(); el = null; } self.Conversas.alvo = t; }, alvo: null, _t: { fone: fone, rico: rico, resumo: resumo, legenda: legenda, quando: quando, aberta: aberta } };
+  self.Conversas = { abrir: abrir, abrirConversa: function (t) { if (el && tel == t) return; if (el) { el.remove(); el = null; } self.Conversas.alvo = t; }, alvo: null, _t: { fone: fone, rico: rico, resumo: resumo, legenda: legenda, quando: quando, aberta: aberta, parece: parece } };
 })();

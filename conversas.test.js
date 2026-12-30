@@ -13,4 +13,7 @@ eq(t.legenda(img), "deu esse erro"); eq(t.resumo(img), "📷 Foto: deu esse erro
 eq(t.legenda({ texto: "(a pessoa enviou uma imagem) texto normal" }), "(a pessoa enviou uma imagem) texto normal");
 const a = new Date(2026, 11, 30, 0, 10); eq(t.quando(new Date(2026, 11, 29, 23, 50), a), "Ontem"); eq(t.quando(a, a), "Hoje");
 const n = Date.parse("2026-12-30T20:00:00Z"); eq(t.aberta("2026-12-29T20:30:00Z", n), true); eq(t.aberta("2026-12-29T20:02:00Z", n), false); eq(t.aberta(null, n), false);
+eq(t.resumo({ midia: { tipo: "image/webp" }, texto: "(a pessoa enviou uma figurinha)" }), "😊 Figurinha");
+const eq2 = [{ nome: "Oseias Rodrigues" }, { nome: "Patricia Leal" }, { nome: "Maria Delzuite" }, { nome: "Mariana Carvalho" }], pr = x => (t.parece(x, eq2) || {}).nome;
+eq(pr("Oseiasr"), "Oseias Rodrigues"); eq(pr("Patrícia Leal"), "Patricia Leal"); eq(pr("Mariana Carvalho"), "Mariana Carvalho"); eq(pr("João"), undefined); eq(pr("🙏"), undefined); eq(pr("Ma"), undefined);
 console.log("ok");

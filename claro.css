@@ -529,6 +529,7 @@ html.claro .zp-m.agente{background:rgba(46,111,115,.42)}
 html.claro .zp-m.dono{background:rgba(198,96,31,.4)}
 html.claro .zp-t[data-e=read]{color:#1F596B}
 html.claro .zp-t[data-e=failed]{color:#A53420}
+html.claro .zp-vin{border-bottom:1px solid var(--linha);color:var(--mudo)}
 html.claro .zp-ab{border:1px solid var(--linha);background:rgba(255,255,255,.62);color:inherit}
 html.claro .zp-pe{border-top:1px solid var(--linha)}
 html.claro .zp-anx{background:rgba(255,255,255,.62)}
