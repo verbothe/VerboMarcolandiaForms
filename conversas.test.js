@@ -22,4 +22,6 @@ const cv = [{ nome: "Oseias", telefone: "558981005316" }], cd = [{ nome: "Oséia
 let q = t.achar("ana", cv, cd); eq(q.contatos.length, 1); eq(q.numero, null); // cadastro repetido aparece uma vez
 q = t.achar("oséias", cv, cd); eq(q.conversas.length, 1); eq(q.contatos.length, 0); // com e sem o 9 é a mesma pessoa
 eq(t.achar("89 98100-5316", cv, cd).conversas.length, 1); eq(t.achar("89 98111-0000", cv, cd).contatos.length, 1); eq(t.achar("89 98222-0000", cv, cd).numero, "5589982220000"); eq(t.achar("81110", cv, cd).contatos.length, 1); eq(t.achar("zz", cv, cd).numero, null);
+const cv1 = new URL(t.convite("5589981110000", " Ana Lima")); eq(cv1.pathname, "/5589981110000"); eq(cv1.searchParams.get("text"), 'Oi, Ana! Para falar com a gente, toque no link e envie o "Oi" que já vai escrito: https://wa.me/5589994207765?text=Oi');
+eq(new URL(t.convite("5589981110000", "🙏")).searchParams.get("text").slice(0, 8), "Oi! Para");
 console.log("ok");

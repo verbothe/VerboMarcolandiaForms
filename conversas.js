@@ -46,6 +46,11 @@
     return { conversas: a, contatos: b, numero: num && !a.length && !b.length ? num : null };
   }
 
+  function convite(t, nome) { // abre o WhatsApp pessoal com o texto pronto; o link dentro dele já leva o "Oi" escrito
+    var n = (/^\p{L}{2,}/u.exec(String(nome || "").trim()) || [""])[0];
+    return "https://wa.me/" + t + "?text=" + encodeURIComponent("Oi" + (n ? ", " + n : "") + "! Para falar com a gente, toque no link e envie o \"Oi\" que já vai escrito: https://wa.me/" + AGENTE + "?text=Oi");
+  }
+
   // Sugere a conta parecida com o nome do perfil; quem confirma é o responsável, porque o perfil qualquer um muda.
   function parece(nome, membros) {
     var n = function (x) { return String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z]+/).filter(Boolean); }, p = n(nome);
@@ -105,7 +110,7 @@
     el.innerHTML = '<header class="zp-top"><button type="button" class="pf-volta" data-z="voltar" aria-label="Voltar">' + IC.volta + '</button><div class="zp-id"><strong></strong><small></small></div><button type="button" class="btn sec sm" data-z="assumir" hidden></button></header>' +
       '<label class="zp-vin" hidden><span>Conta no app</span><select aria-label="Conta desta pessoa no app"></select></label>' +
       '<div class="zp-msgs" role="log" aria-live="polite" tabindex="0"><p class="mu zp-vz">Carregando…</p></div>' +
-      '<div class="zp-pe"><p class="zp-av" role="status" hidden></p><div class="zp-anx" hidden></div><form class="zp-f"><label class="zp-b" title="Enviar foto ou arquivo"><span class="tr-voz">Enviar foto ou arquivo</span>' + IC.clipe + '<input type="file" accept="image/*,video/mp4,video/3gpp,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"></label><textarea rows="1" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea><button type="button" class="zp-b" data-z="mic" aria-label="Gravar áudio">' + IC.mic + '</button><button class="zp-b zp-env" aria-label="Enviar" hidden>' + IC.envia + '</button></form><div class="zp-fora" hidden><p>Já passaram 24 horas da última mensagem. Para não gerar cobrança, continue pelo seu WhatsApp.</p><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(t) + '">Abrir no meu WhatsApp</a></div></div>';
+      '<div class="zp-pe"><p class="zp-av" role="status" hidden></p><div class="zp-anx" hidden></div><form class="zp-f"><label class="zp-b" title="Enviar foto ou arquivo"><span class="tr-voz">Enviar foto ou arquivo</span>' + IC.clipe + '<input type="file" accept="image/*,video/mp4,video/3gpp,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt"></label><textarea rows="1" maxlength="4000" placeholder="Mensagem" aria-label="Mensagem"></textarea><button type="button" class="zp-b" data-z="mic" aria-label="Gravar áudio">' + IC.mic + '</button><button class="zp-b zp-env" aria-label="Enviar" hidden>' + IC.envia + '</button></form><div class="zp-fora" hidden><p>Já passaram 24 horas da última mensagem. Para não gerar cobrança, continue pelo seu WhatsApp.</p><a class="btn wa" target="_blank" rel="noopener">Abrir no meu WhatsApp</a></div></div>';
     document.body.appendChild(el);
     history.pushState({ t: "conversas", zp: t }, "", "#conversas");
     if (self.animarTela) self.animarTela("ir", el);
@@ -150,9 +155,9 @@
     b.hidden = !c.telefone; b.textContent = p ? "Devolver" : "Assumir"; b.setAttribute("aria-label", p ? "Devolver a conversa ao agente" : "Assumir a conversa");
     var ult = msgs.filter(function (m) { return m.autor == "pessoa"; }).pop(), ok = aberta(ult && ult.criado_em);
     el.querySelector(".zp-f").hidden = (novo || !!msgs.length) && !ok; el.querySelector(".zp-fora").hidden = !(novo || msgs.length) || ok;
+    el.querySelector(".zp-fora a").href = convite(tel, c.nome || rotulo);
     if (novo) {
       el.querySelector(".zp-fora p").textContent = "Começar por aqui seria cobrado pelo WhatsApp. Chame pelo seu, de graça: a mensagem já vai pronta com o link do atendimento. Quando a pessoa escrever para ele, a conversa continua aqui.";
-      el.querySelector(".zp-fora a").href = "https://wa.me/" + tel + "?text=" + encodeURIComponent("Oi" + (rotulo ? ", " + rotulo.trim().split(/\s+/)[0] : "") + "! Para falar com a gente, chame no WhatsApp do Verbo Marcolândia: https://wa.me/" + AGENTE);
     }
   }
   async function carregar(primeira) {
@@ -309,5 +314,5 @@
     addEventListener("popstate", function (e) { if (!(e.state && e.state.zp)) fechar(); });
     if (self.visualViewport) { visualViewport.addEventListener("resize", caber); visualViewport.addEventListener("scroll", caber); }
   }
-  self.Conversas = { abrir: abrir, abrirConversa: function (t) { if (el && tel == t) return; if (el) { el.remove(); el = null; } self.Conversas.alvo = t; }, alvo: null, _t: { fone: fone, rico: rico, resumo: resumo, legenda: legenda, quando: quando, aberta: aberta, parece: parece, numero: numero, achar: achar } };
+  self.Conversas = { abrir: abrir, abrirConversa: function (t) { if (el && tel == t) return; if (el) { el.remove(); el = null; } self.Conversas.alvo = t; }, alvo: null, _t: { fone: fone, rico: rico, resumo: resumo, legenda: legenda, quando: quando, aberta: aberta, parece: parece, numero: numero, achar: achar, convite: convite } };
 })();
