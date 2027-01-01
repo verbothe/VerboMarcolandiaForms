@@ -151,48 +151,16 @@
       Promise.resolve().then(function () { return A.dados(sb); }).then(function (x) { r.evs = x; }, function () { r.erro = true; }),
       q(function () { return sb.rpc("crescimento"); }, function (x) { r.cr = x.data || memo.cr; }),
       q(function () { return sb.from("mana_lido").select("dia").gte("dia", A.ymd(new Date(Date.now() - 60 * 864e5))); }, function (x) { r.lidos = x.data ? x.data.map(function (y) { return y.dia; }) : memo.lidos; }),
-      q(function () { return sb.rpc("meu_nivel_urna"); }, function (x) { r.urna = x.data || null; }),
       q(function () { return sb.rpc("meus_pedidos"); }, function (x) { var pd = x.data || []; r.ped = pd.filter(function (p) { return p.status == "novo"; }).length; r.pedt = pd.length; })
     ]);
     if (r.cr === undefined) r.cr = memo.cr; if (r.lidos === undefined) r.lidos = memo.lidos; if (r.ped === undefined) { r.ped = memo.ped || 0; r.pedt = memo.pedt || 0; }
-    memo = { urna: r.urna === undefined ? memo.urna : r.urna, eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, cr: r.cr, lidos: r.lidos || [], ped: r.ped || 0, pedt: r.pedt || 0, pronto: true };
+    memo = { eu: r.eu, papel: r.papel, evs: r.evs, mana: r.mana, cr: r.cr, lidos: r.lidos || [], ped: r.ped || 0, pedt: r.pedt || 0, pronto: true };
     return r;
   }
 
   // Começa a buscar o Início enquanto o app ainda carrega os formulários
   var adiantado = null;
   function adiantar(sb) { if (!memo.pronto && !adiantado) adiantado = buscarTudo({ sb: sb }).catch(function () { adiantado = null; return buscarTudo({ sb: sb }); }); }
-  // Resumo da urna (só para quem tem acesso ao painel): participantes e o mais votado de cada votação
-  var URNA = { t: 0, d: null, nomes: null };
-  function urnaCard() {
-    if (!memo.urna) return "";
-    var d = URNA.d, cab = '<div class="in-tit"><h3>🗳️ Apuração da urna</h3><button type="button" class="in-link" data-urna>Abrir painel' + I(IC.seta) + "</button></div>";
-    if (d && d.erro) return memo.urna == "admin" ? '<div class="in-urna">' + cab + '<section class="card"><p class="mu" style="margin:0">Para ver os números aqui, ligue o painel em Perfil → Acessos da urna.</p></section></div>' : "";
-    if (!d) return '<div class="in-urna">' + cab + '<section class="card" data-urna><span class="sk sk-s"></span><span class="sk sk-s"></span></section></div>';
-    var bloco = function (t, c, nomes) {
-      var top = Object.keys(c.votos || {}).map(function (k) { return [k, c.votos[k]]; }).sort(function (a, b) { return b[1] - a[1] || a[0].localeCompare(b[0]); }).slice(0, 1); // o ranking completo fica no painel
-      return '<div class="ur-l"><span class="ur-n"><b>' + c.envios + "</b><small>" + (c.envios == 1 ? "votou" : "votaram") + '</small></span><span class="ur-t"><small>' + t + "</small>" +
-        (top.length ? top.map(function (x, i) { return "<span><i>" + (i + 1) + "º</i> " + esc((nomes && nomes[x[0]]) || "Nº " + x[0]) + " <b>" + x[1] + "</b></span>"; }).join("") : "<span>Sem votos ainda.</span>") + "</span></div>";
-    };
-    var N = URNA.nomes || {};
-    return '<div class="in-urna">' + cab + '<section class="card" data-urna>' + bloco("Liderados → Líderes", d.lideres, N.lideres) + bloco("Líderes → Voluntários", d.voluntarios, N.voluntarios) + "</section></div>";
-  }
-  function atualizarUrna(sb, main) {
-    if (Date.now() - URNA.t < 60000) return;
-    URNA.t = Date.now();
-    var nomes = URNA.nomes ? Promise.resolve(URNA.nomes) : fetch("../UrnaAvaliacao/painel/index.html").then(function (r) { return r.text(); }).then(function (h) {
-      // os nomes dos candidatos ficam no próprio painel; lidos de lá para não manter duas listas
-      var pega = function (n) { var m = h.match(new RegExp("const " + n + "=(\\[.*?\\]);")); var o = {}; if (m) JSON.parse(m[1]).forEach(function (x) { o[x.n] = x.nome; }); return o; };
-      return { lideres: pega("LEADERS"), voluntarios: pega("VOL") };
-    }).catch(function () { return null; });
-    Promise.all([sb.functions.invoke("urna", { body: { acao: "contagem" } }).then(function (r) { return r.data || { erro: "falha" }; }, function () { return { erro: "falha" }; }), nomes]).then(function (x) {
-      URNA.d = x[0] && x[0].lideres ? x[0] : { erro: (x[0] && x[0].erro) || "falha" }; URNA.nomes = x[1];
-      var c = main.querySelector(".in-urna"); if (!c) return;
-      var w = document.createElement("div"); w.innerHTML = urnaCard();
-      if (w.firstChild) c.replaceWith(w.firstChild); else c.remove();
-    });
-  }
-
   // Esqueleto do Início: mesmo desenho da tela pronta, para o conteúdo "assentar" no lugar sem pulo
   function esqueleto() {
     var l = function (w, h, m) { return '<span class="sk" style="width:' + w + ';height:' + h + 'px;margin-bottom:' + (m == null ? 10 : m) + 'px"></span>'; };
@@ -287,8 +255,6 @@
         (aberto ? '<section class="card in-mescard">' + A.mes(vis, dSel.getFullYear(), dSel.getMonth(), sel) + "</section>" : A.semana(vis, sel)) +
         '<div class="in-dia">' + (erroAg ? '<p class="mu">Não foi possível carregar a agenda.</p>' : doDia.length ? '<div class="ag-lista">' + doDia.map(function (e) { return A.item(e, false); }).join("") + "</div>" : '<p class="mu in-nada">' + esc(cap(A.dataLonga(sel))) + ": nada marcado." + (A.podeEditar() ? ' <button type="button" class="in-link" data-in-novo>+ Criar evento</button>' : "") + "</p>") + "</div>";
 
-      h += urnaCard();
-
       if (!forms.length) h += crescimento(memo.cr); // quem tem formulários vê no Painel de cultos
 
       // Cartões destacados (só aparecem para quem tem acesso a esses formulários)
@@ -332,7 +298,6 @@
     if (esq) { var mr = main.getBoundingClientRect(), er = esq.getBoundingClientRect(); pos = { l: er.left - mr.left + main.scrollLeft, t: er.top - mr.top + main.scrollTop, w: er.width }; }
     desenha();
     if (esq) chegar(main, esq, pos);
-    if (memo.urna) atualizarUrna(ctx.sb, main);
     if (!primeira) buscarTudo(ctx).then(function (r) {
       if (!main.querySelector(".in-wrap")) return;
       var mudou = JSON.stringify([r.eu, r.evs, r.mana, r.cr]) !== JSON.stringify([eu, evs, mana, cr0]);
@@ -345,7 +310,6 @@
       var mn = ev.target.closest("[data-mn-dia]"); if (mn) return marcarMana(ctx.sb, mn.dataset.mnDia);
       if (ev.target.closest("[data-in-mana]")) return lerMana(mana, ctx.sb);
       if (ev.target.closest("[data-cr-ver]")) return verCrescimento(memo.cr);
-      if (ev.target.closest("[data-urna]")) return self.abrirUrna && self.abrirUrna();
       var t = ev.target.closest("[data-ag-dia],[data-ag-ev],.in-exp,[data-in-ir],[data-in-novo]"); if (!t) return;
       if (t.dataset.agDia) { sel = t.dataset.agDia; return desenha(); }
       if (t.classList.contains("in-exp")) { aberto = !aberto; return desenha(); }

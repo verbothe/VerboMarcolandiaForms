@@ -513,3 +513,5 @@ end $$;
 drop trigger if exists arrumar_resposta on public.responses;
 create trigger arrumar_resposta before insert or update of data on public.responses for each row execute function public.arrumar_resposta();
 revoke execute on function public.arrumar_resposta() from public, anon, authenticated;
+
+-- 2027-01-01: a urna saiu do app (repositório UrnaAvaliacao excluído). Ficaram no banco, sem uso: urna_acessos, as RPCs e a Edge Function "urna".

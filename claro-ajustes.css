@@ -27,9 +27,6 @@ html.claro .dr .ct{background:rgba(255,255,255,.7)}
 html.claro .stt{background:rgba(255,255,255,.7)}
 html.claro #shell>.top .ic#notb{background:rgba(255,255,255,.85)!important;border-color:rgba(36,92,96,.5)!important}
 html.claro .pf-av{color:#fff}
-/* painel da urna */
-html.claro .urna-ov,html.claro .urna-ov iframe{background:#F6EFE3}
-html.claro .urna-bar{background:#FFFDF9}
 /* gráfico de crescimento: barra e legenda com a mesma cor */
 html.claro .cr-n{fill:#C4901F;background:#C4901F}
 html.claro .cr-k{fill:#2E7F84;background:#2E7F84}

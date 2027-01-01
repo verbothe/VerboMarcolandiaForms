@@ -31,7 +31,7 @@
     if (de) { if (de.aborted) ac.abort(de.reason); else de.addEventListener("abort", function () { ac.abort(de.reason); }); }
     op.signal = ac.signal;
     // Só leitura e envio de arquivo podem ser cancelados sem dúvida; gravação pode já ter chegado ao servidor
-    var p = { ini: Date.now(), ac: ac, grava: met != "GET" && met != "HEAD" && !/\/storage\/v1\/object\//.test(url) && !/\/rpc\/(meu|meus|pessoas|encaminhamentos|crescimento|avisos_programados_lista|urna_acessos_lista|link_)/.test(url) };
+    var p = { ini: Date.now(), ac: ac, grava: met != "GET" && met != "HEAD" && !/\/storage\/v1\/object\//.test(url) && !/\/rpc\/(meu|meus|pessoas|encaminhamentos|crescimento|avisos_programados_lista|link_)/.test(url) };
     vivos.push(p); vigia();
     var fim = function () { vivos.splice(vivos.indexOf(p), 1); solta(d); vigia(); };
     return fetchDeVerdade(alvo, op).then(function (r) { fim(); return r; }, function (e) { fim(); throw e; });

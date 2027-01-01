@@ -461,16 +461,6 @@ html.claro .pf-pg:first-child{border-top:0}
 html.claro .pf-pg span{color:var(--mudo)}
 html.claro .pf-pg small{color:#8A5F08}
 html.claro .pf-pg .lk{color:#A53420}
-html.claro .pf-ua{border-top:1px solid rgba(22,46,51,0.056)}
-html.claro .pf-ua:first-child{border-top:0}
-html.claro .pf-ua small{color:var(--mudo)}
-html.claro .urna-ov{background:#111113}
-html.claro .urna-bar{background:#0b1214;border-bottom:1px solid rgba(22,46,51,0.056)}
-html.claro .urna-ov iframe{border:0;background:#111113}
-html.claro .ur-l+.ur-l{border-top:1px solid rgba(22,46,51,0.056)}
-html.claro .ur-n b{color:#8A5F08}
-html.claro .ur-n small,html.claro .ur-t small{color:var(--mudo)}
-html.claro .ur-t i{color:#AE4D0C}
 html.claro .pf-apar{border:1px solid var(--g-borda);background:rgba(255,255,255,.62)}
 html.claro .pf-apar button{border:1px solid transparent;background:none;color:var(--mudo)}
 html.claro .pf-apar button[aria-checked=true]{background:var(--creme);color:var(--mata)}
@@ -567,9 +557,6 @@ html.claro .dr .ct{background:rgba(255,255,255,.7)}
 html.claro .stt{background:rgba(255,255,255,.7)}
 html.claro #shell>.top .ic#notb{background:rgba(255,255,255,.85)!important;border-color:rgba(36,92,96,.5)!important}
 html.claro .pf-av{color:#fff}
-/* painel da urna */
-html.claro .urna-ov,html.claro .urna-ov iframe{background:#F6EFE3}
-html.claro .urna-bar{background:#FFFDF9}
 /* gráfico de crescimento: barra e legenda com a mesma cor */
 html.claro .cr-n{fill:#C4901F;background:#C4901F}
 html.claro .cr-k{fill:#2E7F84;background:#2E7F84}
