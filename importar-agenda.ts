@@ -155,6 +155,12 @@ async function ler(chave: string, igreja: string, arquivos: { tipo: string; base
 
 async function processar(imp: any, texto: string) {
   const chave = Deno.env.get("GEMINI_API_KEY");
+  // Se a pessoa cancelou enquanto lia, não grava o resultado nem avisa.
+  const gravar = async (x: object) => {
+    const { data, error } = await adm.from("agenda_importacoes").update({ ...x, updated_at: new Date().toISOString() }).eq("id", imp.id).eq("status", "lendo").select("id");
+    if (error) console.error("gravar", error.message);
+    return !!data?.length;
+  };
   try {
     if (!chave) throw new Error("A chave do Gemini não está cadastrada no Supabase (GEMINI_API_KEY).");
     const arquivos = [];
@@ -165,14 +171,14 @@ async function processar(imp: any, texto: string) {
       arquivos.push({ tipo, base64: b64(await data.arrayBuffer()) });
     }
     const res = await ler(chave, imp.igreja, arquivos, texto);
-    await adm.from("agenda_importacoes").update({ status: "pronto", resultado: { ...res, escrito: !!texto }, erro: null, updated_at: new Date().toISOString() }).eq("id", imp.id);
+    if (!(await gravar({ status: "pronto", resultado: { ...res, escrito: !!texto }, erro: null }))) return;
     const n = res.eventos.length;
     if (texto && n) return await avisar(imp.criado_por, "🖼️ Cartaz da agenda pronto", "Toque para ver, baixar ou enviar.", "imp-" + imp.id);
     await avisar(imp.criado_por, n ? "📅 Agenda de " + NOMES[imp.igreja] + " lida" : "📅 Nenhum evento encontrado",
       n ? (n == 1 ? "1 evento encontrado" : n + " eventos encontrados") + ". Toque para conferir e confirmar." : "Não encontramos eventos na agenda de " + NOMES[imp.igreja] + (texto ? ". Coloque o dia de cada evento, por exemplo 07/02." : ". Tente uma foto mais nítida."), "imp-" + imp.id);
   } catch (e) {
     console.error("processar", e);
-    await adm.from("agenda_importacoes").update({ status: "erro", erro: String(e?.message || e).slice(0, 300), updated_at: new Date().toISOString() }).eq("id", imp.id);
+    if (!(await gravar({ status: "erro", erro: String(e?.message || e).slice(0, 300) }))) return;
     await avisar(imp.criado_por, "⚠️ Não foi possível ler a agenda", String(e?.message || "Tente de novo em instantes.").slice(0, 160), "imp-" + imp.id);
   } finally {
     if (imp.arquivos?.length) await adm.storage.from("agendas").remove(imp.arquivos);
